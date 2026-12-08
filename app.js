@@ -1,5 +1,5 @@
 import { loadCart, orderText, clearCart, saveCart, money } from "./cart.js";
-import { renderProducts, renderCart, updateCartBadge, toast } from "./ui.js?v=gumbov327";
+import { renderProducts, renderCart, updateCartBadge, toast } from "./ui.js?v=gumbov3271";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
 
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -48,7 +48,13 @@ let storeSettings = {
   join_open: false,
   discount_percent: 0,
   discount_active: false,
-  discount_event: ""
+  discount_event: "",
+  discount_percent_ftf: 0,
+  discount_active_ftf: false,
+  discount_event_ftf: "",
+  discount_percent_mm2: 0,
+  discount_active_mm2: false,
+  discount_event_mm2: ""
 };
 let currentEventFilter = "";
 let currentCategory = "Todas";
@@ -319,7 +325,13 @@ async function loadStoreSettings() {
       join_open: publicSettings?.join_open !== false,
       discount_percent: Number(publicSettings?.discount_percent) || 0,
       discount_active: Boolean(publicSettings?.discount_active),
-      discount_event: publicSettings?.discount_event || ""
+      discount_event: publicSettings?.discount_event || "",
+      discount_percent_ftf: Number(publicSettings?.discount_percent_ftf) || 0,
+      discount_active_ftf: Boolean(publicSettings?.discount_active_ftf),
+      discount_event_ftf: publicSettings?.discount_event_ftf || "",
+      discount_percent_mm2: Number(publicSettings?.discount_percent_mm2) || 0,
+      discount_active_mm2: Boolean(publicSettings?.discount_active_mm2),
+      discount_event_mm2: publicSettings?.discount_event_mm2 || ""
     };
   }
 
@@ -350,7 +362,11 @@ function updateStoreStatus() {
 function getDiscountPercent(product) {
   const individual = Number(product?.discount_percent) || 0;
   if (product?.discount_active && individual > 0) return Math.min(100, individual);
-  if (storeSettings.discount_active && (!storeSettings.discount_event || storeSettings.discount_event === (product?.event_name || ""))) return Math.min(100, Number(storeSettings.discount_percent) || 0);
+  const game = String(product?.game || "ftf").toLowerCase() === "mm2" ? "mm2" : "ftf";
+  const gameActive = storeSettings[`discount_active_${game}`] ?? storeSettings.discount_active;
+  const gamePercent = storeSettings[`discount_percent_${game}`] ?? storeSettings.discount_percent;
+  const gameEvent = storeSettings[`discount_event_${game}`] ?? storeSettings.discount_event;
+  if (gameActive && (!gameEvent || gameEvent === (product?.event_name || ""))) return Math.min(100, Number(gamePercent) || 0);
   return 0;
 }
 
@@ -1681,7 +1697,7 @@ function setupEvents() {
     const search = $("#search-input"); if (search) search.placeholder = isMm2 ? "Buscar faca, arma ou raridade..." : "Buscar marreta...";
     const catalogTitle = $("#catalog-title"); if (catalogTitle) catalogTitle.textContent = isMm2 ? "Facas e armas disponíveis" : "Marretas disponíveis";
     const catalogSubtitle = $("#catalog-subtitle"); if (catalogSubtitle) catalogSubtitle.textContent = isMm2 ? "Encontre seus itens favoritos de Murder Mystery 2." : "Encontre sua próxima marreta sem complicação.";
-    const emptyTitle = $("#catalog-empty-title"); if (emptyTitle) emptyTitle.textContent = isMm2 ? "Nenhum item MM2 encontrado" : "Nenhuma marreta encontrada";
+    const emptyTitle = $("#catalog-empty-title"); if (emptyTitle) emptyTitle.textContent = "Nenhum item encontrado";
     const loadingText = $("#catalog-loading-text"); if (loadingText) loadingText.textContent = isMm2 ? "Carregando itens de Murder Mystery 2..." : "Carregando marretas...";
     const welcomeSubtitle = $("#welcome-subtitle"); if (welcomeSubtitle) welcomeSubtitle.textContent = isMm2 ? "Facas e armas para Murder Mystery 2." : "Encontre a marreta que combina com você.";
     renderCatalog();
@@ -1848,7 +1864,7 @@ async function loadGumboAds(options = {}) {
       } else {
         throw error;
       }
-    } else if ((!Array.isArray(data) || data.length === 0) && Array.isArray(cachedAds) && cachedAds.length && !forceFresh) {
+    } else if ((!Array.isArray(data) || data.length === 0) && Array.isArray(cachedAds) && cachedAds.length) {
       // Algumas sessões recebem uma resposta vazia transitória do PostgREST após
       // atualizar. Preserve o último anúncio conhecido; mudanças administrativas
       // explícitas invalidam esse cache pelo evento Realtime.
