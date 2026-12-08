@@ -1746,14 +1746,15 @@ a{
 
 .toast-region{
   position:fixed;
-  top: max(14px, env(safe-area-inset-top));
+
   right:18px;
-  bottom:auto;
-  z-index:2147483640;
+  bottom:18px;
+
+  z-index:200;
+
   display:grid;
-  gap:9px;
-  width:min(390px,calc(100vw - 28px));
-  pointer-events:none;
+
+  gap:8px;
 }
 
 .toast{
@@ -10984,21 +10985,38 @@ body.purchase-flow-lock #gumbo-ad-tv .gumbo-ad-input-shield {
 #product-grid .rarity-common,.product-detail-category.rarity-common{color:#c3cbd2!important;background:rgba(148,163,184,.12)!important;border-color:rgba(148,163,184,.4)!important}
 @media(prefers-reduced-motion:reduce){#product-grid .rarity-chroma{animation:none!important}}
 
-
-/* GUMBO V32.7 — notificações superiores de alto contraste */
-.toast-region{top:max(14px,env(safe-area-inset-top))!important;bottom:auto!important;right:14px!important;width:min(390px,calc(100vw - 28px))!important;z-index:2147483640!important;pointer-events:none!important}
-.toast-region .toast{pointer-events:auto!important;background:linear-gradient(135deg,#fff3a6 0%,#ffe36b 55%,#ffd33d 100%)!important;color:#17243a!important;border:1px solid #fff7c2!important;border-radius:15px!important;padding:14px 17px!important;font-size:13px!important;font-weight:850!important;box-shadow:0 0 0 1px rgba(255,220,70,.6),0 0 18px rgba(255,215,55,.72),0 10px 30px rgba(0,0,0,.35)!important;text-shadow:none!important}
-.toast-region .toast.toast-error{background:linear-gradient(135deg,#ffe1e1,#ff9d9d)!important;border-color:#fff!important;color:#501616!important;box-shadow:0 0 18px rgba(255,90,90,.62),0 10px 30px rgba(0,0,0,.32)!important}
-.toast-region .toast.toast-success{background:linear-gradient(135deg,#d9faff,#8beaff)!important;color:#07304a!important;box-shadow:0 0 18px rgba(73,205,255,.7),0 10px 30px rgba(0,0,0,.32)!important}
-
-/* GUMBO V32.7 — identidade azul também nos seletores de jogo do catálogo */
-.gumbo-game-tab{border-color:rgba(67,151,255,.34)!important;background:linear-gradient(145deg,rgba(8,32,68,.98),rgba(3,15,38,.99))!important;color:#e8f3ff!important}
-.gumbo-game-tab:hover{border-color:rgba(91,177,255,.78)!important;box-shadow:0 0 16px rgba(26,126,255,.16)!important}
-.gumbo-game-tab.is-active{border-color:#80c7ff!important;background:linear-gradient(145deg,#0757b6,#0a2e67)!important;box-shadow:0 0 0 1px rgba(128,199,255,.35),0 0 22px rgba(18,125,255,.24)!important}
-.gumbo-game-tab>span{background:rgba(56,143,255,.15)!important}
-
-/* GUMBO V32.7 — estado vazio da vitrine em azul, sem o verde antigo */
-#empty-state.empty-state{background:linear-gradient(145deg,rgba(8,36,78,.96),rgba(3,17,43,.98))!important;border:1px dashed rgba(91,171,255,.62)!important;color:#edf6ff!important;box-shadow:0 16px 40px rgba(0,0,0,.22),0 0 22px rgba(18,112,255,.10)!important}
-#empty-state.empty-state h3{color:#f2f8ff!important}
-#empty-state.empty-state p{color:#a9c9ed!important}
-#empty-state.empty-state .secondary-button{background:linear-gradient(135deg,#0754ad,#087fd8)!important;color:#fff!important;border:1px solid rgba(105,185,255,.62)!important;box-shadow:0 0 16px rgba(17,132,255,.20)!important}
+/* GUMBO V32.8 — acabamento azul consistente e controles de catálogo. */
+:root{--gumbo-blue:#168dff;--gumbo-blue-bright:#39a8ff;--gumbo-blue-soft:rgba(22,141,255,.16);--gumbo-blue-line:rgba(62,157,255,.55)}
+.gumbo-game-switch{margin:8px 0 14px!important}
+.gumbo-game-tab{border-color:rgba(62,157,255,.38)!important;background:linear-gradient(145deg,#0a2852,#04132b)!important;color:#edf7ff!important;box-shadow:0 8px 24px rgba(0,0,0,.18)!important}
+.gumbo-game-tab:hover,.gumbo-game-tab.is-active{border-color:#39a8ff!important;background:linear-gradient(145deg,#10427a,#061a36)!important;box-shadow:0 0 0 1px rgba(57,168,255,.22),0 10px 28px rgba(0,0,0,.25)!important}
+.gumbo-game-tab>span{background:rgba(22,141,255,.16)!important}
+.gumbo-game-tab small{color:#a9c9ec!important}
+#sort-control.sort-box{border-color:rgba(62,157,255,.58)!important;background:linear-gradient(145deg,#0a2852,#04132b)!important;box-shadow:0 12px 30px rgba(0,0,0,.25),0 0 18px rgba(22,141,255,.12)!important;cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .18s}
+#sort-control.sort-box:hover,#sort-control.sort-box.is-open{border-color:#39a8ff!important;box-shadow:0 0 0 1px rgba(57,168,255,.18),0 14px 34px rgba(0,0,0,.3)!important}
+#sort-control .sort-icon{background:rgba(22,141,255,.16)!important;border-color:rgba(62,157,255,.3)!important;color:#8bcaff!important}
+#sort-control .sort-eyebrow{color:#8fc7ff!important}
+#sort-control .sort-arrow{color:#63b7ff!important;transition:transform .18s}
+#sort-control.is-open .sort-arrow{transform:rotate(180deg)}
+#sort-control .sort-options{border-color:rgba(62,157,255,.45)!important;background:linear-gradient(145deg,#0a2852,#031027)!important}
+#sort-control .sort-option>span:first-child{background:rgba(22,141,255,.16)!important;color:#8bcaff!important}
+#sort-control .sort-option.active{border-color:rgba(62,157,255,.55)!important;background:rgba(22,141,255,.16)!important}
+#sort-control .event-sort-divider{color:#8fc7ff!important}
+.event-filter-grid[hidden]{display:none!important}
+#reviews-empty{display:block!important;max-width:620px;margin:22px auto!important;padding:24px!important;border:1px solid rgba(62,157,255,.28)!important;border-radius:20px!important;background:linear-gradient(145deg,#0a2852,#04132b)!important;color:#dcecff!important}
+#reviews-empty p{color:#c5dcf7!important}
+#empty-state{border-color:rgba(62,157,255,.38)!important;background:linear-gradient(145deg,rgba(10,40,82,.92),rgba(4,19,43,.96))!important;box-shadow:0 18px 45px rgba(0,0,0,.24),0 0 24px rgba(22,141,255,.08)!important}
+#empty-state .ui-icon-wave::before{color:#70baff!important}
+.proof-file-input{background:#061735!important;border-color:rgba(62,157,255,.5)!important;color:#eaf4ff!important;touch-action:manipulation!important;position:relative!important;z-index:2!important;pointer-events:auto!important}
+.proof-file-input::file-selector-button{background:linear-gradient(135deg,#0754ad,#087fd8)!important;color:#fff!important;border:1px solid rgba(99,194,255,.6)!important}
+#checkout-section .proof-upload-box{position:relative!important;z-index:3!important;pointer-events:auto!important}
+#checkout-section .proof-upload-box input[type=file]{min-height:48px!important;cursor:pointer!important}
+#checkout-section .checkout-content{overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}
+/* Botões e painéis herdados ainda com o antigo azul-esverdeado. */
+.secondary-button,.close-button,.drawer-close,.modal-close,.terms-close,.copy-order-button,#copy-order-button,#copy-pix-key-button,#copy-pix-key-success,.event-filter-option,.cart-drawer .secondary-button,#cart-drawer .close-button,#terms-modal .close-button{border-color:rgba(62,157,255,.55)!important;color:#eaf4ff!important}
+.secondary-button,.copy-order-button,#copy-order-button,#copy-pix-key-button,#copy-pix-key-success{background:linear-gradient(135deg,#0754ad,#087fd8)!important;box-shadow:0 0 16px rgba(22,141,255,.14)!important}
+.close-button,.drawer-close,.modal-close,.terms-close,#close-cart,#close-cart-button,#close-terms,#close-checkout,#close-product-modal,#close-favorites-panel{background:#0a2852!important;border-color:rgba(62,157,255,.55)!important;color:#dcecff!important}
+.event-filter-option.active,.event-filter-option:hover{background:rgba(22,141,255,.18)!important;border-color:rgba(62,157,255,.58)!important;color:#eaf4ff!important}
+#cart-drawer .drawer-panel,#cart-drawer .drawer-footer,#terms-modal .modal-card,#terms-modal .terms-card{border-color:rgba(62,157,255,.35)!important}
+#terms-modal .modal-card{background:linear-gradient(145deg,#0a2852,#031027)!important;color:#eaf4ff!important}
+.checkout-server-link{background:linear-gradient(135deg,#0754ad,#087fd8)!important;border-color:rgba(99,194,255,.6)!important;color:#fff!important}

@@ -1,5 +1,5 @@
 import { loadCart, orderText, clearCart, saveCart, money } from "./cart.js";
-import { renderProducts, renderCart, updateCartBadge, toast } from "./ui.js?v=gumbov3271";
+import { renderProducts, renderCart, updateCartBadge, toast } from "./ui.js?v=gumbov327";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
 
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -48,13 +48,7 @@ let storeSettings = {
   join_open: false,
   discount_percent: 0,
   discount_active: false,
-  discount_event: "",
-  discount_percent_ftf: 0,
-  discount_active_ftf: false,
-  discount_event_ftf: "",
-  discount_percent_mm2: 0,
-  discount_active_mm2: false,
-  discount_event_mm2: ""
+  discount_event: ""
 };
 let currentEventFilter = "";
 let currentCategory = "Todas";
@@ -325,13 +319,7 @@ async function loadStoreSettings() {
       join_open: publicSettings?.join_open !== false,
       discount_percent: Number(publicSettings?.discount_percent) || 0,
       discount_active: Boolean(publicSettings?.discount_active),
-      discount_event: publicSettings?.discount_event || "",
-      discount_percent_ftf: Number(publicSettings?.discount_percent_ftf) || 0,
-      discount_active_ftf: Boolean(publicSettings?.discount_active_ftf),
-      discount_event_ftf: publicSettings?.discount_event_ftf || "",
-      discount_percent_mm2: Number(publicSettings?.discount_percent_mm2) || 0,
-      discount_active_mm2: Boolean(publicSettings?.discount_active_mm2),
-      discount_event_mm2: publicSettings?.discount_event_mm2 || ""
+      discount_event: publicSettings?.discount_event || ""
     };
   }
 
@@ -362,11 +350,7 @@ function updateStoreStatus() {
 function getDiscountPercent(product) {
   const individual = Number(product?.discount_percent) || 0;
   if (product?.discount_active && individual > 0) return Math.min(100, individual);
-  const game = String(product?.game || "ftf").toLowerCase() === "mm2" ? "mm2" : "ftf";
-  const gameActive = storeSettings[`discount_active_${game}`] ?? storeSettings.discount_active;
-  const gamePercent = storeSettings[`discount_percent_${game}`] ?? storeSettings.discount_percent;
-  const gameEvent = storeSettings[`discount_event_${game}`] ?? storeSettings.discount_event;
-  if (gameActive && (!gameEvent || gameEvent === (product?.event_name || ""))) return Math.min(100, Number(gamePercent) || 0);
+  if (storeSettings.discount_active && (!storeSettings.discount_event || storeSettings.discount_event === (product?.event_name || ""))) return Math.min(100, Number(storeSettings.discount_percent) || 0);
   return 0;
 }
 
@@ -800,16 +784,23 @@ function renderGuestPixPanel(orderId, total, queuePosition = null) {
 }
 
 function bindGuestProofControls(orderId) {
-  $("#guest-proof-file")?.addEventListener("change", () => {
+  const proofInput = $("#guest-proof-file");
+  const checkoutScroller = $("#checkout-section .checkout-content");
+  let proofScrollTop = checkoutScroller?.scrollTop || 0;
+  proofInput?.addEventListener("click", () => { proofScrollTop = checkoutScroller?.scrollTop || 0; });
+  proofInput?.addEventListener("change", () => {
     const input = $("#guest-proof-file");
     const file = input?.files?.[0];
+    // iOS/Android podem reposicionar o modal ao voltar do seletor de fotos.
+    // Restaura a posição sem recriar o input nem descartar o arquivo selecionado.
+    window.requestAnimationFrame(() => { if (checkoutScroller) checkoutScroller.scrollTop = proofScrollTop; });
     const preview = $("#guest-proof-preview");
     if (!preview) return;
     preview.innerHTML = "";
     if (!file) return;
     const ext = (file.name.split(".").pop() || "").toLowerCase();
     const imageByExtension = ["jpg", "jpeg", "png", "webp", "gif", "heic", "heif"].includes(ext);
-    if (!(file.type.startsWith("image/") || (!file.type && imageByExtension))) {
+    if (!(String(file.type || "").startsWith("image/") || (!file.type && imageByExtension))) {
       preview.textContent = "Escolha uma imagem JPG, PNG, WEBP, GIF ou HEIC/HEIF.";
       if (input) input.value = "";
       return;
@@ -1061,7 +1052,7 @@ async function uploadGuestPaymentProof(orderId) {
     gif: "image/gif", heic: "image/heic", heif: "image/heif"
   };
   const allowedExt = Object.keys(mimeByExt);
-  if (!(file.type.startsWith("image/") || (!file.type && allowedExt.includes(ext)))) {
+  if (!(String(file.type || "").startsWith("image/") || (!file.type && allowedExt.includes(ext)))) {
     return setMessage(message, "Formato não aceito. Use JPG, PNG, WEBP, GIF ou HEIC/HEIF.", "error");
   }
   if (!allowedExt.includes(ext)) {
@@ -1070,7 +1061,7 @@ async function uploadGuestPaymentProof(orderId) {
   if (file.size > 10 * 1024 * 1024) return setMessage(message, "A imagem precisa ter no máximo 10 MB.", "error");
 
   if (button) { button.disabled = true; button.textContent = "Enviando..."; }
-  const contentType = file.type.startsWith("image/") ? file.type : mimeByExt[ext];
+  const contentType = String(file.type || "").startsWith("image/") ? file.type : mimeByExt[ext];
   const accessToken = getPendingGuestOrderAccessToken(orderId);
   const fileName = `${Date.now()}-${(globalThis.crypto?.randomUUID?.() || Math.random().toString(36).slice(2))}.${ext}`;
   const path = accessToken ? `${orderId}/${accessToken}/${fileName}` : `${orderId}/${fileName}`;
@@ -1649,7 +1640,16 @@ function setupSortControl() {
   const sortControl = $("#sort-control"), trigger = $("#sort-trigger"), options = $("#sort-options"), select = $("#sort-select");
   const labels = { popular:"Mais populares", low:"Menor preço", high:"Maior preço" };
   const close = () => { if (!options || !trigger) return; options.hidden = true; trigger.setAttribute("aria-expanded", "false"); sortControl?.classList.remove("is-open"); };
-  trigger?.addEventListener("click", e => { e.preventDefault(); if (!options) return; const opening = options.hidden; options.hidden = !opening; trigger.setAttribute("aria-expanded", String(Boolean(opening))); sortControl?.classList.toggle("is-open", Boolean(opening)); });
+  // O cartão inteiro (inclusive a seta e o espaço ao redor do texto) abre/fecha o menu.
+  sortControl?.addEventListener("click", e => {
+    if (e.target.closest("[data-sort-value], [data-event-filter]")) return;
+    e.preventDefault();
+    if (!options) return;
+    const opening = options.hidden;
+    options.hidden = !opening;
+    trigger?.setAttribute("aria-expanded", String(Boolean(opening)));
+    sortControl.classList.toggle("is-open", Boolean(opening));
+  });
   options?.querySelectorAll("[data-sort-value]").forEach(option => option.addEventListener("click", () => { const value=option.dataset.sortValue||"popular"; if(select) select.value=value; currentSort=value; if(trigger) trigger.textContent=labels[value]; options.querySelectorAll("[data-sort-value]").forEach(item=>item.classList.toggle("active", item===option)); close(); renderCatalog(); }));
   document.addEventListener("click", e => { if(sortControl && !sortControl.contains(e.target)) close(); });
 }
@@ -1688,7 +1688,8 @@ function setupEvents() {
     $$(".category").forEach(b => b.classList.toggle("active", b.dataset.category === "Todas"));
     $$(".event-filter-option").forEach(b => b.classList.toggle("active", !b.dataset.eventFilter));
     const eventDivider = $(".event-sort-divider"); if (eventDivider) eventDivider.hidden = currentGame === "mm2";
-    $$(".event-filter-option").forEach(b => b.hidden = currentGame === "mm2" && Boolean(b.dataset.eventFilter));
+    const eventGrid = $(".event-filter-grid"); if (eventGrid) eventGrid.hidden = currentGame === "mm2";
+    $$(".event-filter-option").forEach(b => b.hidden = currentGame === "mm2");
     const rarityNames = currentGame === "mm2" ? ["Todas","Chroma","Unique","Ancient","Godly","Vintage","Legendary","Rare","Uncommon","Common"] : ["Todas","Lendária","Épica","Rara","Comum","Exclusiva","Atualização"];
     const categoryRow = $("#category-row");
     if (categoryRow) categoryRow.innerHTML = rarityNames.map((name,index) => `<button type="button" class="category ${index===0?"active":""}" data-category="${escapeHtml(name)}">${escapeHtml(name)}</button>`).join("");
@@ -1697,7 +1698,7 @@ function setupEvents() {
     const search = $("#search-input"); if (search) search.placeholder = isMm2 ? "Buscar faca, arma ou raridade..." : "Buscar marreta...";
     const catalogTitle = $("#catalog-title"); if (catalogTitle) catalogTitle.textContent = isMm2 ? "Facas e armas disponíveis" : "Marretas disponíveis";
     const catalogSubtitle = $("#catalog-subtitle"); if (catalogSubtitle) catalogSubtitle.textContent = isMm2 ? "Encontre seus itens favoritos de Murder Mystery 2." : "Encontre sua próxima marreta sem complicação.";
-    const emptyTitle = $("#catalog-empty-title"); if (emptyTitle) emptyTitle.textContent = "Nenhum item encontrado";
+    const emptyTitle = $("#catalog-empty-title"); if (emptyTitle) emptyTitle.textContent = isMm2 ? "Nenhum item MM2 encontrado" : "Nenhuma marreta encontrada";
     const loadingText = $("#catalog-loading-text"); if (loadingText) loadingText.textContent = isMm2 ? "Carregando itens de Murder Mystery 2..." : "Carregando marretas...";
     const welcomeSubtitle = $("#welcome-subtitle"); if (welcomeSubtitle) welcomeSubtitle.textContent = isMm2 ? "Facas e armas para Murder Mystery 2." : "Encontre a marreta que combina com você.";
     renderCatalog();
@@ -1811,7 +1812,9 @@ async function initialize() {
       window.__gumboAdsRealtimeBound = true;
       try {
         supabaseClient.channel("gumbo-store-ads-live")
-          .on("postgres_changes", { event: "*", schema: "public", table: "store_ads" }, () => {
+          .on("postgres_changes", { event: "*", schema: "public", table: "store_ads" }, payload => {
+            const removedOrPaused = payload?.eventType === "DELETE" || (payload?.eventType === "UPDATE" && payload?.new?.is_active === false);
+            if (removedOrPaused) { try { localStorage.removeItem("gumbo-store-ads-cache-v1"); } catch (_) {} }
             window.setTimeout(() => { runStartupTask("atualizar anúncio", () => loadGumboAds({ forceFresh: true }), 7000); }, 350);
           })
           .subscribe();
@@ -1865,10 +1868,9 @@ async function loadGumboAds(options = {}) {
         throw error;
       }
     } else if ((!Array.isArray(data) || data.length === 0) && Array.isArray(cachedAds) && cachedAds.length) {
-      // Algumas sessões recebem uma resposta vazia transitória do PostgREST após
-      // atualizar. Preserve o último anúncio conhecido; mudanças administrativas
-      // explícitas invalidam esse cache pelo evento Realtime.
-      console.warn("Consulta retornou vazia; mantendo temporariamente o último anúncio carregado.");
+      // Respostas vazias transitórias não apagam o anúncio persistido no navegador.
+      // Ações administrativas explícitas de desativar/excluir invalidam o cache abaixo.
+      console.warn("Consulta retornou vazia; mantendo o último anúncio carregado enquanto a consulta pública se estabiliza.");
       data = cachedAds;
     }
 
