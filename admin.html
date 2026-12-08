@@ -7,7 +7,7 @@
 
   <title>Gumbo Store — Administração</title>
 
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=gumbov3271">
 
   <style>
     body {
@@ -1138,7 +1138,7 @@
         <div>
 
           <h3>
-            Marretas cadastradas
+            Produtos cadastrados
           </h3>
 
           <p id="products-count">
@@ -1163,8 +1163,14 @@
         <input id="products-search" class="admin-search-input" type="search" autocomplete="off" placeholder="Ex.: Party Balloons, Lendária, 3,00...">
         <label style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer">
           <input id="show-inactive-products" type="checkbox" style="width:auto;min-height:auto">
-          Mostrar também marretas desativadas
+          Mostrar também produtos desativados
         </label>
+      </div>
+
+      <div class="admin-game-tabs" id="admin-product-game-tabs" role="group" aria-label="Filtrar produtos por jogo">
+        <button type="button" class="is-active" data-admin-product-game="all" aria-pressed="true">Todos</button>
+        <button type="button" data-admin-product-game="ftf" aria-pressed="false">🔨 Flee the Facility</button>
+        <button type="button" data-admin-product-game="mm2" aria-pressed="false">🗡️ Murder Mystery 2</button>
       </div>
 
       <div
@@ -1453,9 +1459,17 @@
         <div class="form-grid">
 
           <div class="form-field">
+            <label for="discount-game">Jogo da promoção</label>
+            <select id="discount-game">
+              <option value="ftf">Flee the Facility</option>
+              <option value="mm2">Murder Mystery 2</option>
+            </select>
+          </div>
+
+          <div class="form-field">
             <label for="discount-event">Aplicar desconto a</label>
             <select id="discount-event">
-              <option value="">Todas as marretas</option>
+              <option value="">Todos os itens deste jogo</option>
               <option value="anniversary">Aniversário</option><option value="autumn">Outono</option><option value="christmas">Natal</option><option value="clover">Clover</option><option value="easter">Páscoa</option><option value="halloween">Halloween</option><option value="lunar">Lunar</option><option value="spring">Primavera</option><option value="summer">Verão</option><option value="valentines">Dia dos Namorados</option>
             </select>
           </div>
@@ -2146,6 +2160,18 @@ function setAdMessage(message, type = "") {
   el.textContent = message;
   el.className = `message ${type}`;
 }
+function persistGumboAdCache(rows) {
+  try {
+    const activeAds = (Array.isArray(rows) ? rows : []).filter(ad => ad.is_active).map(ad => {
+      let url = String(ad.public_url || "").trim();
+      if (!url && ad.file_path) url = supabaseClient.storage.from(AD_BUCKET).getPublicUrl(ad.file_path).data?.publicUrl || "";
+      if (url && ad.updated_at && !url.includes("gumbo_v=")) url += `${url.includes("?") ? "&" : "?"}gumbo_v=${encodeURIComponent(ad.updated_at)}`;
+      return { ...ad, resolved_url: url };
+    }).filter(ad => ad.resolved_url);
+    if (activeAds.length) localStorage.setItem("gumbo-store-ads-cache-v1", JSON.stringify(activeAds));
+    else localStorage.removeItem("gumbo-store-ads-cache-v1");
+  } catch (error) { console.warn("Não foi possível atualizar o cache local dos anúncios:", error); }
+}
 async function loadAdminAds() {
   const list = document.querySelector("#admin-ads-list");
   if (!list) return;
@@ -2155,6 +2181,7 @@ async function loadAdminAds() {
     list.innerHTML = `<p class="message error">Não foi possível carregar os anúncios. Confira se executou o arquivo SQL de configuração de anúncios. (${escapeAdminText(error.message)})</p>`;
     return;
   }
+  persistGumboAdCache(data || []);
   if (!data?.length) { list.innerHTML = "<p>Nenhum vídeo cadastrado ainda.</p>"; return; }
   list.innerHTML = data.map(ad => `<article class="admin-ad-item" data-ad-id="${escapeAdminText(ad.id)}"><div class="admin-ad-preview"><video src="${escapeAdminText(ad.public_url)}" controls preload="metadata" playsinline></video></div><div class="admin-ad-info"><strong>${escapeAdminText(ad.title || "Anúncio sem título")}</strong><small>${ad.is_active ? "Ativo na loja" : "Pausado"} · ${new Date(ad.created_at).toLocaleDateString("pt-BR")}</small><div class="admin-ad-actions"><button type="button" class="small-button" data-ad-toggle="${escapeAdminText(ad.id)}">${ad.is_active ? "Pausar" : "Ativar"}</button><button type="button" class="small-button danger-button" data-ad-delete="${escapeAdminText(ad.id)}">Excluir</button></div></div></article>`).join("");
   list.querySelectorAll("[data-ad-toggle]").forEach(btn => btn.addEventListener("click", async () => {
@@ -2569,6 +2596,16 @@ function setupAdminSearch(inputSelector, listSelector, itemSelector, emptyMessag
 
 setupAdminSearch("#products-search", "#products-list", ".product-admin-item", "Nenhum produto corresponde à sua busca.");
 document.querySelector("#show-inactive-products")?.addEventListener("change", loadProducts);
+let adminProductGameFilter = "all";
+document.querySelectorAll("[data-admin-product-game]").forEach(button => button.addEventListener("click", () => {
+  adminProductGameFilter = button.dataset.adminProductGame || "all";
+  document.querySelectorAll("[data-admin-product-game]").forEach(tab => {
+    const active = tab === button;
+    tab.classList.toggle("is-active", active);
+    tab.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  loadProducts();
+}));
 setupAdminSearch("#orders-search", "#orders-list", ".order-card", "Nenhum pedido corresponde à sua busca.");
 setupAdminSearch("#order-history-search", "#order-history-list", ".order-card", "Nenhum pedido no histórico corresponde à sua busca.");
 setupAdminSearch("#payments-search", "#payments-list", ".payment-card", "Nenhum pagamento corresponde à sua busca.");
@@ -2756,8 +2793,8 @@ async function loadProducts(){
   let productsQuery = supabaseClient
       .from("products")
       .select("*");
+  productsQuery = productsQuery.is("deleted_at", null);
   if (!showInactive) productsQuery = productsQuery.eq("active", true);
-  else productsQuery = productsQuery.is("deleted_at", null);
   const { data, error } = await productsQuery
       .order("sort_order", {ascending:true})
       .order("name", {ascending:true});
@@ -2780,12 +2817,11 @@ async function loadProducts(){
   }
 
 
-  const products =
-    data || [];
-
+  const allProducts = data || [];
+  const products = allProducts.filter(product => adminProductGameFilter === "all" || String(product.game || "ftf").toLowerCase() === adminProductGameFilter);
 
   productsCount.textContent =
-    `${products.length} produto(s) cadastrado(s).`;
+    `${products.length} produto(s) neste filtro · ${allProducts.length} no total.`;
 
 
   if(!products.length){
@@ -2793,7 +2829,7 @@ async function loadProducts(){
     productsList.innerHTML = `
       <div class="empty-products">
         <div style="font-size:40px">📦</div>
-        <p>Nenhum produto cadastrado ainda.</p>
+        <p>Nenhum item encontrado.</p>
       </div>
     `;
 
@@ -3291,7 +3327,7 @@ async function deleteProduct(product){
     return;
   }
 
-  alert(`"${product.name}" foi removido da lista de produtos. O histórico de pedidos foi preservado; o produto não aparecerá em “Mostrar também marretas desativadas”.`);
+  alert(`"${product.name}" foi removido da lista de produtos. O histórico de pedidos foi preservado; o produto não aparecerá em “Mostrar também produtos desativados”.`);
   await loadProducts();
 }
 
@@ -4378,7 +4414,7 @@ async function loadPromotion(){
     await supabaseClient
       .from("store_settings")
       .select(
-        "discount_percent, discount_active, discount_event"
+        "discount_percent_ftf, discount_active_ftf, discount_event_ftf, discount_percent_mm2, discount_active_mm2, discount_event_mm2"
       )
       .eq(
         "id",
@@ -4400,18 +4436,26 @@ async function loadPromotion(){
   }
 
 
-  discountPercent.value =
-    data?.discount_percent ?? 0;
-
-  discountActive.checked = Boolean(data?.discount_active);
+  const game = document.querySelector("#discount-game")?.value === "mm2" ? "mm2" : "ftf";
+  discountPercent.value = data?.[`discount_percent_${game}`] ?? 0;
+  discountActive.checked = Boolean(data?.[`discount_active_${game}`]);
   const discountEventSelect = document.querySelector("#discount-event");
-  if (discountEventSelect) discountEventSelect.value = data?.discount_event || "";
-
-
+  if (discountEventSelect) {
+    discountEventSelect.value = data?.[`discount_event_${game}`] || "";
+    const eventField = discountEventSelect.closest(".form-field");
+    if (eventField) eventField.hidden = game === "mm2";
+  }
   updateDiscountPreview();
 
 }
 
+
+document.querySelector("#discount-game")?.addEventListener("change", () => {
+  const game = document.querySelector("#discount-game").value === "mm2" ? "mm2" : "ftf";
+  const eventField = document.querySelector("#discount-event")?.closest(".form-field");
+  if (eventField) eventField.hidden = game === "mm2";
+  loadPromotion();
+});
 
 document
   .querySelector(
@@ -4457,16 +4501,10 @@ document
         await supabaseClient
           .from("store_settings")
           .update({
-
-            discount_percent:
-              percent,
-
-            discount_active: active,
-            discount_event: document.querySelector("#discount-event")?.value || null,
-
-            updated_at:
-              new Date().toISOString()
-
+            [document.querySelector("#discount-game")?.value === "mm2" ? "discount_percent_mm2" : "discount_percent_ftf"]: percent,
+            [document.querySelector("#discount-game")?.value === "mm2" ? "discount_active_mm2" : "discount_active_ftf"]: active,
+            [document.querySelector("#discount-game")?.value === "mm2" ? "discount_event_mm2" : "discount_event_ftf"]: document.querySelector("#discount-game")?.value === "mm2" ? null : (document.querySelector("#discount-event")?.value || null),
+            updated_at: new Date().toISOString()
           })
           .eq(
             "id",
@@ -5110,6 +5148,18 @@ checkAdminAccess().catch((err) => {
 .live-metrics-note{margin:12px 0 0}
 @media(max-width:760px){.live-metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.live-metrics-panel{padding:15px}.live-metrics-grid{gap:8px}.live-metric-card{padding:12px}.live-metric-card strong{font-size:29px}.live-metrics-heading h2{font-size:18px}}
+</style>
+
+
+<style id="gumbo-v327-admin-polish">
+.admin-page .back,.admin-page .back-admin,.admin-page a.secondary-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 16px;border-radius:13px!important;text-decoration:none;font-weight:800;letter-spacing:.01em;transition:transform .18s,filter .18s,box-shadow .18s;}
+.admin-page .back:hover,.admin-page .back-admin:hover,.admin-page a.secondary-button:hover{transform:translateY(-1px);filter:brightness(1.12);box-shadow:0 0 22px rgba(35,145,255,.28)!important;}
+.admin-page .admin-game-tabs{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0 12px;}
+.admin-page .admin-game-tabs button{border:1px solid rgba(85,168,255,.42);border-radius:12px;padding:10px 15px;background:linear-gradient(145deg,#071a37,#0a2b55);color:#c8e3ff;font-weight:800;cursor:pointer;}
+.admin-page .admin-game-tabs button.is-active{background:linear-gradient(135deg,#0862c2,#1599ff);border-color:#a6d7ff;color:#fff;box-shadow:0 0 18px rgba(21,153,255,.28);}
+.admin-page .admin-status{background:rgba(22,141,255,.13)!important;color:#9bd1ff!important;border-color:rgba(62,157,255,.34)!important;}
+.admin-page .empty-products,.admin-page .admin-search-empty{background:linear-gradient(145deg,#0a2852,#041735)!important;border:1px solid rgba(62,157,255,.35)!important;color:#eaf4ff!important;border-radius:16px;padding:20px;text-align:center;}
+.admin-page .empty-products p{color:#eaf4ff!important;font-weight:800;}
 </style>
 
 </body>
