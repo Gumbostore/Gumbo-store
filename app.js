@@ -1,5 +1,5 @@
 import { loadCart, orderText, clearCart, saveCart, money } from "./cart.js";
-import { renderProducts, renderCart, updateCartBadge, toast } from "./ui.js?v=gumbov327";
+import { renderProducts, renderCart, updateCartBadge, toast } from "./ui.js?v=gumbov328fix1";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
 
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -385,6 +385,24 @@ async function loadProducts() {
     setHidden($("#empty-state"), false);
   } finally {
     setHidden($("#catalog-loading"), true);
+  }
+}
+
+async function refreshCatalogAfterCancellation() {
+  try {
+    const { data, error } = await supabaseClient
+      .from("products")
+      .select("*")
+      .eq("active", true)
+      .order("sort_order", { ascending: true })
+      .order("name", { ascending: true });
+    if (error) throw error;
+    products = Array.isArray(data) ? data : [];
+    renderCatalog();
+    return true;
+  } catch (error) {
+    console.warn("O pedido foi cancelado, mas não foi possível atualizar o estoque visual agora:", error);
+    return false;
   }
 }
 
@@ -783,14 +801,36 @@ function renderGuestPixPanel(orderId, total, queuePosition = null) {
   $("#guest-finish")?.addEventListener("click", () => handleGuestPixExit());
 }
 
+let guestProofPickerFocusHandlerBound = false;
+function bindGuestProofPickerFocusRecovery() {
+  if (guestProofPickerFocusHandlerBound) return;
+  guestProofPickerFocusHandlerBound = true;
+  window.addEventListener("focus", () => {
+    window.setTimeout(() => {
+      const selectedFile = $("#guest-proof-file")?.files?.[0];
+      if (!selectedFile && !guestProofUploadInProgress) {
+        guestProofPickerActive = false;
+        const orderId = getPendingGuestOrderId();
+        if (orderId) pollGuestOrderStatus(orderId);
+      }
+    }, 350);
+  });
+}
+
 function bindGuestProofControls(orderId) {
+  bindGuestProofPickerFocusRecovery();
   const proofInput = $("#guest-proof-file");
   const checkoutScroller = $("#checkout-section .checkout-content");
   let proofScrollTop = checkoutScroller?.scrollTop || 0;
-  proofInput?.addEventListener("click", () => { proofScrollTop = checkoutScroller?.scrollTop || 0; });
+  proofInput?.addEventListener("click", () => {
+    proofScrollTop = checkoutScroller?.scrollTop || 0;
+    guestProofPickerActive = true;
+  });
   proofInput?.addEventListener("change", () => {
     const input = $("#guest-proof-file");
     const file = input?.files?.[0];
+    guestProofPickerActive = Boolean(file);
+    if (!file) pollGuestOrderStatus(getPendingGuestOrderId());
     // iOS/Android podem reposicionar o modal ao voltar do seletor de fotos.
     // Restaura a posição sem recriar o input nem descartar o arquivo selecionado.
     window.requestAnimationFrame(() => { if (checkoutScroller) checkoutScroller.scrollTop = proofScrollTop; });
@@ -945,8 +985,9 @@ async function cancelGuestOrder(orderId, { silent = false } = {}) {
   dismissGuestOrderFlow(orderId);
   // Só devolve os produtos depois que o Supabase confirmar o cancelamento.
   restoreCancelledCart(orderId);
+  await refreshCatalogAfterCancellation();
   closePanel($("#checkout-section"));
-  if (!silent) toast("Pedido cancelado. Seus produtos voltaram ao carrinho.");
+  if (!silent) toast("Pedido cancelado. Seus produtos voltaram ao carrinho.", "warning");
   return true;
 }
 
@@ -1044,7 +1085,7 @@ async function uploadGuestPaymentProof(orderId) {
   const message = $("#guest-proof-message");
   const button = $("#guest-proof-send");
   const file = input?.files?.[0];
-  if (!file) return setMessage(message, "Escolha uma imagem primeiro.", "error");
+  if (!file) { guestProofPickerActive = false; return setMessage(message, "Escolha uma imagem primeiro.", "error"); }
 
   const ext = (file.name.split(".").pop() || "").toLowerCase();
   const mimeByExt = {
@@ -1053,14 +1094,18 @@ async function uploadGuestPaymentProof(orderId) {
   };
   const allowedExt = Object.keys(mimeByExt);
   if (!(String(file.type || "").startsWith("image/") || (!file.type && allowedExt.includes(ext)))) {
+    guestProofPickerActive = false;
     return setMessage(message, "Formato não aceito. Use JPG, PNG, WEBP, GIF ou HEIC/HEIF.", "error");
   }
   if (!allowedExt.includes(ext)) {
+    guestProofPickerActive = false;
     return setMessage(message, "Formato não aceito. Salve a imagem como JPG ou PNG e tente novamente.", "error");
   }
-  if (file.size > 10 * 1024 * 1024) return setMessage(message, "A imagem precisa ter no máximo 10 MB.", "error");
+  if (file.size > 10 * 1024 * 1024) { guestProofPickerActive = false; return setMessage(message, "A imagem precisa ter no máximo 10 MB.", "error"); }
 
   if (button) { button.disabled = true; button.textContent = "Enviando..."; }
+  guestProofUploadInProgress = true;
+  guestProofPickerActive = true;
   const contentType = String(file.type || "").startsWith("image/") ? file.type : mimeByExt[ext];
   const accessToken = getPendingGuestOrderAccessToken(orderId);
   const fileName = `${Date.now()}-${(globalThis.crypto?.randomUUID?.() || Math.random().toString(36).slice(2))}.${ext}`;
@@ -1117,6 +1162,9 @@ async function uploadGuestPaymentProof(orderId) {
       button.disabled = false;
       button.textContent = "Enviar comprovante";
     }
+    guestProofUploadInProgress = false;
+    guestProofPickerActive = false;
+    if (isCurrentGuestOrder(orderId)) pollGuestOrderStatus(orderId);
   }
 }
 
@@ -1168,6 +1216,8 @@ let guestOrderSessionToken = 0;
 let guestOrderRestoreInFlight = null;
 let guestOrderLastRestoreAt = 0;
 let guestOrderPollInFlight = false;
+let guestProofPickerActive = false;
+let guestProofUploadInProgress = false;
 
 function stopGuestOrderStatusPolling() {
   if (guestOrderStatusTimer) {
@@ -1178,7 +1228,7 @@ function stopGuestOrderStatusPolling() {
 
 async function pollGuestOrderStatus(orderId) {
   const requestToken = guestOrderSessionToken;
-  if (guestOrderPollInFlight || guestOrderCancelInProgress || !isCurrentGuestOrder(orderId)) return;
+  if (guestOrderPollInFlight || guestOrderCancelInProgress || guestProofPickerActive || guestProofUploadInProgress || !isCurrentGuestOrder(orderId)) return;
   guestOrderPollInFlight = true;
   let result;
   try {
@@ -1654,6 +1704,19 @@ function setupSortControl() {
   document.addEventListener("click", e => { if(sortControl && !sortControl.contains(e.target)) close(); });
 }
 
+function syncGameSpecificCatalogControls() {
+  const isMm2 = currentGame === "mm2";
+  const divider = $(".event-sort-divider");
+  const grid = $(".event-filter-grid");
+  if (divider) divider.hidden = isMm2;
+  if (grid) grid.hidden = isMm2;
+  $$(".event-filter-option").forEach(button => { button.hidden = isMm2; });
+  if (isMm2) {
+    currentEventFilter = "";
+    $$(".event-filter-option").forEach(button => button.classList.toggle("active", !button.dataset.eventFilter));
+  }
+}
+
 function setupEvents() {
   $("#open-cart")?.addEventListener("click", openCart);
   $("#close-cart")?.addEventListener("click", closeCart);
@@ -1684,6 +1747,7 @@ function setupEvents() {
     currentGame = nextGame;
     currentCategory = "Todas";
     currentEventFilter = "";
+    syncGameSpecificCatalogControls();
     $$("[data-game]").forEach(tab => { const active = tab === button; tab.classList.toggle("is-active", active); tab.setAttribute("aria-pressed", active ? "true" : "false"); });
     $$(".category").forEach(b => b.classList.toggle("active", b.dataset.category === "Todas"));
     $$(".event-filter-option").forEach(b => b.classList.toggle("active", !b.dataset.eventFilter));
@@ -1786,6 +1850,9 @@ async function initialize() {
     initializeTheme();
     playOpeningEffect();
     setupEvents();
+    const initiallyActiveGame = $("[data-game].is-active")?.dataset.game;
+    if (initiallyActiveGame === "mm2") currentGame = "mm2";
+    syncGameSpecificCatalogControls();
     startStorePresence();
     syncCartUI();
 

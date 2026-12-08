@@ -7,7 +7,7 @@
 
   <title>Gumbo Store — Administração</title>
 
-  <link rel="stylesheet" href="styles.css?v=gumbov3271">
+  <link rel="stylesheet" href="styles.css?v=gumbov328fix1">
 
   <style>
     body {
@@ -745,6 +745,8 @@
 
       </div>
 
+      <details class="admin-dashboard-insights">
+        <summary>📊 Indicadores e gráficos da loja <span>Toque para mostrar ou ocultar</span></summary>
       <section class="live-metrics-panel" aria-label="Atividade ao vivo da loja">
         <div class="live-metrics-heading">
           <div><p class="eyebrow">MONITORAMENTO AO VIVO</p><h2>Movimento da loja</h2></div>
@@ -801,6 +803,7 @@
         </div>
         <p class="gumbo-performance-message" id="performance-message" role="status" aria-live="polite">Carregando resumo...</p>
       </section>
+      </details>
 
       <div class="admin-grid">
 
@@ -2215,7 +2218,8 @@ async function uploadAdminAd() {
   if (file.size > AD_MAX_BYTES) return setAdMessage("O vídeo ultrapassa o limite de 100 MB.", "error");
   button.disabled = true; button.textContent = "Enviando..."; setAdMessage("Enviando vídeo para o armazenamento seguro...");
   const safeName = file.name.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zA-Z0-9._-]+/g, "-").slice(-90);
-  const path = `${Date.now()}-${crypto.randomUUID()}-${safeName}`;
+  const uploadId = globalThis.crypto?.randomUUID?.() || Math.random().toString(36).slice(2);
+  const path = `${Date.now()}-${uploadId}-${safeName}`;
   try {
     const { error: uploadError } = await supabaseClient.storage.from(AD_BUCKET).upload(path, file, { cacheControl: "3600", upsert: false, contentType: file.type || "video/mp4" });
     if (uploadError) throw uploadError;
@@ -2245,23 +2249,21 @@ function hideAllSections(){
 }
 
 
+let adminDashboardScrollY = 0;
+
 function showDashboard(){
-
   hideAllSections();
-
   sections.dashboard.classList.remove("hidden");
-
   closeProductForm();
-
+  requestAnimationFrame(() => window.scrollTo(0, adminDashboardScrollY));
 }
 
-
 function showSection(name){
-
+  if (name !== "dashboard" && !sections.dashboard.classList.contains("hidden")) {
+    adminDashboardScrollY = window.scrollY || window.pageYOffset || 0;
+  }
   hideAllSections();
-
   sections[name].classList.remove("hidden");
-
 }
 
 
@@ -2439,6 +2441,7 @@ function syncProductGameFields() {
   if (categoryLabel) categoryLabel.textContent = isMm2 ? "Categoria MM2" : "Raridade FTF";
   const nameLabel = document.querySelector('label[for="product-name"]');
   if (nameLabel) nameLabel.textContent = isMm2 ? "Nome da faca ou arma" : "Nome da marreta";
+  if (productName) productName.placeholder = isMm2 ? "Ex.: Corrupt" : "Ex.: nome da marreta";
   if (formTitle) formTitle.textContent = isMm2 ? (editingProductId ? "Editar item MM2" : "Adicionar item MM2") : (editingProductId ? "Editar marreta" : "Adicionar marreta");
   if (saveProductButton) saveProductButton.textContent = editingProductId ? "Salvar alterações" : (isMm2 ? "Salvar item MM2" : "Salvar marreta");
 }
@@ -2611,6 +2614,7 @@ setupAdminSearch("#order-history-search", "#order-history-list", ".order-card", 
 setupAdminSearch("#payments-search", "#payments-list", ".payment-card", "Nenhum pagamento corresponde à sua busca.");
 
 let editingProductId = null;
+syncProductGameFields();
 
 
 function openProductForm(product=null){
@@ -5160,6 +5164,17 @@ checkAdminAccess().catch((err) => {
 .admin-page .admin-status{background:rgba(22,141,255,.13)!important;color:#9bd1ff!important;border-color:rgba(62,157,255,.34)!important;}
 .admin-page .empty-products,.admin-page .admin-search-empty{background:linear-gradient(145deg,#0a2852,#041735)!important;border:1px solid rgba(62,157,255,.35)!important;color:#eaf4ff!important;border-radius:16px;padding:20px;text-align:center;}
 .admin-page .empty-products p{color:#eaf4ff!important;font-weight:800;}
+</style>
+
+
+<style id="gumbo-admin-mobile-compact">
+.admin-dashboard-insights{margin:16px 0 20px;border:1px solid rgba(74,166,255,.34);border-radius:16px;background:rgba(3,17,40,.45);overflow:hidden}
+.admin-dashboard-insights>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:12px 14px;color:#eaf4ff;font-weight:800;cursor:pointer;list-style:none}
+.admin-dashboard-insights>summary::-webkit-details-marker{display:none}
+.admin-dashboard-insights>summary span{font-size:11px;font-weight:700;color:#91bce9}
+.admin-dashboard-insights[open]>summary{border-bottom:1px solid rgba(74,166,255,.2)}
+.admin-dashboard-insights[open]>.live-metrics-panel,.admin-dashboard-insights[open]>.gumbo-performance{margin:10px;border-radius:14px}
+@media(max-width:600px){.admin-dashboard-insights{margin:10px 0 14px}.admin-dashboard-insights>summary{min-height:42px;padding:10px 12px;font-size:13px}.admin-dashboard-insights[open]>.live-metrics-panel,.admin-dashboard-insights[open]>.gumbo-performance{margin:7px;padding:12px}}
 </style>
 
 </body>

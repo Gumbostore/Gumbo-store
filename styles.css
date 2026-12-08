@@ -1746,16 +1746,23 @@ a{
 
 .toast-region{
   position:fixed;
-
-  right:18px;
-  bottom:18px;
-
-  z-index:200;
-
+  top:max(12px, env(safe-area-inset-top));
+  right:max(12px, env(safe-area-inset-right));
+  left:max(12px, env(safe-area-inset-left));
+  bottom:auto;
+  z-index:2147483647;
   display:grid;
-
+  justify-items:end;
   gap:8px;
+  pointer-events:none;
+  isolation:isolate;
 }
+.toast-region .toast{pointer-events:auto;max-width:min(440px,calc(100vw - 24px));width:max-content;border:1px solid rgba(255,255,255,.25);box-shadow:0 12px 34px rgba(0,0,0,.5);font-size:13px;line-height:1.4;padding:13px 16px;}
+.toast-region .toast-info{background:linear-gradient(135deg,#174b79,#092b52);border-color:rgba(105,190,255,.7);}
+.toast-region .toast-success{background:linear-gradient(135deg,#176044,#0a382c);border-color:rgba(105,235,170,.75);}
+.toast-region .toast-warning{background:linear-gradient(135deg,#9a6507,#654009);border-color:rgba(255,218,112,.95);color:#fff8df;}
+.toast-region .toast-error{background:linear-gradient(135deg,#a52d3a,#651b2a);border-color:rgba(255,145,155,.95);color:#fff;}
+@media(max-width:520px){.toast-region{justify-items:stretch}.toast-region .toast{width:100%;max-width:100%;box-sizing:border-box;border-radius:14px;font-size:13px}}
 
 .toast{
   background:

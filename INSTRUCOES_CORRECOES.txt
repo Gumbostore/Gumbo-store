@@ -1,0 +1,20 @@
+GUMBO STORE — PACOTE DE CORREÇÕES DIRECIONADAS
+
+Arquivos para substituir na raiz do repositório GitHub:
+- index.html
+- app.js
+- ui.js
+- styles.css
+- admin.html
+
+Depois de substituir os cinco arquivos, execute UMA ÚNICA VEZ o arquivo:
+- CORRECAO_RLS_ANUNCIOS.sql
+
+O SQL adiciona permissões de envio para anúncios apenas a administradores.
+Ele não altera produtos, pedidos, estoque, pagamentos ou configurações da loja.
+
+As alterações visuais e de navegação estão nos cinco arquivos do site.
+O envio de anúncios depende também da execução do SQL no projeto Supabase correto.
+
+Não envie a pasta _historico para o site; este pacote contém somente os arquivos alterados
+mais o SQL e estas instruções.
