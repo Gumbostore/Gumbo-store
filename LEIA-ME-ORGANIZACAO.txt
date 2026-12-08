@@ -1,0 +1,19 @@
+GUMBO STORE — PACOTE ORGANIZADO PARA AUDITORIA
+
+Esta organização não altera app.js, admin.html, index.html, styles.css, cart.js,
+config.js ou imagens usadas pela aplicação.
+
+Na raiz ficam os arquivos de execução e os recursos estáticos.
+A pasta _historico preserva documentos, migrações SQL antigas e arquivos auxiliares
+que não foram identificados como dependências diretas das páginas principais.
+
+O arquivo AUDITORIA_SUPABASE_SOMENTE_LEITURA.sql é uma cópia do script de auditoria
+somente leitura. Ele não deve ser confundido com uma migração.
+
+IMPORTANTE:
+- Nenhum arquivo foi apagado; itens históricos foram movidos para _historico.
+- Nenhum SQL foi executado.
+- Nenhum dado do Supabase foi alterado.
+- Nenhuma correção funcional foi aplicada neste pacote.
+- Antes de publicar no GitHub, confirme que a hospedagem está configurada para a raiz
+  deste pacote e que a pasta _historico não precisa ser publicada.
