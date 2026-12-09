@@ -1746,23 +1746,16 @@ a{
 
 .toast-region{
   position:fixed;
-  top:max(12px, env(safe-area-inset-top));
-  right:max(12px, env(safe-area-inset-right));
-  left:max(12px, env(safe-area-inset-left));
-  bottom:auto;
-  z-index:2147483647;
+
+  right:18px;
+  bottom:18px;
+
+  z-index:200;
+
   display:grid;
-  justify-items:end;
+
   gap:8px;
-  pointer-events:none;
-  isolation:isolate;
 }
-.toast-region .toast{pointer-events:auto;max-width:min(440px,calc(100vw - 24px));width:max-content;border:1px solid rgba(255,255,255,.25);box-shadow:0 12px 34px rgba(0,0,0,.5);font-size:13px;line-height:1.4;padding:13px 16px;}
-.toast-region .toast-info{background:linear-gradient(135deg,#174b79,#092b52);border-color:rgba(105,190,255,.7);}
-.toast-region .toast-success{background:linear-gradient(135deg,#176044,#0a382c);border-color:rgba(105,235,170,.75);}
-.toast-region .toast-warning{background:linear-gradient(135deg,#9a6507,#654009);border-color:rgba(255,218,112,.95);color:#fff8df;}
-.toast-region .toast-error{background:linear-gradient(135deg,#a52d3a,#651b2a);border-color:rgba(255,145,155,.95);color:#fff;}
-@media(max-width:520px){.toast-region{justify-items:stretch}.toast-region .toast{width:100%;max-width:100%;box-sizing:border-box;border-radius:14px;font-size:13px}}
 
 .toast{
   background:
@@ -11027,3 +11020,14 @@ body.purchase-flow-lock #gumbo-ad-tv .gumbo-ad-input-shield {
 #cart-drawer .drawer-panel,#cart-drawer .drawer-footer,#terms-modal .modal-card,#terms-modal .terms-card{border-color:rgba(62,157,255,.35)!important}
 #terms-modal .modal-card{background:linear-gradient(145deg,#0a2852,#031027)!important;color:#eaf4ff!important}
 .checkout-server-link{background:linear-gradient(135deg,#0754ad,#087fd8)!important;border-color:rgba(99,194,255,.6)!important;color:#fff!important}
+
+
+/* GUMBSTORE catálogo digital — refinamentos da nova experiência */
+#category-row{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:10px;padding:8px 2px 12px;scrollbar-width:thin;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+#category-row .category{flex:0 0 auto;white-space:nowrap}
+#category-row::-webkit-scrollbar{height:5px}
+#category-row::-webkit-scrollbar-thumb{border-radius:20px;background:rgba(100,190,205,.35)}
+.official-channel-warning{max-width:760px;margin:18px auto;padding:12px 16px;border:1px solid rgba(255,190,90,.32);border-radius:14px;background:rgba(255,170,60,.07);color:inherit;text-align:center;font-size:.92rem;line-height:1.55}
+#open-public-review{margin:8px 0 18px}
+#copy-gumbstore-order{margin-top:8px}
+@media(prefers-reduced-motion:no-preference){.product-card{animation:gumbstore-card-enter .45s ease both}@keyframes gumbstore-card-enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}}

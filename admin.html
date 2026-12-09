@@ -5,9 +5,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
 
-  <title>Gumbo Store — Administração</title>
+  <title>GUMBSTORE — Administração</title>
 
-  <link rel="stylesheet" href="styles.css?v=gumbov328fix1">
+  <link rel="stylesheet" href="styles.css">
 
   <style>
     body {
@@ -688,7 +688,7 @@
       </h1>
 
       <p>
-        Esta área é exclusiva para administradores da Gumbo Store.
+        Esta área é exclusiva para administradores da GUMBSTORE.
       </p>
 
       <form id="admin-login-form" class="admin-login-form" novalidate>
@@ -735,7 +735,7 @@
         </p>
 
         <h1>
-          Gumbo Store ADM
+          GUMBSTORE ADM
         </h1>
 
         <p>
@@ -745,8 +745,6 @@
 
       </div>
 
-      <details class="admin-dashboard-insights">
-        <summary>📊 Indicadores e gráficos da loja <span>Toque para mostrar ou ocultar</span></summary>
       <section class="live-metrics-panel" aria-label="Atividade ao vivo da loja">
         <div class="live-metrics-heading">
           <div><p class="eyebrow">MONITORAMENTO AO VIVO</p><h2>Movimento da loja</h2></div>
@@ -803,7 +801,6 @@
         </div>
         <p class="gumbo-performance-message" id="performance-message" role="status" aria-live="polite">Carregando resumo...</p>
       </section>
-      </details>
 
       <div class="admin-grid">
 
@@ -818,12 +815,12 @@
         <button class="admin-option" id="orders-option">
           <strong>🧾 Pedidos</strong>
           <p>
-            Visualizar pedidos e acompanhar as entregas.
+            Consultar o histórico de pedidos registrados.
           </p>
         </button>
 
 
-        <button class="admin-option" id="payments-option">
+        <button class="admin-option" id="payments-option" style="display:none">
           <strong>💳 Pagamentos</strong>
           <p>
             Conferir pagamentos e confirmar pedidos.
@@ -831,7 +828,7 @@
         </button>
 
 
-        <button class="admin-option" id="service-option">
+        <button class="admin-option" id="service-option" style="display:none">
           <strong>🟢 Atendimento</strong>
           <p>
             Controlar o status online ou offline da loja.
@@ -847,7 +844,7 @@
         </button>
 
 
-        <button class="admin-option" id="delivery-option">
+        <button class="admin-option" id="delivery-option" style="display:none">
           <strong>🤖 Entrega</strong>
           <p>
             Configurar bot, Join Aberto e informações de entrega.
@@ -859,7 +856,7 @@
           <p>Moderar avaliações enviadas pelos clientes.</p>
         </button>
 
-        <button class="admin-option" id="ads-option">
+        <button class="admin-option" id="ads-option" style="display:none">
           <strong>🎬 Anúncios</strong>
           <p>Enviar vídeos, ativar, organizar e remover anúncios exibidos na loja.</p>
         </button>
@@ -1141,7 +1138,7 @@
         <div>
 
           <h3>
-            Produtos cadastrados
+            Marretas cadastradas
           </h3>
 
           <p id="products-count">
@@ -1166,14 +1163,8 @@
         <input id="products-search" class="admin-search-input" type="search" autocomplete="off" placeholder="Ex.: Party Balloons, Lendária, 3,00...">
         <label style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer">
           <input id="show-inactive-products" type="checkbox" style="width:auto;min-height:auto">
-          Mostrar também produtos desativados
+          Mostrar também marretas desativadas
         </label>
-      </div>
-
-      <div class="admin-game-tabs" id="admin-product-game-tabs" role="group" aria-label="Filtrar produtos por jogo">
-        <button type="button" class="is-active" data-admin-product-game="all" aria-pressed="true">Todos</button>
-        <button type="button" data-admin-product-game="ftf" aria-pressed="false">🔨 Flee the Facility</button>
-        <button type="button" data-admin-product-game="mm2" aria-pressed="false">🗡️ Murder Mystery 2</button>
       </div>
 
       <div
@@ -1206,11 +1197,11 @@
           </p>
 
           <h2>
-            🧾 Pedidos
+            🗂️ Histórico de pedidos
           </h2>
 
           <p>
-            Acompanhe os pedidos e o processo de entrega.
+            Histórico de pedidos, itens, valores e status registrados.
           </p>
 
         </div>
@@ -1237,12 +1228,12 @@
       ></div>
 
 
-      <div class="admin-subtabs" role="tablist" aria-label="Visualização de pedidos" style="display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 8px">
+      <div class="admin-subtabs" role="tablist" aria-label="Visualização de pedidos" style="display:none">
         <button type="button" class="small-button orders-view-tab" id="active-orders-tab" role="tab" aria-selected="true">📦 Pedidos ativos</button>
         <button type="button" class="small-button orders-view-tab" id="order-history-tab" role="tab" aria-selected="false">🗂️ Histórico de entregues</button>
       </div>
 
-      <div id="active-orders-view">
+      <div id="active-orders-view" class="hidden">
         <p style="color:#49636b;margin:8px 0 12px">Os pedidos com pagamento confirmado aparecem primeiro; dentro de cada etapa, os mais antigos vêm antes.</p>
         <div class="admin-search-wrap">
           <label for="orders-search">🔎 Buscar pedido ativo por código, cliente, usuário ou marreta</label>
@@ -1253,8 +1244,8 @@
         </div>
       </div>
 
-      <div id="order-history-view" class="hidden">
-        <p style="color:#49636b;margin:8px 0 12px">Os pedidos marcados como entregues ficam guardados aqui e deixam a lista principal mais organizada.</p>
+      <div id="order-history-view">
+        <p style="color:#49636b;margin:8px 0 12px">Todos os pedidos permanecem registrados aqui, inclusive os que aguardam conferência manual. O status não representa confirmação automática do pagamento.</p>
         <div class="admin-search-wrap">
           <label for="order-history-search">🔎 Buscar no histórico por código, cliente, usuário ou marreta</label>
           <input id="order-history-search" class="admin-search-input" type="search" autocomplete="off" placeholder="Código do pedido, TikTok, Roblox, nome da marreta...">
@@ -1374,7 +1365,7 @@
           </h2>
 
           <p>
-            Controle o status de atendimento da Gumbo Store.
+            Controle o status de atendimento da GUMBSTORE.
           </p>
 
         </div>
@@ -1462,17 +1453,9 @@
         <div class="form-grid">
 
           <div class="form-field">
-            <label for="discount-game">Jogo da promoção</label>
-            <select id="discount-game">
-              <option value="ftf">Flee the Facility</option>
-              <option value="mm2">Murder Mystery 2</option>
-            </select>
-          </div>
-
-          <div class="form-field">
             <label for="discount-event">Aplicar desconto a</label>
             <select id="discount-event">
-              <option value="">Todos os itens deste jogo</option>
+              <option value="">Todas as marretas</option>
               <option value="anniversary">Aniversário</option><option value="autumn">Outono</option><option value="christmas">Natal</option><option value="clover">Clover</option><option value="easter">Páscoa</option><option value="halloween">Halloween</option><option value="lunar">Lunar</option><option value="spring">Primavera</option><option value="summer">Verão</option><option value="valentines">Dia dos Namorados</option>
             </select>
           </div>
@@ -2163,18 +2146,6 @@ function setAdMessage(message, type = "") {
   el.textContent = message;
   el.className = `message ${type}`;
 }
-function persistGumboAdCache(rows) {
-  try {
-    const activeAds = (Array.isArray(rows) ? rows : []).filter(ad => ad.is_active).map(ad => {
-      let url = String(ad.public_url || "").trim();
-      if (!url && ad.file_path) url = supabaseClient.storage.from(AD_BUCKET).getPublicUrl(ad.file_path).data?.publicUrl || "";
-      if (url && ad.updated_at && !url.includes("gumbo_v=")) url += `${url.includes("?") ? "&" : "?"}gumbo_v=${encodeURIComponent(ad.updated_at)}`;
-      return { ...ad, resolved_url: url };
-    }).filter(ad => ad.resolved_url);
-    if (activeAds.length) localStorage.setItem("gumbo-store-ads-cache-v1", JSON.stringify(activeAds));
-    else localStorage.removeItem("gumbo-store-ads-cache-v1");
-  } catch (error) { console.warn("Não foi possível atualizar o cache local dos anúncios:", error); }
-}
 async function loadAdminAds() {
   const list = document.querySelector("#admin-ads-list");
   if (!list) return;
@@ -2184,7 +2155,6 @@ async function loadAdminAds() {
     list.innerHTML = `<p class="message error">Não foi possível carregar os anúncios. Confira se executou o arquivo SQL de configuração de anúncios. (${escapeAdminText(error.message)})</p>`;
     return;
   }
-  persistGumboAdCache(data || []);
   if (!data?.length) { list.innerHTML = "<p>Nenhum vídeo cadastrado ainda.</p>"; return; }
   list.innerHTML = data.map(ad => `<article class="admin-ad-item" data-ad-id="${escapeAdminText(ad.id)}"><div class="admin-ad-preview"><video src="${escapeAdminText(ad.public_url)}" controls preload="metadata" playsinline></video></div><div class="admin-ad-info"><strong>${escapeAdminText(ad.title || "Anúncio sem título")}</strong><small>${ad.is_active ? "Ativo na loja" : "Pausado"} · ${new Date(ad.created_at).toLocaleDateString("pt-BR")}</small><div class="admin-ad-actions"><button type="button" class="small-button" data-ad-toggle="${escapeAdminText(ad.id)}">${ad.is_active ? "Pausar" : "Ativar"}</button><button type="button" class="small-button danger-button" data-ad-delete="${escapeAdminText(ad.id)}">Excluir</button></div></div></article>`).join("");
   list.querySelectorAll("[data-ad-toggle]").forEach(btn => btn.addEventListener("click", async () => {
@@ -2218,8 +2188,7 @@ async function uploadAdminAd() {
   if (file.size > AD_MAX_BYTES) return setAdMessage("O vídeo ultrapassa o limite de 100 MB.", "error");
   button.disabled = true; button.textContent = "Enviando..."; setAdMessage("Enviando vídeo para o armazenamento seguro...");
   const safeName = file.name.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zA-Z0-9._-]+/g, "-").slice(-90);
-  const uploadId = globalThis.crypto?.randomUUID?.() || Math.random().toString(36).slice(2);
-  const path = `${Date.now()}-${uploadId}-${safeName}`;
+  const path = `${Date.now()}-${crypto.randomUUID()}-${safeName}`;
   try {
     const { error: uploadError } = await supabaseClient.storage.from(AD_BUCKET).upload(path, file, { cacheControl: "3600", upsert: false, contentType: file.type || "video/mp4" });
     if (uploadError) throw uploadError;
@@ -2249,21 +2218,23 @@ function hideAllSections(){
 }
 
 
-let adminDashboardScrollY = 0;
-
 function showDashboard(){
+
   hideAllSections();
+
   sections.dashboard.classList.remove("hidden");
+
   closeProductForm();
-  requestAnimationFrame(() => window.scrollTo(0, adminDashboardScrollY));
+
 }
 
+
 function showSection(name){
-  if (name !== "dashboard" && !sections.dashboard.classList.contains("hidden")) {
-    adminDashboardScrollY = window.scrollY || window.pageYOffset || 0;
-  }
+
   hideAllSections();
+
   sections[name].classList.remove("hidden");
+
 }
 
 
@@ -2441,7 +2412,6 @@ function syncProductGameFields() {
   if (categoryLabel) categoryLabel.textContent = isMm2 ? "Categoria MM2" : "Raridade FTF";
   const nameLabel = document.querySelector('label[for="product-name"]');
   if (nameLabel) nameLabel.textContent = isMm2 ? "Nome da faca ou arma" : "Nome da marreta";
-  if (productName) productName.placeholder = isMm2 ? "Ex.: Corrupt" : "Ex.: nome da marreta";
   if (formTitle) formTitle.textContent = isMm2 ? (editingProductId ? "Editar item MM2" : "Adicionar item MM2") : (editingProductId ? "Editar marreta" : "Adicionar marreta");
   if (saveProductButton) saveProductButton.textContent = editingProductId ? "Salvar alterações" : (isMm2 ? "Salvar item MM2" : "Salvar marreta");
 }
@@ -2599,22 +2569,11 @@ function setupAdminSearch(inputSelector, listSelector, itemSelector, emptyMessag
 
 setupAdminSearch("#products-search", "#products-list", ".product-admin-item", "Nenhum produto corresponde à sua busca.");
 document.querySelector("#show-inactive-products")?.addEventListener("change", loadProducts);
-let adminProductGameFilter = "all";
-document.querySelectorAll("[data-admin-product-game]").forEach(button => button.addEventListener("click", () => {
-  adminProductGameFilter = button.dataset.adminProductGame || "all";
-  document.querySelectorAll("[data-admin-product-game]").forEach(tab => {
-    const active = tab === button;
-    tab.classList.toggle("is-active", active);
-    tab.setAttribute("aria-pressed", active ? "true" : "false");
-  });
-  loadProducts();
-}));
 setupAdminSearch("#orders-search", "#orders-list", ".order-card", "Nenhum pedido corresponde à sua busca.");
 setupAdminSearch("#order-history-search", "#order-history-list", ".order-card", "Nenhum pedido no histórico corresponde à sua busca.");
 setupAdminSearch("#payments-search", "#payments-list", ".payment-card", "Nenhum pagamento corresponde à sua busca.");
 
 let editingProductId = null;
-syncProductGameFields();
 
 
 function openProductForm(product=null){
@@ -2797,8 +2756,8 @@ async function loadProducts(){
   let productsQuery = supabaseClient
       .from("products")
       .select("*");
-  productsQuery = productsQuery.is("deleted_at", null);
   if (!showInactive) productsQuery = productsQuery.eq("active", true);
+  else productsQuery = productsQuery.is("deleted_at", null);
   const { data, error } = await productsQuery
       .order("sort_order", {ascending:true})
       .order("name", {ascending:true});
@@ -2821,11 +2780,12 @@ async function loadProducts(){
   }
 
 
-  const allProducts = data || [];
-  const products = allProducts.filter(product => adminProductGameFilter === "all" || String(product.game || "ftf").toLowerCase() === adminProductGameFilter);
+  const products =
+    data || [];
+
 
   productsCount.textContent =
-    `${products.length} produto(s) neste filtro · ${allProducts.length} no total.`;
+    `${products.length} produto(s) cadastrado(s).`;
 
 
   if(!products.length){
@@ -2833,7 +2793,7 @@ async function loadProducts(){
     productsList.innerHTML = `
       <div class="empty-products">
         <div style="font-size:40px">📦</div>
-        <p>Nenhum item encontrado.</p>
+        <p>Nenhum produto cadastrado ainda.</p>
       </div>
     `;
 
@@ -3331,7 +3291,7 @@ async function deleteProduct(product){
     return;
   }
 
-  alert(`"${product.name}" foi removido da lista de produtos. O histórico de pedidos foi preservado; o produto não aparecerá em “Mostrar também produtos desativados”.`);
+  alert(`"${product.name}" foi removido da lista de produtos. O histórico de pedidos foi preservado; o produto não aparecerá em “Mostrar também marretas desativadas”.`);
   await loadProducts();
 }
 
@@ -3387,7 +3347,6 @@ async function loadOrders(focusOrderId = null){
     await supabaseClient
       .from("orders")
       .select("*")
-      .neq("status", "cancelled")
       .order(
         "created_at",
         {ascending:true}
@@ -3517,22 +3476,8 @@ async function loadOrders(focusOrderId = null){
       "private-info";
 
     privateInfo.innerHTML = `
-      <strong>🔒 Dados informados no checkout</strong>
-
-      <div style="margin-top:8px">
-        <strong>TikTok:</strong>
-        ${escapeHtml(order.tiktok_username || "Não informado")}
-      </div>
-
-      <div style="margin-top:5px">
-        <strong>Roblox:</strong>
-        ${escapeHtml(order.delivery_username || "Não informado")}
-      </div>
-      <div style="margin-top:5px">
-        <strong>Nome no Pix:</strong>
-        ${escapeHtml(order.pix_name || "Não informado")}
-      </div>
-
+      <strong>📩 Atendimento e entrega</strong>
+      <div style="margin-top:8px">O cliente envia o comprovante e a lista do pedido pelo TikTok oficial. A conferência do Pix e a entrega são realizadas manualmente fora do site.</div>
     `;
 
 
@@ -3682,12 +3627,11 @@ async function loadOrders(focusOrderId = null){
       status,
       privateInfo,
       itemsBox,
-      total,
-      actions
+      total
     );
 
 
-    (order.status === "delivered" ? historyList : list).appendChild(card);
+    historyList.appendChild(card);
 
   }
 
@@ -3742,7 +3686,7 @@ async function markDelivered(orderId){
     return;
   }
   if(data.customer_id){
-    const {error: notificationError}=await supabaseClient.from("notifications").insert({customer_id:data.customer_id,title:"Pedido entregue 🎉",message:"Parabéns! Obrigado pela compra. Esperamos ver você novamente na Gumbo Store. Sua avaliação está disponível no painel do pedido.",type:"order_delivered"});
+    const {error: notificationError}=await supabaseClient.from("notifications").insert({customer_id:data.customer_id,title:"Pedido entregue 🎉",message:"Parabéns! Obrigado pela compra. Esperamos ver você novamente na GUMBSTORE. Sua avaliação está disponível no painel do pedido.",type:"order_delivered"});
     if(notificationError) console.error("Não foi possível notificar o cliente sobre a entrega:", notificationError);
   }
   await loadOrders(orderId);
@@ -4418,7 +4362,7 @@ async function loadPromotion(){
     await supabaseClient
       .from("store_settings")
       .select(
-        "discount_percent_ftf, discount_active_ftf, discount_event_ftf, discount_percent_mm2, discount_active_mm2, discount_event_mm2"
+        "discount_percent, discount_active, discount_event"
       )
       .eq(
         "id",
@@ -4440,26 +4384,18 @@ async function loadPromotion(){
   }
 
 
-  const game = document.querySelector("#discount-game")?.value === "mm2" ? "mm2" : "ftf";
-  discountPercent.value = data?.[`discount_percent_${game}`] ?? 0;
-  discountActive.checked = Boolean(data?.[`discount_active_${game}`]);
+  discountPercent.value =
+    data?.discount_percent ?? 0;
+
+  discountActive.checked = Boolean(data?.discount_active);
   const discountEventSelect = document.querySelector("#discount-event");
-  if (discountEventSelect) {
-    discountEventSelect.value = data?.[`discount_event_${game}`] || "";
-    const eventField = discountEventSelect.closest(".form-field");
-    if (eventField) eventField.hidden = game === "mm2";
-  }
+  if (discountEventSelect) discountEventSelect.value = data?.discount_event || "";
+
+
   updateDiscountPreview();
 
 }
 
-
-document.querySelector("#discount-game")?.addEventListener("change", () => {
-  const game = document.querySelector("#discount-game").value === "mm2" ? "mm2" : "ftf";
-  const eventField = document.querySelector("#discount-event")?.closest(".form-field");
-  if (eventField) eventField.hidden = game === "mm2";
-  loadPromotion();
-});
 
 document
   .querySelector(
@@ -4505,10 +4441,16 @@ document
         await supabaseClient
           .from("store_settings")
           .update({
-            [document.querySelector("#discount-game")?.value === "mm2" ? "discount_percent_mm2" : "discount_percent_ftf"]: percent,
-            [document.querySelector("#discount-game")?.value === "mm2" ? "discount_active_mm2" : "discount_active_ftf"]: active,
-            [document.querySelector("#discount-game")?.value === "mm2" ? "discount_event_mm2" : "discount_event_ftf"]: document.querySelector("#discount-game")?.value === "mm2" ? null : (document.querySelector("#discount-event")?.value || null),
-            updated_at: new Date().toISOString()
+
+            discount_percent:
+              percent,
+
+            discount_active: active,
+            discount_event: document.querySelector("#discount-event")?.value || null,
+
+            updated_at:
+              new Date().toISOString()
+
           })
           .eq(
             "id",
@@ -4910,7 +4852,7 @@ async function updateReviewStatus(reviewId, status){
     const { error: notificationError } = await supabaseClient.from("notifications").insert({
       customer_id: review.customer_id,
       title: "Sua avaliação foi retirada",
-      message: "Sua avaliação foi retirada pela equipe da Gumbo Store. Motivo: " + moderationReason + " Se precisar de esclarecimentos, entre em contato com o suporte.",
+      message: "Sua avaliação foi retirada pela equipe da GUMBSTORE. Motivo: " + moderationReason + " Se precisar de esclarecimentos, entre em contato com o suporte.",
       type: "review_rejected"
     });
     if (notificationError) console.error("Não foi possível notificar o cliente sobre a avaliação:", notificationError);
@@ -5152,29 +5094,6 @@ checkAdminAccess().catch((err) => {
 .live-metrics-note{margin:12px 0 0}
 @media(max-width:760px){.live-metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.live-metrics-panel{padding:15px}.live-metrics-grid{gap:8px}.live-metric-card{padding:12px}.live-metric-card strong{font-size:29px}.live-metrics-heading h2{font-size:18px}}
-</style>
-
-
-<style id="gumbo-v327-admin-polish">
-.admin-page .back,.admin-page .back-admin,.admin-page a.secondary-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 16px;border-radius:13px!important;text-decoration:none;font-weight:800;letter-spacing:.01em;transition:transform .18s,filter .18s,box-shadow .18s;}
-.admin-page .back:hover,.admin-page .back-admin:hover,.admin-page a.secondary-button:hover{transform:translateY(-1px);filter:brightness(1.12);box-shadow:0 0 22px rgba(35,145,255,.28)!important;}
-.admin-page .admin-game-tabs{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0 12px;}
-.admin-page .admin-game-tabs button{border:1px solid rgba(85,168,255,.42);border-radius:12px;padding:10px 15px;background:linear-gradient(145deg,#071a37,#0a2b55);color:#c8e3ff;font-weight:800;cursor:pointer;}
-.admin-page .admin-game-tabs button.is-active{background:linear-gradient(135deg,#0862c2,#1599ff);border-color:#a6d7ff;color:#fff;box-shadow:0 0 18px rgba(21,153,255,.28);}
-.admin-page .admin-status{background:rgba(22,141,255,.13)!important;color:#9bd1ff!important;border-color:rgba(62,157,255,.34)!important;}
-.admin-page .empty-products,.admin-page .admin-search-empty{background:linear-gradient(145deg,#0a2852,#041735)!important;border:1px solid rgba(62,157,255,.35)!important;color:#eaf4ff!important;border-radius:16px;padding:20px;text-align:center;}
-.admin-page .empty-products p{color:#eaf4ff!important;font-weight:800;}
-</style>
-
-
-<style id="gumbo-admin-mobile-compact">
-.admin-dashboard-insights{margin:16px 0 20px;border:1px solid rgba(74,166,255,.34);border-radius:16px;background:rgba(3,17,40,.45);overflow:hidden}
-.admin-dashboard-insights>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:12px 14px;color:#eaf4ff;font-weight:800;cursor:pointer;list-style:none}
-.admin-dashboard-insights>summary::-webkit-details-marker{display:none}
-.admin-dashboard-insights>summary span{font-size:11px;font-weight:700;color:#91bce9}
-.admin-dashboard-insights[open]>summary{border-bottom:1px solid rgba(74,166,255,.2)}
-.admin-dashboard-insights[open]>.live-metrics-panel,.admin-dashboard-insights[open]>.gumbo-performance{margin:10px;border-radius:14px}
-@media(max-width:600px){.admin-dashboard-insights{margin:10px 0 14px}.admin-dashboard-insights>summary{min-height:42px;padding:10px 12px;font-size:13px}.admin-dashboard-insights[open]>.live-metrics-panel,.admin-dashboard-insights[open]>.gumbo-performance{margin:7px;padding:12px}}
 </style>
 
 </body>
