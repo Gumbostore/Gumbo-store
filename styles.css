@@ -11215,3 +11215,51 @@ main#main-content { background:transparent!important; }
  .reviews-actions-row .review-public-open{padding:0 11px!important;font-size:12px!important;}
  .gumbo-game-tab .game-logo-wrap{width:34px!important;height:34px!important;}
 }
+
+
+/* GUMBSTORE — fundo contínuo e modal público de avaliação no visual clássico */
+html, body { min-height:100%; background:#020b1d!important; }
+body {
+  background: radial-gradient(ellipse 115% 55% at 50% 0%, rgba(17,61,112,.48) 0%, rgba(7,29,61,.22) 48%, transparent 78%), linear-gradient(180deg,#061a37 0%,#04152e 42%,#020b1d 100%) fixed!important;
+  background-color:#020b1d!important;
+}
+body::before, body::after { background:transparent!important; }
+main#main-content, main#main-content>section, .catalog-status-wrap, .catalog-section,
+.reviews-section, .faq-section, .support-section { background-color:transparent!important; }
+.catalog-status-wrap { background:transparent!important; }
+.catalog-status-wrap .online-pill {
+  background:rgba(7,26,55,.42)!important;
+  border-color:rgba(86,157,230,.28)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.12)!important;
+}
+.public-review-modal-card {
+  width:min(100% - 28px,590px)!important; max-height:92vh!important; overflow:auto!important;
+  padding:22px!important; border:1px solid rgba(75,151,235,.38)!important;
+  border-radius:24px!important;
+  background:linear-gradient(155deg,rgba(8,31,67,.98),rgba(3,15,36,.99))!important;
+  box-shadow:0 24px 70px rgba(0,0,0,.48),0 0 28px rgba(24,105,211,.12)!important;
+}
+.public-review-modal-card .modal-close { z-index:2; }
+.public-review-hero { display:grid; justify-items:start; gap:9px; padding:8px 6px 18px; }
+.public-review-photo { width:92px!important;height:92px!important;object-fit:cover!important;border-radius:20px!important;border:1px solid rgba(94,166,255,.34)!important;box-shadow:0 8px 24px rgba(0,0,0,.22)!important; }
+.public-review-hero .eyebrow { margin:0!important;color:#83baff!important;letter-spacing:.15em!important;font-weight:850!important; }
+.public-review-hero h2 { margin:0!important;color:#f3f8ff!important;font-size:clamp(25px,6vw,32px)!important; }
+.public-review-hero>p:last-child { margin:0!important;color:#c1d3e9!important;line-height:1.55!important;font-size:15px!important; }
+.public-review-form { display:grid!important;gap:15px!important;padding:0 6px 6px!important; }
+.public-review-form label { display:grid!important;gap:8px!important;color:#e0edff!important;font-weight:800!important; }
+.public-review-form input:not([type=hidden]),.public-review-form textarea {
+  width:100%!important;min-height:50px!important;padding:13px 15px!important;
+  border:1px solid rgba(87,151,222,.38)!important;border-radius:14px!important;
+  background:rgba(2,14,34,.72)!important;color:#f4f8ff!important;font:inherit!important;
+}
+.public-review-form textarea { min-height:125px!important;resize:vertical!important; }
+.public-review-form fieldset { border:0!important;padding:0!important;margin:0!important; }
+.public-review-form legend { color:#e0edff!important;font-weight:800!important;margin-bottom:8px!important; }
+.public-review-stars { display:flex!important;align-items:center!important;gap:8px!important; }
+.public-review-stars button { font-size:36px!important;line-height:1!important;color:#6e829f!important;background:transparent!important;border:0!important;padding:2px 4px!important;cursor:pointer!important;transition:color .16s,transform .16s!important; }
+.public-review-stars button.active { color:#4b9cff!important;text-shadow:0 0 15px rgba(55,143,255,.58)!important;transform:translateY(-1px) scale(1.08)!important; }
+.public-review-star-hint { display:block;color:#9eb9dc!important;margin-top:5px!important;font-size:12px!important; }
+.public-review-thanks { margin:0!important;padding:12px 14px!important;border-radius:14px!important;background:rgba(19,66,119,.22)!important;color:#c8ddf6!important;line-height:1.55!important;text-align:center!important; }
+.public-review-thanks em { color:#91bdff!important;font-style:normal!important;font-weight:800!important; }
+.public-review-form .primary-button { min-height:52px!important;border-radius:14px!important;background:linear-gradient(100deg,#1768ce,#1389dc)!important;box-shadow:0 8px 22px rgba(18,111,219,.22)!important; }
+@media(max-width:620px){.public-review-modal-card{padding:18px!important;border-radius:21px!important}.public-review-photo{width:82px!important;height:82px!important}.public-review-form{gap:13px!important}}

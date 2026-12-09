@@ -983,11 +983,17 @@
     <div class="modal-backdrop" id="public-review-backdrop"></div>
     <div class="modal-card public-review-modal-card">
       <button type="button" class="modal-close" id="close-public-review" aria-label="Fechar">×</button>
-      <div class="modal-header"><p class="eyebrow">COMUNIDADE</p><h2>Deixe sua avaliação</h2><p>Conte como foi sua experiência com a Gumbo Store.</p></div>
+      <div class="public-review-hero">
+        <img src="review-avatar-1.jpg" alt="Mascote da Gumbo Store" class="public-review-photo" loading="lazy">
+        <p class="eyebrow">COMUNIDADE · GUMBO STORE ♡</p>
+        <h2>Deixe sua avaliação</h2>
+        <p>Conte como foi sua experiência com a Gumbo Store. Sua opinião ajuda nosso pequeno negócio a crescer. Obrigado por fazer parte dessa história! 💙</p>
+      </div>
       <form id="public-review-form" class="public-review-form">
         <label>Seu @ do TikTok<input id="public-review-tiktok" name="tiktok_username" type="text" maxlength="40" placeholder="@seuusuario" required></label>
-        <fieldset><legend>Sua nota</legend><div class="public-review-stars" role="group" aria-label="Escolha de 1 a 5 estrelas"><button type="button" data-public-rating="1" aria-label="1 estrelas" aria-pressed="false">★</button><button type="button" data-public-rating="2" aria-label="2 estrelas" aria-pressed="false">★</button><button type="button" data-public-rating="3" aria-label="3 estrelas" aria-pressed="false">★</button><button type="button" data-public-rating="4" aria-label="4 estrelas" aria-pressed="false">★</button><button type="button" data-public-rating="5" aria-label="5 estrelas" aria-pressed="false">★</button></div><input type="hidden" id="public-review-rating" value=""></fieldset>
+        <fieldset><legend>Sua nota</legend><div class="public-review-stars" role="group" aria-label="Escolha de 1 a 5 estrelas"><button type="button" data-public-rating="1" aria-label="1 estrela" aria-pressed="false">★</button><button type="button" data-public-rating="2" aria-label="2 estrelas" aria-pressed="false">★</button><button type="button" data-public-rating="3" aria-label="3 estrelas" aria-pressed="false">★</button><button type="button" data-public-rating="4" aria-label="4 estrelas" aria-pressed="false">★</button><button type="button" data-public-rating="5" aria-label="5 estrelas" aria-pressed="false">★</button></div><input type="hidden" id="public-review-rating" value=""><small class="public-review-star-hint">Toque nas estrelas azuis para escolher sua nota.</small></fieldset>
         <label>Comentário<textarea id="public-review-text" rows="4" minlength="3" maxlength="1000" placeholder="Escreva sua experiência..." required></textarea></label>
+        <p class="public-review-thanks">Muito obrigado por apoiar nosso sonho. Você faz toda a diferença! ♡<br><em>Com carinho, Gumbo Store 💙</em></p>
         <p id="public-review-message" class="checkout-message" aria-live="polite"></p>
         <button type="submit" class="primary-button full">Enviar avaliação</button>
       </form>
