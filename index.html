@@ -9,7 +9,7 @@
   >
 
   <meta name="theme-color" content="#061a36">
-  <meta name="gumbstore-version" content="gumbstore-catalog-v1.2">
+  <meta name="gumbstore-version" content="gumbstore-catalog-v1.3">
 
   <title>GUMBSTORE — Catálogo FTF e MM2</title>
 
@@ -31,7 +31,7 @@
 
   <link
     rel="stylesheet"
-    href="./styles.css?v=gumbstore-v1"
+    href="./styles.css?v=gumbstore-v1.3"
   >
 
   <style id="thoune-checkout-polish-v1143">
@@ -152,14 +152,9 @@
   ====================================================== -->
 
   <header class="site-header gumbo-header-v4" id="top">
-    <a class="menu-button" href="#catalogo" aria-label="Ir para o catálogo" style="text-decoration:none;display:flex;align-items:center;justify-content:center;min-width:72px;">Catálogo</a>
+    <span class="header-spacer" aria-hidden="true"></span>
 
-    <!-- Logo oficial recortada, centralizada -->
-    <a class="brand" href="#inicio" aria-label="GUMBSTORE - início">
-      <span class="brand-mark">
-        <img src="gumbo-logo-header-sem-sombra.webp" alt="Logo oficial GUMBSTORE">
-      </span>
-    </a>
+    <a class="brand catalog-brand-title" href="#catalogo" aria-label="Ir para o catálogo">CATÁLOGO</a>
 
     <!-- Carrinho à direita -->
     <button type="button" class="icon-button cart-button" id="open-cart" aria-label="Abrir carrinho">
@@ -530,9 +525,9 @@
 
 
       <div class="faq-list">
-        <details><summary>Como faço uma compra?</summary><p>Escolha Flee the Facility (FTF) ou Murder Mystery 2 (MM2), adicione os produtos ao carrinho e confira o total antes de continuar.</p></details>
-        <details><summary>Como faço o pagamento?</summary><p>O pagamento é feito via Pix. Use o QR Code ou copie a chave Pix exibida no checkout e pague o valor exato do pedido.</p></details>
-        <details><summary>Onde envio o comprovante?</summary><p>Depois de clicar em “Já fiz o Pix”, copie a lista do pedido e envie a lista junto com o comprovante no chat do TikTok oficial @gumbostoreofc. O pagamento será conferido manualmente.</p></details>
+        <details><summary>Como faço uma compra?</summary><p>Escolha Flee the Facility (FTF) ou Murder Mystery 2 (MM2), adicione os produtos ao carrinho e toque em “Realizar pagamento”.</p></details>
+        <details><summary>Como faço o pagamento?</summary><p>Ao tocar em “Realizar pagamento”, o pedido é criado e o site mostra o QR Code, a chave Pix e o valor exato. Você também pode copiar a chave para pagar pelo aplicativo do seu banco.</p></details>
+        <details><summary>Onde envio o comprovante?</summary><p>O comprovante é obrigatório. Copie a lista do pedido e envie junto com o comprovante pelo botão de chat ou diretamente no TikTok oficial @gumbostoreofc. O pagamento será conferido manualmente; clicar em “Já fiz o Pix” apenas avisa a loja e não confirma o recebimento.</p></details>
         <details><summary>Como recebo meus produtos?</summary><p>A entrega é manual e combinada pelo TikTok. Para FTF, informe seu usuário Roblox; para MM2, a loja enviará as instruções do servidor privado.</p></details>
         <details><summary>Qual é o canal oficial de atendimento?</summary><p>O único canal oficial de atendimento da GUMBSTORE é <a href="https://www.tiktok.com/@gumbostoreofc" target="_blank" rel="noopener noreferrer">tiktok.com/@gumbostoreofc</a>. Desconfie de outros perfis.</p></details>
       </div>
@@ -675,25 +670,7 @@
           class="primary-button full"
           id="checkout-button"
         >
-          Realizar compra
-        </button>
-
-
-        <button
-          type="button"
-          class="secondary-button full"
-          id="copy-order-button"
-        >
-          <span class="ui-icon ui-icon-clipboard" aria-hidden="true"></span> Copiar pedido
-        </button>
-
-
-        <button
-          type="button"
-          class="secondary-button full hidden"
-          id="clear-cart-button"
-        >
-          Limpar carrinho
+          Realizar pagamento
         </button>
 
 
@@ -864,50 +841,12 @@
        RODAPÉ
   ====================================================== -->
 
-  <footer class="site-footer">
-
+  <footer class="site-footer gumbo-minimal-footer">
     <div class="footer-brand">
-
       <strong>GUMBSTORE</strong>
-
-      <p>
-        Mais que uma loja, uma comunidade.
-      </p>
-
+      <p>Mais que uma loja, uma comunidade.</p>
     </div>
-
-
-    <div class="footer-links">
-
-      <a href="#catalogo">
-        Catálogo
-      </a>
-
-      <a href="#faq">
-        FAQ
-      </a>
-
-      <a href="#suporte">
-        Suporte
-      </a>
-
-
-
-    </div>
-
-
-    <a
-      href="https://www.tiktok.com/@gumbostoreofc"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      @gumbostoreofc ↗
-    </a>
-
-
-    <p class="official-channel-warning"><strong>⚠️ Atenção:</strong> @gumbostoreofc é a única conta oficial da GUMBSTORE e o único meio de atendimento. Não realize pagamentos nem negociações por outros perfis.</p>
-    <small>© 2026 GUMBSTORE · Todos os direitos reservados.</small>
-
+    <a class="footer-tiktok-link" href="https://www.tiktok.com/@gumbostoreofc" target="_blank" rel="noopener noreferrer">@gumbostoreofc ↗</a>
   </footer>
 
 
@@ -1031,7 +970,7 @@
 
   <script
     type="module"
-    src="./app.js?v=gumbstore-v1.2"
+    src="./app.js?v=gumbstore-v1.3"
   ></script>
 
   <script>

@@ -389,6 +389,20 @@ async function loadProducts() {
   }
 }
 
+function syncEventFilterVisibility() {
+  const hidden = currentGame === "mm2";
+  const divider = $(".event-sort-divider");
+  const grid = $(".event-filter-grid");
+  if (divider) { divider.hidden = hidden; divider.setAttribute("aria-hidden", String(hidden)); }
+  if (grid) { grid.hidden = hidden; grid.setAttribute("aria-hidden", String(hidden)); }
+  $$(".event-filter-option").forEach(button => {
+    button.hidden = hidden;
+    button.setAttribute("aria-hidden", String(hidden));
+    button.disabled = hidden;
+  });
+  if (hidden) currentEventFilter = "";
+}
+
 function getFilteredProducts() {
   let result = [...products].filter(p => String(p.game || "ftf").toLowerCase() === currentGame);
   if (currentCategory !== "Todas") {
@@ -585,20 +599,19 @@ async function openCheckout() {
   const cart = loadCart();
   if (!cart.length) return toast("Adicione pelo menos um produto ao carrinho.");
   if (cart.some(item => (item.game || "ftf") !== (cart[0].game || "ftf"))) return toast("Separe os produtos por jogo: não é possível finalizar FTF e MM2 no mesmo pedido.", "error");
-  // Uma nova sessão de checkout invalida respostas antigas de pedidos anteriores.
   guestOrderSessionToken += 1;
   stopGuestOrderStatusPolling();
+  stopQueuePreviewPolling();
 
-  // Transição atômica: o carrinho é ocultado e o checkout aberto na mesma
-  // operação, sem liberar a barreira nem permitir que o anúncio retome entre os painéis.
   const cartPanel = $("#cart-drawer");
   if (cartPanel) {
     cartPanel.classList.remove("open");
     cartPanel.classList.add("hidden");
     cartPanel.setAttribute("aria-hidden", "true");
   }
-  renderCheckout();
   const checkoutPanel = $("#checkout-section");
+  const content = $("#checkout-section .checkout-content");
+  if (content) content.innerHTML = `<div class="checkout-success-card" style="padding:28px;text-align:center"><div style="font-size:36px">💳</div><p class="eyebrow">GUMBSTORE · PIX</p><h2>Preparando seu pagamento</h2><p id="checkout-message" class="checkout-message" role="status" aria-live="polite">Criando seu pedido com segurança...</p><button type="button" class="secondary-button full" id="checkout-error-back">Voltar ao carrinho</button></div>`;
   if (checkoutPanel) {
     checkoutPanel.classList.add("open");
     checkoutPanel.classList.remove("hidden");
@@ -606,6 +619,8 @@ async function openCheckout() {
   }
   syncOverlayLock();
   resetPanelScroll(checkoutPanel);
+  $("#checkout-error-back")?.addEventListener("click", () => { closePanel(checkoutPanel); openCart(); });
+  await createGuestOrder();
 }
 
 const GUEST_QUEUE_ACTIVE_STATUSES = [
@@ -662,6 +677,42 @@ function normalizeTikTokUsername(value) {
     .trim();
 }
 
+function buildGumboOrderMessage(items, orderId, totalOverride = null) {
+  const safeItems = Array.isArray(items) ? items : [];
+  const code = String(orderId || "").slice(0, 8).toUpperCase();
+  const lines = safeItems.map(item => {
+    const qty = Math.max(1, Math.floor(Number(item.qty) || 1));
+    return `• ${String(item.name || "Produto")}${qty > 1 ? ` ×${qty}` : ""}`;
+  });
+  const total = totalOverride == null
+    ? safeItems.reduce((sum, item) => sum + (Number(item.price) || 0) * Math.max(1, Number(item.qty) || 1), 0)
+    : Number(totalOverride) || 0;
+  return [
+    "𝗚𝗨𝗠𝗕𝗢 𝗦𝗧𝗢𝗥𝗘 💙🐱",
+    "",
+    `𝙋𝙚𝙙𝙞𝙙𝙤 : ${code}`,
+    "🫧 Itens escolhidos:",
+    ...lines,
+    "",
+    "💰 Valor total:",
+    `R$ ${total.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  ].join("\n");
+}
+
+async function copyGumboOrder(items, orderId, totalOverride = null) {
+  const text = buildGumboOrderMessage(items, orderId, totalOverride);
+  try {
+    await navigator.clipboard.writeText(text);
+    toast("Lista do pedido copiada. Envie junto com o comprovante no TikTok.");
+    return true;
+  } catch (error) {
+    const message = $("#guest-order-message") || $("#checkout-message");
+    if (message) message.textContent = text;
+    toast("Não foi possível copiar automaticamente. A lista ficou disponível na tela.", "error");
+    return false;
+  }
+}
+
 async function createGuestOrder() {
   // Não permita que uma consulta atrasada de outro pedido altere este checkout.
   guestOrderSessionToken += 1;
@@ -669,10 +720,7 @@ async function createGuestOrder() {
   const cart = loadCart();
   if (!cart.length) return setMessage($("#checkout-message"), "Seu carrinho está vazio.", "error");
 
-  // O catálogo não coleta dados de entrega nem nome do pagador. O contato e o comprovante
-  // serão enviados pelo cliente diretamente ao TikTok oficial após o Pix.
-  const accepted = window.confirm("Atenção: depois de pagar, volte ao TikTok oficial da GUMBSTORE e envie o comprovante junto com a lista do pedido. O pagamento será conferido manualmente. Deseja continuar?");
-  if (!accepted) return;
+  // O checkout não coleta dados pessoais: o comprovante e a lista seguem pelo chat oficial.
 
   const items = cart.map(item => ({ product_id: item.id, quantity: Math.max(1, Math.floor(Number(item.qty)||1)) }));
   const button = $("#confirm-order-button");
@@ -752,12 +800,13 @@ function renderGuestPixPanel(orderId, total, queuePosition = null) {
       <p>Faça <strong>um único Pix</strong> no valor exato abaixo. Depois toque em “Já fiz o Pix” para liberar a lista do pedido. Esse botão <strong>não confirma o recebimento</strong>; a loja ainda verificará o pagamento.</p>
       ${Number.isFinite(queuePosition) && queuePosition > 0 ? `<div class="checkout-queue-preview confirmed"><strong>📋 Sua posição atual na fila: <span>#${queuePosition}</span></strong><small>Esta posição pode mudar enquanto você realiza o pagamento.</small></div>` : ""}
       <div class="checkout-total" style="margin:18px 0;"><span>Total do pedido</span><strong>${money(total)}</strong></div>
-      <div class="pix-visual pix-gumbo-frame" aria-label="QR Code Pix com Darwin ao lado">
-        <div class="pix-qr-shell"><img src="pix-qr.png" alt="QR Code para pagamento via Pix" class="pix-qr" width="260" height="260"></div>
-        <img src="pix-darwin-side.png" alt="Darwin, personagem decorativo ao lado do QR Code" class="pix-side-character pix-side-darwin">
+      <div class="pix-visual pix-gumbo-frame" aria-label="QR Code Pix">
+        <div class="pix-qr-shell"><img src="pix-qr.png" alt="QR Code para pagamento via Pix" class="pix-qr" width="320" height="320"></div>
       </div>
       <div class="pix-key-box"><span class="pix-key-label">Chave Pix</span><div class="pix-key-row"><strong class="pix-key-value">${escapeHtml(storeSettings.pix_key || "Pix indisponível")}</strong><button type="button" class="secondary-button" id="copy-pix-key-success">▤ Copiar</button></div></div>
-      <p class="checkout-message" style="text-align:left;">O comprovante não é enviado por este site. Você deverá encaminhá-lo pelo chat do TikTok oficial.</p>
+      <p class="checkout-message" style="text-align:left;">O comprovante é obrigatório e não é enviado por este site. Depois do Pix, envie o comprovante e a lista do pedido pelo chat oficial da GUMBSTORE no TikTok.</p>
+      <button type="button" class="primary-button full" id="copy-gumbstore-order" style="margin-top:8px;">Copiar lista do pedido</button>
+      <a class="secondary-button full" id="open-gumbstore-chat" href="https://www.tiktok.com/@gumbostoreofc" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;margin-top:8px;">Ir para o chat do TikTok ↗</a>
       <button type="button" class="primary-button full" id="guest-payment-done" data-order-id="${escapeHtml(orderId)}" style="margin-top:8px;">Já fiz o Pix</button>
       <button type="button" class="secondary-button full" id="guest-cancel-order" style="margin-top:10px;border-color:#d9534f;color:#d9534f;">Não fiz o Pix e desejo cancelar este pedido</button>
       <button type="button" class="secondary-button full" id="guest-finish" style="margin-top:8px;">Fechar</button>
@@ -765,6 +814,12 @@ function renderGuestPixPanel(orderId, total, queuePosition = null) {
     </div>`;
   resetPanelScroll($("#checkout-section"));
   $("#copy-pix-key-success")?.addEventListener("click", copyPixKey);
+  $("#copy-gumbstore-order")?.addEventListener("click", async () => {
+    let snapshot = null;
+    try { snapshot = JSON.parse(sessionStorage.getItem("gumbo-cancel-cart-snapshot") || "null"); } catch (_) {}
+    const items = snapshot?.orderId === String(orderId) && Array.isArray(snapshot.items) ? snapshot.items : [];
+    await copyGumboOrder(items, orderId, total);
+  });
   $("#guest-payment-done")?.addEventListener("click", () => requestGuestPaymentVerification(orderId));
   $("#guest-cancel-order")?.addEventListener("click", () => cancelGuestOrder(orderId));
   $("#guest-finish")?.addEventListener("click", () => handleGuestPixExit());
@@ -939,9 +994,7 @@ function renderGuestWaitingPanel(orderId, queuePosition = null) {
     let snapshot = null;
     try { snapshot = JSON.parse(sessionStorage.getItem("gumbo-cancel-cart-snapshot") || "null"); } catch (_) {}
     const items = snapshot?.orderId === String(orderId) && Array.isArray(snapshot.items) ? snapshot.items : [];
-    const orderSummary = `${orderText(items)}\n\nCódigo do pedido: ${orderId}`;
-    try { await navigator.clipboard.writeText(orderSummary); toast("Lista do pedido copiada. Envie junto com o comprovante no TikTok."); }
-    catch (_) { const message = $("#guest-order-message"); if (message) message.textContent = orderSummary; }
+    await copyGumboOrder(items, orderId);
   });
   $("#guest-finish")?.addEventListener("click", () => {
     // Fechar é apenas ocultar a tela: o pedido continua salvo e será recuperado
@@ -1005,9 +1058,7 @@ async function renderGuestDeliveryPanel(order) {
     let snapshot = null;
     try { snapshot = JSON.parse(sessionStorage.getItem("gumbo-cancel-cart-snapshot") || "null"); } catch (_) {}
     const items = snapshot?.orderId === String(orderId) && Array.isArray(snapshot.items) ? snapshot.items : [];
-    const orderSummary = `${orderText(items)}\n\nCódigo do pedido: ${orderId}`;
-    try { await navigator.clipboard.writeText(orderSummary); toast("Lista do pedido copiada. Envie junto com o comprovante no TikTok."); }
-    catch (_) { const message = $("#guest-order-message"); if (message) message.textContent = orderSummary; }
+    await copyGumboOrder(items, orderId);
   });
   $("#guest-finish")?.addEventListener("click", () => {
     // Oculta somente a tela. O pedido permanece recuperável até a entrega real.
@@ -1323,11 +1374,11 @@ function ensureGuestReviewModal() {
           </label>
           <label><span class="field-label-icon">♡ Conte sua experiência</span>
             <textarea id="guest-review-text" rows="4" minlength="3" maxlength="1000" placeholder="Conte pra gente o que achou. Sua opinião é muito valiosa! 🤍" required></textarea>
-            <small class="guest-review-required-note">Para enviar, escolha as estrelas e escreva um comentário. Se preferir, você pode pular a avaliação.</small>
+            <small class="guest-review-required-note">Para enviar, escolha as estrelas e escreva um comentário. Se preferir, você pode sair sem avaliar.</small>
           </label>
           <p class="checkout-message" id="guest-review-message" aria-live="polite"></p>
           <button type="submit" class="primary-button full">Enviar avaliação 🤍</button>
-          <button type="button" class="secondary-button full" id="guest-review-skip">Pular avaliação</button>
+          <button type="button" class="secondary-button full" id="guest-review-skip">Sair</button>
         </form>
         <p class="guest-review-thanks">Muito obrigado por apoiar nosso sonho. Você faz toda a diferença! <span>♡</span><br><em>Com carinho, GUMBSTORE 💙</em></p>
       </div>
@@ -1508,10 +1559,10 @@ function setupSortControl() {
 }
 
 function setupEvents() {
+  syncEventFilterVisibility();
   $("#open-cart")?.addEventListener("click", openCart);
   $("#close-cart")?.addEventListener("click", closeCart);
   $("#close-cart-button")?.addEventListener("click", closeCart);
-  $("#copy-order-button")?.addEventListener("click", copyOrderText);
   $("#open-public-review")?.addEventListener("click", () => {
     const modal = ensureGuestReviewModal();
     const form = $("#guest-review-form");
@@ -1555,9 +1606,7 @@ function setupEvents() {
     $$("[data-game]").forEach(tab => { const active = tab === button; tab.classList.toggle("is-active", active); tab.setAttribute("aria-pressed", active ? "true" : "false"); });
     $$(".category").forEach(b => b.classList.toggle("active", b.dataset.category === "Todas"));
     $$(".event-filter-option").forEach(b => b.classList.toggle("active", !b.dataset.eventFilter));
-    const eventDivider = $(".event-sort-divider"); if (eventDivider) eventDivider.hidden = currentGame === "mm2";
-    const eventGrid = $(".event-filter-grid"); if (eventGrid) eventGrid.hidden = currentGame === "mm2";
-    $$(".event-filter-option").forEach(b => b.hidden = currentGame === "mm2");
+    syncEventFilterVisibility();
     const rarityNames = currentGame === "mm2" ? ["Todas","Chroma","Unique","Ancient","Godly","Vintage","Legendary","Rare","Uncommon","Common"] : ["Todas","Lendária","Épica","Rara","Comum","Exclusiva","Atualização"];
     const categoryRow = $("#category-row");
     if (categoryRow) categoryRow.innerHTML = rarityNames.map((name,index) => `<button type="button" class="category ${index===0?"active":""}" data-category="${escapeHtml(name)}">${escapeHtml(name)}</button>`).join("");

@@ -11043,3 +11043,114 @@ body.purchase-flow-lock #gumbo-ad-tv .gumbo-ad-input-shield {
 #product-grid .product-card{align-self:start;min-width:0;opacity:1;transform:none;}
 #product-grid .product-card.card-visible{animation:none !important;}
 @media(max-width:760px){.gumbo-game-switch{gap:8px}.gumbo-game-tab{min-height:54px;padding:12px 8px}.gumbo-game-tab strong{font-size:12px;letter-spacing:.025em}#product-grid{margin-top:12px !important;padding-top:12px !important;}}
+
+/* GUMBSTORE v1.3 — acabamento solicitado, sem alterar o painel de atendimento. */
+.site-header.gumbo-header-v4{grid-template-columns:1fr auto 1fr!important;}
+.site-header.gumbo-header-v4>.header-spacer{grid-column:1!important;grid-row:1!important;display:block!important;width:42px;height:42px;}
+.site-header.gumbo-header-v4>.catalog-brand-title{
+  grid-column:2!important;grid-row:1!important;justify-self:center!important;align-self:center!important;
+  display:block!important;width:auto!important;height:auto!important;min-width:0!important;padding:0!important;
+  margin:0!important;background:none!important;border:0!important;box-shadow:none!important;
+  color:#f3f9ff!important;font-size:clamp(19px,2.5vw,27px)!important;font-weight:950!important;
+  letter-spacing:.12em!important;line-height:1.1!important;text-align:center!important;text-decoration:none!important;
+  text-shadow:0 0 12px rgba(45,155,255,.55),0 2px 8px rgba(0,0,0,.5)!important;
+}
+.site-header.gumbo-header-v4>.catalog-brand-title:before{content:none!important;display:none!important;}
+.site-header.gumbo-header-v4>.catalog-brand-title .brand-mark{display:none!important;}
+
+/* Filtros em faixa deslizante, com ícones dos eventos preservados. */
+#category-row{
+  display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:10px!important;
+  width:100%!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;
+  padding:12px 6px 16px!important;margin:0!important;scrollbar-width:none!important;
+  -webkit-overflow-scrolling:touch!important;overscroll-behavior-x:contain!important;scroll-snap-type:x proximity!important;
+}
+#category-row::-webkit-scrollbar,.event-filter-grid::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;}
+#category-row>.category{flex:0 0 auto!important;white-space:nowrap!important;scroll-snap-align:start!important;min-height:40px!important;}
+#sort-control .event-filter-grid{
+  display:flex!important;flex-wrap:nowrap!important;gap:8px!important;width:100%!important;max-width:100%!important;
+  overflow-x:auto!important;overflow-y:hidden!important;padding:8px 2px 12px!important;
+  scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-x:contain!important;
+  scroll-snap-type:x proximity!important;
+}
+#sort-control .event-filter-grid[hidden]{display:none!important;}
+#sort-control .event-filter-option{
+  flex:0 0 132px!important;min-width:132px!important;min-height:58px!important;
+  display:flex!important;align-items:center!important;gap:9px!important;scroll-snap-align:start!important;
+}
+#sort-control .event-filter-option[hidden]{display:none!important;}
+#sort-control .event-filter-option>span:first-child{width:30px!important;height:30px!important;flex:0 0 30px!important;display:grid!important;place-items:center!important;}
+#sort-control .event-filter-option>span:first-child img{display:block!important;width:26px!important;height:26px!important;object-fit:contain!important;}
+#sort-control .event-sort-divider[hidden]{display:none!important;}
+
+/* Cards nivelados: mesma estrutura, imagem centralizada e ação alinhada na base. */
+#product-grid{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-auto-rows:1fr!important;align-items:stretch!important;align-content:start!important;
+  gap:16px!important;padding:10px!important;margin-top:12px!important;
+}
+#product-grid>.product-card{
+  display:flex!important;flex-direction:column!important;align-self:stretch!important;justify-self:stretch!important;
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  margin:0!important;transform:none!important;opacity:1!important;overflow:hidden!important;
+}
+#product-grid>.product-card>.product-image{
+  flex:0 0 auto!important;width:100%!important;aspect-ratio:1 / .88!important;
+  min-height:0!important;max-height:190px!important;display:grid!important;place-items:center!important;
+  padding:10px!important;overflow:hidden!important;
+}
+#product-grid>.product-card>.product-image>img{
+  display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+  object-fit:contain!important;object-position:center!important;margin:0 auto!important;
+}
+#product-grid>.product-card>.product-info{
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:stretch!important;
+  min-width:0!important;height:auto!important;padding:12px!important;gap:7px!important;
+}
+#product-grid>.product-card .product-name{min-height:2.55em!important;max-height:2.7em!important;overflow:hidden!important;}
+#product-grid>.product-card .product-stock-label{margin-top:0!important;}
+#product-grid>.product-card .product-bottom{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;margin-top:auto!important;padding-top:8px!important;}
+#product-grid>.product-card .add-button{width:100%!important;min-height:38px!important;margin-top:0!important;}
+@media(max-width:900px){#product-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;}}
+@media(max-width:600px){
+  #product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;padding:6px!important;}
+  #product-grid>.product-card>.product-image{aspect-ratio:1 / .84!important;max-height:150px!important;padding:7px!important;}
+  #product-grid>.product-card>.product-info{padding:9px!important;gap:6px!important;}
+  #product-grid>.product-card .product-bottom{gap:7px!important;}
+  #product-grid>.product-card .add-button{min-height:34px!important;font-size:11px!important;}
+}
+
+/* Carrinho com uma única ação principal. */
+#cart-drawer .drawer-footer #checkout-button{display:block!important;width:100%!important;min-height:48px!important;font-weight:900!important;letter-spacing:.02em!important;}
+#cart-drawer .drawer-footer #copy-order-button,#cart-drawer .drawer-footer #clear-cart-button{display:none!important;}
+
+/* Pix: QR grande e central, sem personagem decorativo ao lado. */
+#checkout-section .pix-gumbo-frame{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:min(100%,390px)!important;max-width:390px!important;aspect-ratio:1/1!important;
+  margin:18px auto 22px!important;padding:0!important;overflow:visible!important;
+}
+#checkout-section .pix-gumbo-frame .pix-qr-shell{
+  flex:0 0 88%!important;width:88%!important;max-width:340px!important;aspect-ratio:1/1!important;
+  padding:9px!important;transform:none!important;border-radius:20px!important;
+}
+#checkout-section .pix-gumbo-frame .pix-qr{width:100%!important;height:100%!important;object-fit:contain!important;}
+#checkout-section .pix-gumbo-frame .pix-side-character{display:none!important;}
+#checkout-section #copy-gumbstore-order,#checkout-section #guest-payment-done{width:100%!important;min-height:46px!important;}
+#checkout-section #open-gumbstore-chat{width:100%!important;min-height:44px!important;}
+
+/* Rodapé minimalista: marca, frase e TikTok oficial. */
+.site-footer.gumbo-minimal-footer{
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:8px!important;padding:24px 16px!important;text-align:center!important;
+}
+.site-footer.gumbo-minimal-footer .footer-brand{margin:0!important;}
+.site-footer.gumbo-minimal-footer .footer-brand strong{font-weight:950!important;letter-spacing:.08em!important;}
+.site-footer.gumbo-minimal-footer .footer-brand p{margin:5px 0 0!important;}
+.site-footer.gumbo-minimal-footer .footer-tiktok-link{display:inline-flex!important;margin:0!important;font-weight:800!important;color:#8bcaff!important;text-decoration:none!important;}
+.site-footer.gumbo-minimal-footer .footer-links,.site-footer.gumbo-minimal-footer .official-channel-warning{display:none!important;}
+
+/* O botão de saída mantém o formulário público de avaliação original. */
+#guest-review-skip{min-height:42px!important;}
+#sort-control .event-filter-grid .event-filter-option[hidden],
+#sort-control .event-sort-divider[hidden]{display:none!important;}
