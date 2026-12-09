@@ -739,8 +739,7 @@
         </h1>
 
         <p>
-          Gerencie produtos, pedidos, pagamentos, atendimento,
-          promoção, entrega e avaliações.
+          Gerencie produtos, pedidos, atendimento, promoções e avaliações.
         </p>
 
       </div>
@@ -780,7 +779,10 @@
         <p class="live-metrics-note" id="live-metrics-updated">Conectando ao monitoramento...</p>
       </section>
 
-      <section class="gumbo-performance" aria-label="Resumo de desempenho da loja">
+      <div class="performance-toggle-row">
+        <button type="button" class="small-button" id="toggle-performance" aria-expanded="false" aria-controls="performance-content">📊 Ver desempenho da loja</button>
+      </div>
+      <section class="gumbo-performance" id="performance-content" aria-label="Resumo de desempenho da loja" hidden>
         <div class="gumbo-performance-head">
           <div><p class="eyebrow">VISÃO GERAL</p><h2>Desempenho da loja</h2><p>Resumo operacional sem expor dados pessoais dos clientes.</p></div>
           <div class="gumbo-performance-controls">
@@ -815,15 +817,7 @@
         <button class="admin-option" id="orders-option">
           <strong>🧾 Pedidos</strong>
           <p>
-            Visualizar pedidos e acompanhar as entregas.
-          </p>
-        </button>
-
-
-        <button class="admin-option" id="payments-option">
-          <strong>💳 Pagamentos</strong>
-          <p>
-            Conferir pagamentos e confirmar pedidos.
+            Visualizar e organizar os pedidos recebidos.
           </p>
         </button>
 
@@ -844,21 +838,9 @@
         </button>
 
 
-        <button class="admin-option" id="delivery-option">
-          <strong>🤖 Entrega</strong>
-          <p>
-            Configurar bot, Join Aberto e informações de entrega.
-          </p>
-        </button>
-
         <button class="admin-option" id="reviews-option">
           <strong>⭐ Avaliações</strong>
           <p>Moderar avaliações enviadas pelos clientes.</p>
-        </button>
-
-        <button class="admin-option" id="ads-option">
-          <strong>🎬 Anúncios</strong>
-          <p>Enviar vídeos, ativar, organizar e remover anúncios exibidos na loja.</p>
         </button>
 
       </div>
@@ -1264,87 +1246,6 @@
     </div>
 
 
-    <!-- PAGAMENTOS -->
-    <div id="payments-section" class="hidden">
-
-      <div class="section-header">
-
-        <div>
-
-          <button
-            class="back-admin"
-            id="back-payments-dashboard"
-          >
-            ← Voltar ao painel
-          </button>
-
-          <p
-            class="eyebrow"
-            style="margin-top:18px"
-          >
-            FINANCEIRO
-          </p>
-
-          <h2>
-            💳 Pagamentos
-          </h2>
-
-          <p>
-            Confirme manualmente os pagamentos recebidos.
-          </p>
-
-        </div>
-
-
-        <button
-          class="small-button"
-          id="refresh-payments-button"
-        >
-          🔄 Atualizar
-        </button>
-
-      </div>
-
-
-      <div class="admin-search-wrap">
-        <label for="payments-search">🔎 Buscar pagamento por cliente ou pedido</label>
-        <input id="payments-search" class="admin-search-input" type="search" autocomplete="off" placeholder="TikTok, Roblox, nome no Pix ou código do pedido...">
-        <small style="display:block;margin-top:7px;color:#59757d">Use a busca para localizar rapidamente um cliente fiel e analisar o pagamento dele primeiro.</small>
-      </div>
-
-      <div
-        id="payments-list"
-        class="products-list"
-      >
-        <p>
-          Carregando pagamentos...
-        </p>
-      </div>
-
-    </div>
-
-
-    <!-- ANÚNCIOS -->
-    <div id="ads-section" class="hidden">
-      <div class="section-header"><div>
-        <button class="back-admin" id="back-ads-dashboard">← Voltar ao painel</button>
-        <p class="eyebrow" style="margin-top:18px">CONTEÚDO DA LOJA</p>
-        <h2>🎬 Anúncios em vídeo</h2>
-        <p>Envie vídeos por aqui. Depois de salvar, eles aparecem no painel de anúncios da página inicial, sem precisar publicar outro ZIP.</p>
-      </div></div>
-      <div class="settings-box gumbo-ads-admin-box">
-        <h3>Adicionar vídeo</h3>
-        <p class="setting-description">Formatos aceitos: MP4, WebM e MOV. Recomendado: MP4 em formato horizontal (16:9), até 100 MB por vídeo.</p>
-        <label class="form-field" for="ad-video-file"><span>Arquivo de vídeo</span><input id="ad-video-file" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov"></label>
-        <label class="form-field" for="ad-video-title"><span>Nome do anúncio (opcional)</span><input id="ad-video-title" type="text" maxlength="80" placeholder="Ex.: Novas marretas disponíveis"></label>
-        <div class="admin-form-actions"><button class="primary-button" id="upload-ad-button" type="button">Enviar vídeo</button><span id="ad-upload-status" class="message" aria-live="polite"></span></div>
-        <div class="ad-upload-progress" id="ad-upload-progress" hidden><span></span></div>
-      </div>
-      <div class="settings-box"><div class="settings-status"><div><h3>Vídeos cadastrados</h3><p class="setting-description">Ative os vídeos que devem aparecer na loja. Quando houver mais de um, eles serão exibidos em sequência.</p></div><button class="small-button" id="refresh-ads-button" type="button">↻ Atualizar</button></div>
-        <div id="admin-ads-list" class="admin-ads-list"><p>Carregando anúncios...</p></div>
-      </div>
-    </div>
-
     <!-- ATENDIMENTO -->
     <div id="service-section" class="hidden">
 
@@ -1410,6 +1311,23 @@
 
         </div>
 
+      </div>
+
+      <div class="settings-box">
+        <h3>Pagamento via Pix</h3>
+        <div class="form-field" style="margin-top:14px;">
+          <label for="pix-key">Chave Pix</label>
+          <input id="pix-key" type="text" placeholder="Sua chave Pix">
+          <p class="setting-description">Chave exibida aos clientes no catálogo para pagamento via Pix.</p>
+        </div>
+        <button class="primary-button" id="save-delivery-button" type="button">Salvar chave Pix</button>
+        <p class="message" id="delivery-message" role="status" aria-live="polite"></p>
+      </div>
+      <div hidden aria-hidden="true">
+        <input id="delivery-bot-username" type="text">
+        <input id="delivery-bot-url" type="url">
+        <input id="mm2-server-url" type="url">
+        <input id="join-open" type="checkbox">
       </div>
 
     </div>
@@ -1529,147 +1447,6 @@
         <p
           class="message"
           id="discount-message"
-        ></p>
-
-      </div>
-
-    </div>
-
-
-    <!-- ENTREGA -->
-    <div id="delivery-section" class="hidden">
-
-      <div class="section-header">
-
-        <div>
-
-          <button
-            class="back-admin"
-            id="back-delivery-dashboard"
-          >
-            ← Voltar ao painel
-          </button>
-
-          <p
-            class="eyebrow"
-            style="margin-top:18px"
-          >
-            ENTREGA
-          </p>
-
-          <h2>
-            🚚 Configurações de entrega manual
-          </h2>
-
-          <p>
-            Configure separadamente o perfil do bot de entrega do Flee the Facility e o link privado do servidor de Murder Mystery 2.
-          </p>
-
-        </div>
-
-      </div>
-
-
-      <div class="settings-box">
-
-        <h3>
-          Pagamento via Pix
-        </h3>
-
-
-        <div
-          class="form-field"
-          style="margin-top:18px;"
-        >
-
-          <label for="pix-key">
-            Chave Pix
-          </label>
-
-          <input
-            id="pix-key"
-            type="text"
-            placeholder="Sua chave Pix"
-          >
-
-          <p class="setting-description">
-            Esta é a chave Pix exibida aos clientes no checkout.
-          </p>
-
-        </div>
-
-      </div>
-
-
-      <div class="settings-box">
-
-        <h3>
-          Flee the Facility — bot de entrega
-        </h3>
-        <p class="setting-description">Mensagem exibida no checkout: “As entregas são feitas manualmente e seguem a ordem dos pedidos. Se a fila estiver grande, o cliente pode optar por voltar antes de confirmar o pedido.” A posição real da fila depende da configuração SQL e das permissões do banco.</p>
-
-
-        <div class="form-field">
-
-          <label for="delivery-bot-username">
-            Usuário Roblox do bot de entrega
-          </label>
-
-          <input
-            id="delivery-bot-username"
-            type="text"
-            placeholder="Seu usuário Roblox (opcional)"
-          >
-
-        </div>
-
-
-        <div class="form-field" style="margin-top:14px;">
-          <label for="delivery-bot-url">Link do perfil Roblox do bot</label>
-          <input id="delivery-bot-url" type="url" placeholder="https://www.roblox.com/users/.../profile">
-        </div>
-
-        <div class="form-field" style="margin-top:14px;">
-          <label for="mm2-server-url">Link do servidor privado Murder Mystery 2</label>
-          <input id="mm2-server-url" type="url" placeholder="https://www.roblox.com/share?code=..." autocomplete="off">
-          <small>O link só será liberado ao cliente depois que o pagamento for confirmado.</small>
-        </div>
-
-        <div class="checkbox-field">
-
-          <input
-            id="join-open"
-            type="checkbox"
-          >
-
-          <label for="join-open">
-            Join Aberto
-          </label>
-
-        </div>
-
-
-        <p class="setting-description">
-          O site apenas exibe essa informação. Ele não controla
-          diretamente servidores ou sessões do Roblox.
-        </p>
-
-
-        <div class="form-actions">
-
-          <button
-            class="primary-button"
-            id="save-delivery-button"
-          >
-            Salvar configurações
-          </button>
-
-        </div>
-
-
-        <p
-          class="message"
-          id="delivery-message"
         ></p>
 
       </div>
@@ -1855,22 +1632,14 @@ const sections = {
   orders:
     document.querySelector("#orders-section"),
 
-  payments:
-    document.querySelector("#payments-section"),
-
   service:
     document.querySelector("#service-section"),
 
   promotion:
     document.querySelector("#promotion-section"),
 
-  delivery:
-    document.querySelector("#delivery-section"),
-
   reviews:
-    document.querySelector("#reviews-section"),
-  ads:
-    document.querySelector("#ads-section")
+    document.querySelector("#reviews-section")
 };
 
 
@@ -2014,6 +1783,20 @@ async function loadAdminPerformance() {
     if (chartEl) chartEl.textContent = "Dados indisponíveis.";
   }
 }
+const performanceToggle = document.querySelector("#toggle-performance");
+const performanceContent = document.querySelector("#performance-content");
+let performanceLoaded = false;
+performanceToggle?.addEventListener("click", async () => {
+  const willOpen = performanceContent?.hidden !== false;
+  if (!performanceContent) return;
+  performanceContent.hidden = !willOpen;
+  performanceToggle.setAttribute("aria-expanded", String(willOpen));
+  performanceToggle.textContent = willOpen ? "📊 Ocultar desempenho da loja" : "📊 Ver desempenho da loja";
+  if (willOpen && !performanceLoaded) {
+    performanceLoaded = true;
+    await loadAdminPerformance();
+  }
+});
 document.querySelector("#refresh-performance")?.addEventListener("click", loadAdminPerformance);
 document.querySelector("#performance-period")?.addEventListener("change", loadAdminPerformance);
 
@@ -2039,7 +1822,6 @@ async function checkAdminAccess(){
     adminPanel.classList.remove("hidden");
     startAdminLiveMetrics();
     loadAdminOperationalStats();
-    loadAdminPerformance();
     if (!window.__gumboAdminStatsTimer) {
       window.__gumboAdminStatsTimer = window.setInterval(() => {
         if (!adminPanel.classList.contains("hidden")) loadAdminOperationalStats();
@@ -2293,18 +2075,6 @@ document
   );
 
 
-document
-  .querySelector("#payments-option")
-  .addEventListener(
-    "click",
-    async ()=>{
-
-      showSection("payments");
-
-      await loadPayments();
-
-    }
-  );
 
 
 document
@@ -2316,6 +2086,7 @@ document
       showSection("service");
 
       await loadServiceStatus();
+      await loadDeliverySettings();
 
     }
   );
@@ -2335,18 +2106,6 @@ document
   );
 
 
-document
-  .querySelector("#delivery-option")
-  .addEventListener(
-    "click",
-    async ()=>{
-
-      showSection("delivery");
-
-      await loadDeliverySettings();
-
-    }
-  );
 
 
 document
@@ -2362,22 +2121,12 @@ document
     }
   );
 
-const adsOption = document.querySelector("#ads-option");
-adsOption?.addEventListener("click", async () => {
-  showSection("ads");
-  await loadAdminAds();
-});
-document.querySelector("#back-ads-dashboard")?.addEventListener("click", showDashboard);
-document.querySelector("#refresh-ads-button")?.addEventListener("click", loadAdminAds);
-document.querySelector("#upload-ad-button")?.addEventListener("click", uploadAdminAd);
 
 [
   "#back-products-dashboard",
   "#back-orders-dashboard",
-  "#back-payments-dashboard",
   "#back-service-dashboard",
   "#back-promotion-dashboard",
-  "#back-delivery-dashboard",
   "#back-reviews-dashboard"
 ].forEach(selector => {
 
@@ -2608,7 +2357,6 @@ document.querySelectorAll("[data-admin-product-game]").forEach(button => button.
 }));
 setupAdminSearch("#orders-search", "#orders-list", ".order-card", "Nenhum pedido corresponde à sua busca.");
 setupAdminSearch("#order-history-search", "#order-history-list", ".order-card", "Nenhum pedido no histórico corresponde à sua busca.");
-setupAdminSearch("#payments-search", "#payments-list", ".payment-card", "Nenhum pagamento corresponde à sua busca.");
 
 let editingProductId = null;
 
@@ -4660,7 +4408,7 @@ document
 
 
       deliveryMessage.textContent =
-        "Configurações de entrega salvas! ✅";
+        "Chave Pix salva! ✅";
 
       deliveryMessage.className =
         "message success-message";
@@ -5160,6 +4908,8 @@ checkAdminAccess().catch((err) => {
 .admin-page .admin-status{background:rgba(22,141,255,.13)!important;color:#9bd1ff!important;border-color:rgba(62,157,255,.34)!important;}
 .admin-page .empty-products,.admin-page .admin-search-empty{background:linear-gradient(145deg,#0a2852,#041735)!important;border:1px solid rgba(62,157,255,.35)!important;color:#eaf4ff!important;border-radius:16px;padding:20px;text-align:center;}
 .admin-page .empty-products p{color:#eaf4ff!important;font-weight:800;}
+.performance-toggle-row{display:flex;justify-content:flex-start;margin:14px 0 4px}.performance-toggle-row .small-button{min-height:40px;padding:9px 16px;border-radius:12px;font-weight:800}
+.gumbo-performance[hidden]{display:none!important}
 </style>
 
 </body>
