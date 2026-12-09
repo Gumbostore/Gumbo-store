@@ -29,13 +29,9 @@ const eventIconFile = (value) => {
 export function toast(message, type = "info") {
   const region = document.querySelector("#toast-region");
   if (!region) return;
-  // Keep notifications outside modal stacking contexts so they are always visible.
-  if (region.parentElement !== document.body) document.body.appendChild(region);
 
-  const safeType = ["success", "error", "warning"].includes(type) ? type : "info";
   const item = document.createElement("div");
-  item.className = `toast toast-${safeType}`;
-  item.setAttribute("role", safeType === "error" ? "alert" : "status");
+  item.className = `toast toast-${type}`;
   item.textContent = message;
   region.appendChild(item);
 

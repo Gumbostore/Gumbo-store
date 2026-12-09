@@ -274,7 +274,7 @@ export function orderText(
   cart = loadCart()
 ) {
   if (!Array.isArray(cart) || !cart.length) {
-    return "◫ Pedido — GUMBSTORE\n\nNenhum item no carrinho.";
+    return "◫ Pedido — Thoune Store\n\nNenhum item no carrinho.";
   }
 
 
@@ -288,7 +288,7 @@ export function orderText(
 
 
   return [
-    "◫ Pedido — GUMBSTORE",
+    "◫ Pedido — Thoune Store",
     "",
     ...lines,
     "",
