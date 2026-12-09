@@ -544,12 +544,6 @@ function syncCartUI() {
 function openCart() { renderCart(loadCart()); syncCartUI(); openPanel($("#cart-drawer")); }
 function closeCart() { closePanel($("#cart-drawer")); }
 
-function copyOrderText() {
-  const cart = loadCart();
-  if (!cart.length) return toast("O carrinho está vazio.");
-  navigator.clipboard?.writeText(orderText(cart)).then(() => toast("Pedido copiado.")).catch(() => toast("Não foi possível copiar."));
-}
-
 function clearShoppingCart() {
   clearCart();
   renderCart([]);
@@ -996,10 +990,19 @@ function renderGuestWaitingPanel(orderId, queuePosition = null) {
         <summary>⏳ O que acontece agora? <span>Saiba mais</span></summary>
         <p>Quando a loja confirmar o pagamento, esta aba será atualizada automaticamente.</p>
       </details>
+      <button type="button" class="secondary-button full" id="payment-copy-order-button" style="margin-top:10px;">📋 Copiar pedido para enviar no TikTok</button>
       <button type="button" class="secondary-button full" id="guest-finish" style="margin-top:8px;">Fechar</button>
       <p class="checkout-message" id="guest-order-message" aria-live="polite"></p>
     </div>`;
   resetPanelScroll($("#checkout-section"));
+  $("#payment-copy-order-button")?.addEventListener("click", () => {
+    let snapshot = null;
+    try { snapshot = JSON.parse(sessionStorage.getItem("gumbo-cancel-cart-snapshot") || "null"); } catch (_) {}
+    const items = snapshot?.orderId === String(orderId) && Array.isArray(snapshot.items) ? snapshot.items : [];
+    const shortId = String(orderId).slice(0, 8).toUpperCase();
+    const text = `GUMBO STORE\nPedido #${shortId}\n${items.length ? orderText(items) : "Itens do pedido: consulte o pedido salvo."}`;
+    navigator.clipboard?.writeText(text).then(() => toast("Pedido copiado. Envie pelo TikTok oficial.")).catch(() => toast("Não foi possível copiar."));
+  });
   $("#guest-finish")?.addEventListener("click", () => {
     // Fechar é apenas ocultar a tela: o pedido continua salvo e será recuperado
     // automaticamente ao voltar/atualizar, ou quando o status mudar no admin.
@@ -1658,7 +1661,6 @@ function setupEvents() {
   $("#open-cart")?.addEventListener("click", openCart);
   $("#close-cart")?.addEventListener("click", closeCart);
   $("#close-cart-button")?.addEventListener("click", closeCart);
-  $("#copy-order-button")?.addEventListener("click", copyOrderText);
   $("#clear-cart-button")?.addEventListener("click", clearShoppingCart);
   $("#checkout-button")?.addEventListener("click", openCheckout);
   $("#close-checkout")?.addEventListener("click", () => { stopQueuePreviewPolling(); handleGuestPixExit(); });
