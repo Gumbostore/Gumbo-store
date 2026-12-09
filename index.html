@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta
     name="description"
-    content="GUMBSTORE — itens digitais para Flee the Facility e Murder Mystery 2."
+    content="Gumbo Store — itens digitais para Flee the Facility e Murder Mystery 2."
   >
 
   <meta name="theme-color" content="#061a36">
-  <meta name="gumbstore-version" content="gumbstore-catalog-v1.3">
+  <meta name="thoune-version" content="gumbo-v26-checkout-lock">
 
-  <title>GUMBSTORE — Catálogo FTF e MM2</title>
+  <title>Gumbo Store — Flee the Facility</title>
 
   <!-- =====================================================
        FONTES
@@ -31,7 +31,7 @@
 
   <link
     rel="stylesheet"
-    href="./styles.css?v=gumbstore-v1.3"
+    href="./styles.css?v=gumbov3271"
   >
 
   <style id="thoune-checkout-polish-v1143">
@@ -95,13 +95,13 @@
 
 <body>
 
-  <!-- Abertura de boas-vindas GUMBSTORE -->
-  <div id="thoune-welcome" class="thoune-welcome" role="status" aria-label="Bem-vindo à GUMBSTORE">
+  <!-- Abertura de boas-vindas Gumbo Store -->
+  <div id="thoune-welcome" class="thoune-welcome" role="status" aria-label="Bem-vindo à Gumbo Store">
     <div class="welcome-bubbles welcome-stars" aria-hidden="true"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></div>
     <div class="welcome-content">
-      <div class="welcome-mark welcome-logo-mark"><img src="gumbo-perfil.webp" alt="Foto de perfil da GUMBSTORE com o mascote azul"></div>
+      <div class="welcome-mark welcome-logo-mark"><img src="gumbo-perfil.webp" alt="Foto de perfil da Gumbo Store com o mascote azul"></div>
       <p class="welcome-kicker">FLEE THE FACILITY</p>
-      <h1>GUMB<span>STORE</span></h1>
+      <h1>Gumbo <span>Store</span></h1>
       <p class="welcome-subtitle" id="welcome-subtitle" aria-live="polite">Itens digitais para seus jogos favoritos.</p>
       <div class="welcome-loading-status" aria-live="polite">
         <strong id="welcome-loading-label">CARREGANDO LOJA...</strong>
@@ -152,9 +152,19 @@
   ====================================================== -->
 
   <header class="site-header gumbo-header-v4" id="top">
-    <span class="header-spacer" aria-hidden="true"></span>
+    <!-- Menu à esquerda -->
+    <button type="button" class="menu-button" id="menu-toggle" aria-label="Abrir menu" aria-expanded="false">
+      <span class="ui-icon ui-icon-menu" aria-hidden="true"></span>
+    </button>
 
-    <a class="brand catalog-brand-title" href="#catalogo" aria-label="Ir para o catálogo">CATÁLOGO</a>
+    <!-- Logo oficial recortada, centralizada -->
+    <a class="brand" href="#catalogo" aria-label="Gumbo Store - início">
+      <span class="brand-mark">
+        <img src="gumbo-logo-header-sem-sombra.webp" alt="Logo oficial Gumbo Store">
+      </span>
+    </a>
+
+    <h1 class="header-catalog-title">CATÁLOGO</h1>
 
     <!-- Carrinho à direita -->
     <button type="button" class="icon-button cart-button" id="open-cart" aria-label="Abrir carrinho">
@@ -163,21 +173,25 @@
       <span class="cart-count" id="cart-count" hidden aria-hidden="true">0</span>
     </button>
 
+    <!-- Navegação mantida; abre pelo botão de menu em telas grandes e pequenas -->
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Menu principal">
+      <a href="#catalogo">Catálogo</a>
+      <a href="#faq">FAQ</a>
+      <a href="#suporte">Suporte</a>
+    </nav>
   </header>
 
+  <div class="catalog-status-wrap">
+    <div class="online-pill" id="service-status" aria-live="polite">
+      <span></span><strong>Atendimento online</strong>
+    </div>
+  </div>
 
   <!-- =====================================================
        CONTEÚDO PRINCIPAL
   ====================================================== -->
 
   <main id="main-content">
-
-    <section class="gumbo-ads-section" id="inicio" aria-label="Apresentação da GUMBSTORE">
-      <div class="gumbo-ad-banner" style="min-height:110px;display:grid;place-items:center;">
-        <div class="gumbo-ad-banner-label"><span>✦ CATÁLOGO DIGITAL GUMBSTORE ✦</span></div>
-        <p style="margin:10px 16px;text-align:center;">Consulte o estoque de Flee the Facility e Murder Mystery 2</p>
-      </div>
-    </section>
 
     <!-- ===================================================
          CATÁLOGO
@@ -188,38 +202,21 @@
       id="catalogo"
     >
 
-      <div class="section-heading">
-
-        <div>
-
-          <p class="eyebrow">
-            CATÁLOGO
-          </p>
-
-          <h2 id="catalog-title">Marretas disponíveis</h2>
-
-          <p id="catalog-subtitle">Encontre sua próxima marreta sem complicação.</p>
-
-        </div>
-
-
-        <div
+      <div
           class="catalog-count"
           id="catalog-count"
         >
           0 itens
         </div>
 
-      </div>
-
-
-      <!-- FERRAMENTAS -->
 
       <!-- JOGO: FTF / MM2 -->
       <div class="gumbo-game-switch" id="gumbo-game-switch" role="group" aria-label="Escolher jogo">
-        <button type="button" class="gumbo-game-tab is-active" data-game="ftf" aria-pressed="true"><strong>FLEE THE FACILITY</strong></button>
-        <button type="button" class="gumbo-game-tab" data-game="mm2" aria-pressed="false"><strong>MURDER MYSTERY 2</strong></button>
+        <button type="button" class="gumbo-game-tab is-active" data-game="ftf" aria-pressed="true"><span>🔨</span><strong>Flee the Facility</strong><small>Marretas</small></button>
+        <button type="button" class="gumbo-game-tab" data-game="mm2" aria-pressed="false"><span>🗡️</span><strong>Murder Mystery 2</strong><small>Facas e armas</small></button>
       </div>
+
+      <!-- FERRAMENTAS -->
 
       <div class="catalog-tools">
 
@@ -241,7 +238,7 @@
 
 
         <div class="sort-box" id="sort-control">
-          <span class="sort-icon" aria-hidden="true">📦</span>
+          <span class="sort-icon" aria-hidden="true">↕</span>
           <div class="sort-main">
             <span class="sort-eyebrow">ORDENAR POR</span>
             <button type="button" id="sort-trigger" class="sort-trigger" aria-expanded="false" aria-controls="sort-options">Mais populares</button>
@@ -256,6 +253,7 @@
             <button type="button" data-sort-value="popular" class="sort-option active"><span>✦</span><span><strong>Mais populares</strong><small>Em destaque na loja</small></span></button>
             <button type="button" data-sort-value="low" class="sort-option"><span>↓</span><span><strong>Menor preço</strong><small>Do menor para o maior</small></span></button>
             <button type="button" data-sort-value="high" class="sort-option"><span>↑</span><span><strong>Maior preço</strong><small>Do maior para o menor</small></span></button>
+            <div class="event-sort-section" id="event-sort-section">
             <div class="event-sort-divider">FILTRAR POR EVENTO</div>
             <div class="event-filter-grid">
             <button type="button" data-event-filter="" class="sort-option event-filter-option active" title="Todos os eventos" aria-label="Todos os eventos"><span>✦</span><span><strong>Todos os eventos</strong><small>Remover filtro de evento</small></span></button>
@@ -269,6 +267,7 @@
             <button type="button" data-event-filter="spring" class="sort-option event-filter-option" title="Primavera" aria-label="Filtrar por Primavera"><span><img src="spring.png" alt=""></span><span><strong class="event-filter-name">Primavera</strong><small>Mostrar apenas Primavera</small></span></button>
             <button type="button" data-event-filter="summer" class="sort-option event-filter-option" title="Verão" aria-label="Filtrar por Verão"><span><img src="summer.png" alt=""></span><span><strong class="event-filter-name">Verão</strong><small>Mostrar apenas Verão</small></span></button>
             <button type="button" data-event-filter="valentines" class="sort-option event-filter-option" title="Dia dos Namorados" aria-label="Filtrar por Dia dos Namorados"><span><img src="valentines.png" alt=""></span><span><strong class="event-filter-name">Dia dos Namorados</strong><small>Mostrar apenas Dia dos Namorados</small></span></button>
+            </div>
           </div>
           </div>
         </div>
@@ -367,7 +366,7 @@
           <span class="clear-filter-symbol" aria-hidden="true">↻</span>
         </span>
 
-        <h3 id="catalog-empty-title">Nenhuma marreta encontrada</h3>
+        <h3 id="catalog-empty-title">Nenhum item encontrado</h3>
 
         <p>
           Tente outro nome, categoria ou limpe os filtros para ver todo o catálogo.
@@ -423,18 +422,20 @@
           </h2>
 
           <p>
-            Veja experiências compartilhadas por clientes da GUMBSTORE.
+            Veja experiências compartilhadas por clientes da Gumbo Store.
           </p>
 
         </div>
 
       </div>
+      <div class="reviews-actions-row">
       <div id="public-review-count" class="live-count-card" role="status" aria-live="polite" style="display:inline-flex;align-items:center;gap:12px;margin:14px 0 18px;padding:12px 16px;border:1px solid rgba(112,190,201,.28);border-radius:14px;background:rgba(12,43,54,.55);">
         <span aria-hidden="true" style="font-size:24px">⭐</span>
         <span><strong id="public-review-count-number" style="display:block;font-size:1.35rem;line-height:1.2">—</strong><small style="opacity:.8">avaliações aprovadas</small></span>
       </div>
+      <button type="button" class="primary-button review-public-open" id="open-public-review">Deixar avaliação</button>
+      </div>
       <p class="reviews-carousel-note">Avaliações aprovadas, começando pelas mais recentes.</p>
-      <button type="button" class="primary-button" id="open-public-review">Fazer avaliação</button>
 
       <div
         class="reviews-grid"
@@ -452,7 +453,7 @@
         </span>
 
         <p>
-          Sem avaliações no momento. Seja o primeiro a compartilhar sua experiência!
+          As avaliações aprovadas pelos administradores aparecerão aqui.
         </p>
 
       </div>
@@ -474,7 +475,7 @@
         <div>
 
           <p class="eyebrow">
-            SUPORTE
+            SUPORTE E ATENDIMENTO
           </p>
 
           <h2>
@@ -482,7 +483,7 @@
           </h2>
 
           <p>
-            Não encontrou o que procura? Fale com nosso suporte pelo TikTok da GUMBSTORE.
+            Não encontrou o que procura? Fale com nosso suporte pelo TikTok da Gumbo Store.
           </p>
 
         </div>
@@ -490,7 +491,7 @@
 
         <a
           class="primary-button"
-          href="https://www.tiktok.com/@gumbostoreofc"
+          href="https://www.tiktok.com/@thounestoreofc"
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -525,11 +526,55 @@
 
 
       <div class="faq-list">
-        <details><summary>Como faço uma compra?</summary><p>Escolha Flee the Facility (FTF) ou Murder Mystery 2 (MM2), adicione os produtos ao carrinho e toque em “Realizar pagamento”.</p></details>
-        <details><summary>Como faço o pagamento?</summary><p>Ao tocar em “Realizar pagamento”, o pedido é criado e o site mostra o QR Code, a chave Pix e o valor exato. Você também pode copiar a chave para pagar pelo aplicativo do seu banco.</p></details>
-        <details><summary>Onde envio o comprovante?</summary><p>O comprovante é obrigatório. Copie a lista do pedido e envie junto com o comprovante pelo botão de chat ou diretamente no TikTok oficial @gumbostoreofc. O pagamento será conferido manualmente; clicar em “Já fiz o Pix” apenas avisa a loja e não confirma o recebimento.</p></details>
-        <details><summary>Como recebo meus produtos?</summary><p>A entrega é manual e combinada pelo TikTok. Para FTF, informe seu usuário Roblox; para MM2, a loja enviará as instruções do servidor privado.</p></details>
-        <details><summary>Qual é o canal oficial de atendimento?</summary><p>O único canal oficial de atendimento da GUMBSTORE é <a href="https://www.tiktok.com/@gumbostoreofc" target="_blank" rel="noopener noreferrer">tiktok.com/@gumbostoreofc</a>. Desconfie de outros perfis.</p></details>
+
+        <details>
+
+          <summary>
+            Como faço um pedido?
+          </summary>
+
+          <p>
+            Escolha os itens, ajuste as quantidades no carrinho e use “Realizar compra” quando a loja estiver online.
+          </p>
+
+        </details>
+
+
+        <details>
+
+          <summary>
+            Como funciona o pagamento?
+          </summary>
+
+          <p>
+            O pagamento é feito via Pix. Durante o checkout, confira o valor e a chave/QR Code apresentados. Depois de pagar, salve o comprovante e envie a imagem no próprio site. O pedido só poderá ser encaminhado para verificação depois que o comprovante for enviado com sucesso.
+          </p>
+
+        </details>
+<details>
+          <summary>Posso alterar a quantidade depois de adicionar ao carrinho?</summary>
+          <p>Sim. O carrinho permite aumentar ou diminuir a quantidade enquanto o pedido ainda não foi enviado.</p>
+        </details>
+<details>
+          <summary>Preciso informar meu usuário do Roblox?</summary>
+          <p>Sim. Ele é usado para identificar para qual usuário a entrega deve ser realizada.</p>
+        </details>
+
+        <details>
+          <summary>Posso cancelar um pedido?</summary>
+          <p>Antes de enviar o comprovante, se você ainda não fez o Pix, pode usar o botão de cancelamento na tela de pagamento. Depois que o comprovante for enviado, o botão de cancelamento fica bloqueado e você deve tocar em “Já fiz o Pix — verificar pagamento”. Fechar a tela, atualizar a página ou sair do site não cancela o pedido: ao retornar pelo mesmo navegador e aparelho, a loja tentará restaurar a etapa do pedido. Se você já pagou, não faça outro Pix; guarde o comprovante e fale com o suporte caso o pedido não apareça.</p>
+        </details>
+
+        <details>
+          <summary>O comprovante do Pix é obrigatório?</summary>
+          <p>Sim. Depois de realizar o Pix, salve ou baixe o comprovante e envie a imagem no site. Sem o envio bem-sucedido, a loja não consegue solicitar a verificação do pagamento nem dar andamento à entrega. Após o envio, o botão de cancelamento fica bloqueado.</p>
+        </details>
+
+        <details>
+          <summary>A loja faz reembolso?</summary>
+          <p>Confira os dados e o valor antes de pagar. A loja não oferece reembolso por simples desistência após o pagamento. Se uma falha técnica ou um erro da loja impedir a entrega, o caso será analisado para solução ou reembolso, conforme a legislação aplicável. Esta política não elimina direitos garantidos por lei. Em caso de problema, entre em contato pelo suporte antes de fazer outro pagamento.</p>
+        </details>
+
       </div>
 
     </section>
@@ -670,7 +715,16 @@
           class="primary-button full"
           id="checkout-button"
         >
-          Realizar pagamento
+          Realizar compra
+        </button>
+
+
+        <button
+          type="button"
+          class="secondary-button full hidden"
+          id="clear-cart-button"
+        >
+          Limpar carrinho
         </button>
 
 
@@ -728,7 +782,7 @@
 
         <details class="checkout-collapsible checkout-delivery-info" id="checkout-delivery-info">
           <summary id="checkout-delivery-summary">🚚 Entrega Flee the Facility <span>Saiba mais</span></summary>
-          <p id="checkout-delivery-description">A entrega de Flee the Facility é organizada pelo bot de entrega indicado pela GUMBSTORE após a confirmação do pagamento.</p>
+          <p id="checkout-delivery-description">A entrega de Flee the Facility é organizada pelo bot de entrega indicado pela Gumbo Store após a confirmação do pagamento.</p>
           <a id="checkout-delivery-link" class="checkout-server-link hidden" href="#" target="_blank" rel="noopener noreferrer">Abrir link de entrega ↗</a>
         </details>
 
@@ -789,8 +843,85 @@
         =============================================== -->
 
         <div class="checkout-data">
-          <div class="checkout-block-heading"><div><h3>Pagamento e entrega</h3><p>Não é necessário informar usuário Roblox, @ do TikTok ou nome do pagador nesta etapa.</p></div></div>
-          <p>Após realizar o Pix e clicar em “Já fiz o Pix”, copie a lista do pedido e envie no chat do TikTok oficial junto com o comprovante. A entrega será combinada manualmente pelo TikTok.</p>
+
+          <div class="checkout-block-heading">
+
+            <span>
+              <span class="ui-icon ui-icon-user" aria-hidden="true"></span>
+            </span>
+
+            <div>
+
+              <h3>Dados para o pedido</h3>
+
+              <details class="checkout-help">
+                <summary>ⓘ Por que preciso informar esses dados?</summary>
+                <p>Informe seu TikTok e seu Roblox para o pedido. O nome do remetente do Pix será usado somente para conferir o pagamento.</p>
+              </details>
+
+            </div>
+
+          </div>
+
+
+          <label>
+
+            <span class="field-label-icon"><span class="tiktok-mini-logo" aria-hidden="true"><img src="tiktok-logo.png" alt=""></span> Usuário do TikTok</span>
+            <input
+              id="checkout-tiktok"
+              type="text"
+              placeholder="@seuusuario"
+              autocomplete="off"
+              maxlength="40"
+            >
+            <details class="checkout-field-help"><summary>ⓘ Nosso único canal de atendimento</summary><p>Nosso único canal de atendimento é o TikTok. Informe corretamente seu @ para conseguirmos falar com você se houver qualquer problema com o pedido.</p></details>
+
+          </label>
+
+
+          <label>
+
+            <span class="field-label-icon"><span class="roblox-mini-logo" aria-hidden="true"><img src="roblox-logo.png" alt=""></span> Usuário do Roblox</span>
+
+            <input
+              id="checkout-roblox"
+              type="text"
+              placeholder="Seu usuário do Roblox"
+              autocomplete="off"
+            >
+            <details class="checkout-field-help"><summary>ⓘ Orientações de segurança</summary><p>Para a segurança de todos, siga as regras do jogo e confirme os detalhes da troca antes de concluir. Não há garantia de que qualquer item de troca evite penalidades.</p></details>
+
+          </label>
+
+
+          <label>
+
+            <span>
+              💳 Nome do remetente do Pix
+            </span>
+
+            <input
+              id="checkout-pix-name"
+              type="text"
+              placeholder="Nome que aparecerá no Pix"
+              autocomplete="name"
+              maxlength="120"
+            >
+
+          </label>
+
+
+          <details class="checkout-field-help">
+            <summary>ⓘ Por que preciso informar meu nome do Pix?</summary>
+            <p>Informe o nome que aparecerá para a loja no comprovante/recebimento do Pix. Usaremos esse dado somente para conferir o pagamento e relacioná-lo ao seu pedido.</p>
+          </details>
+
+
+          <details class="checkout-field-help">
+            <summary>ⓘ Sobre o usuário do Roblox</summary>
+            <p>Ele é usado somente para realizar a entrega deste pedido.</p>
+          </details>
+
           <div id="checkout-queue-preview" class="checkout-queue-preview" role="status" aria-live="polite">Consultando a fila...</div>
 
         </div>
@@ -841,13 +972,81 @@
        RODAPÉ
   ====================================================== -->
 
-  <footer class="site-footer gumbo-minimal-footer">
+  <footer class="site-footer site-footer-notice">
     <div class="footer-brand">
-      <strong>GUMBSTORE</strong>
+      <strong>Gumbo Store</strong>
       <p>Mais que uma loja, uma comunidade.</p>
     </div>
-    <a class="footer-tiktok-link" href="https://www.tiktok.com/@gumbostoreofc" target="_blank" rel="noopener noreferrer">@gumbostoreofc ↗</a>
+    <div class="footer-official-notice">
+      <strong>Aviso</strong>
+      <p>Nossa única conta oficial é a do TikTok abaixo. Desconfie de outros perfis e links.</p>
+      <a href="https://www.tiktok.com/@thounestoreofc" target="_blank" rel="noopener noreferrer">@thounestoreofc ↗</a>
+    </div>
+    <small>© 2026 Gumbo Store · Todos os direitos reservados.</small>
   </footer>
+
+
+  <div class="modal-shell hidden" id="public-review-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Deixar avaliação">
+    <div class="modal-backdrop" id="public-review-backdrop"></div>
+    <div class="modal-card public-review-modal-card">
+      <button type="button" class="modal-close" id="close-public-review" aria-label="Fechar">×</button>
+      <div class="modal-header"><p class="eyebrow">COMUNIDADE</p><h2>Deixe sua avaliação</h2><p>Conte como foi sua experiência com a Gumbo Store.</p></div>
+      <form id="public-review-form" class="public-review-form">
+        <label>Seu @ do TikTok<input id="public-review-tiktok" name="tiktok_username" type="text" maxlength="40" placeholder="@seuusuario" required></label>
+        <fieldset><legend>Sua nota</legend><div class="public-review-stars" role="group" aria-label="Escolha de 1 a 5 estrelas"><button type="button" data-public-rating="1" aria-label="1 estrelas" aria-pressed="false">★</button><button type="button" data-public-rating="2" aria-label="2 estrelas" aria-pressed="false">★</button><button type="button" data-public-rating="3" aria-label="3 estrelas" aria-pressed="false">★</button><button type="button" data-public-rating="4" aria-label="4 estrelas" aria-pressed="false">★</button><button type="button" data-public-rating="5" aria-label="5 estrelas" aria-pressed="false">★</button></div><input type="hidden" id="public-review-rating" value=""></fieldset>
+        <label>Comentário<textarea id="public-review-text" rows="4" minlength="3" maxlength="1000" placeholder="Escreva sua experiência..." required></textarea></label>
+        <p id="public-review-message" class="checkout-message" aria-live="polite"></p>
+        <button type="submit" class="primary-button full">Enviar avaliação</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       TERMOS — PAINEL FLUTUANTE
+  ====================================================== -->
+
+  <div
+    class="modal-shell hidden"
+    id="terms-modal"
+    aria-hidden="true"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Termos da loja"
+  >
+    <div class="modal-backdrop" id="terms-backdrop"></div>
+
+    <div class="modal-card terms-card">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">GUMBO STORE</p>
+          <h2>Termos da loja</h2>
+        </div>
+
+        <button type="button" class="close-button" id="close-terms" aria-label="Fechar termos">×</button>
+      </div>
+
+      <div class="terms-content">
+        <section>
+          <h3>Pedidos</h3>
+          <p>O pedido é criado com os dados informados no checkout e fica aguardando a confirmação do pagamento.</p>
+        </section>
+        <section>
+          <h3>Pagamento</h3>
+          <p>Os pagamentos são realizados via Pix. Confira o valor e os dados apresentados no checkout antes de pagar.</p>
+        </section>
+        <section>
+          <h3>Entrega</h3>
+          <p>A entrega das marretas ocorre após a confirmação do pagamento e segue as instruções apresentadas pela loja.</p>
+        </section>
+<section><h3>Dados informados</h3><p>Informe corretamente seu usuário do TikTok, seu usuário do Roblox e o nome do remetente do Pix.</p></section>
+        <section><h3>Entrega digital</h3><p>Todos os produtos são itens digitais. O método de entrega é informado no checkout de acordo com o jogo selecionado.</p></section>
+        <section><h3>Disponibilidade da loja</h3><p>Quando o atendimento estiver offline, novas compras podem ficar temporariamente indisponíveis até a loja voltar a operar.</p></section>
+        <section><h3>Preços e descontos</h3><p>O valor final mostrado no checkout é calculado com base no produto e nas configurações de desconto vigentes no momento do pedido.</p></section>
+        <section><h3>Avaliações</h3><p>As avaliações publicadas pela loja ficam disponíveis para consulta na página.</p></section>
+        <section><h3>Contato</h3><p>Em caso de dúvida, correção de dados ou problema com um pedido, utilize o canal de atendimento informado no site.</p></section>
+      </div>
+    </div>
+  </div>
 
 
   <!-- =====================================================
@@ -947,7 +1146,7 @@
       'Sua coleção se completa aqui.',
       'Encontre a marreta que combina com você.',
       'Sua próxima raridade pode estar aqui.',
-      'Seu estilo. Sua coleção. Sua GUMBSTORE.',
+      'Seu estilo. Sua coleção. Sua Gumbo Store.',
       'Cada marreta conta uma história.'
     ];
     if (subtitle) {
@@ -970,7 +1169,7 @@
 
   <script
     type="module"
-    src="./app.js?v=gumbstore-v1.3"
+    src="./app.js?v=gumbov3271"
   ></script>
 
   <script>
