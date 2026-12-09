@@ -678,11 +678,10 @@ async function createGuestOrder() {
   if (button) { button.disabled = true; button.textContent = "Criando pedido..."; }
   setMessage($("#checkout-message"), "Criando seu pedido...", "");
 
+  // O checkout não coleta nem grava TikTok, usuário Roblox ou nome do pagador.
+  // A RPC de um argumento cria o pedido com esses campos opcionais vazios.
   const { data, error } = await supabaseClient.rpc("create_guest_order", {
-    p_items: items,
-    p_tiktok_username: "contato-via-tiktok",
-    p_delivery_username: "entrega-manual-via-tiktok",
-    p_pix_name: "Conferência manual via TikTok"
+    p_items: items
   });
 
   if (button) { button.disabled = false; button.textContent = "Confirmar dados e continuar"; }
