@@ -10654,7 +10654,7 @@ body:has(.admin) textarea{
 #checkout-section .pix-key-label { color:#a4c2f4 !important; }
 #checkout-section .pix-key-value { color:#f1f6ff !important; }
 #checkout-section .pix-key-box::before { background:#6ca6ff !important; }
-.pix-gumbo-frame { position:relative !important;display:block !important;width:min(100%,340px) !important;aspect-ratio:1/1 !important;margin:12px auto !important;padding:0 !important;background:url('pix-gumbo-frame.png') center/contain no-repeat !important; }
+.pix-gumbo-frame { position:relative !important;display:block !important;width:min(100%,340px) !important;aspect-ratio:1/1 !important;margin:12px auto !important;padding:0 !important; }
 .pix-gumbo-frame .pix-qr { position:absolute !important;left:24.2% !important;top:15.2% !important;width:54% !important;height:54% !important;max-width:none !important;object-fit:contain !important;border-radius:0 !important;box-shadow:none !important;background:#fff !important;padding:3px !important; }
 .guest-review-modal-card .guest-review-snoopy { width:112px !important;height:112px !important;object-fit:contain !important;border-radius:18px !important;background:rgba(255,255,255,.05) !important; }
 .guest-review-modal-card .modal-header { background:linear-gradient(135deg,#0b2b61,#061a3c) !important;border-color:rgba(91,148,255,.22) !important; }
@@ -10676,7 +10676,7 @@ body.purchase-flow-lock #gumbo-ad-screen { pointer-events:none !important; }
 #checkout-section .pix-gumbo-frame {
   position:relative !important; display:block !important; width:min(100%,360px) !important;
   aspect-ratio:1/1 !important; margin:20px auto 24px !important; padding:0 !important;
-  background:url('pix-gumbo-frame.png') center/100% 100% no-repeat !important;
+  
   overflow:visible !important; isolation:isolate !important;
 }
 #checkout-section .pix-gumbo-frame .pix-qr {
@@ -10687,7 +10687,7 @@ body.purchase-flow-lock #gumbo-ad-screen { pointer-events:none !important; }
 }
 #checkout-section .pix-gumbo-frame::after {
   content:"" !important; position:absolute !important; inset:0 !important; z-index:2 !important;
-  pointer-events:none !important; background:url('pix-characters-foreground.png') center/100% 100% no-repeat !important;
+  pointer-events:none !important; 
 }
 #checkout-section .checkout-queue-preview { margin:18px 0 20px !important; }
 #checkout-section .checkout-total { margin:16px 0 20px !important; }

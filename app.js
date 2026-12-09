@@ -768,9 +768,8 @@ function renderGuestPixPanel(orderId, total, queuePosition = null) {
       <p>Faça <strong>um único Pix</strong> no valor exato abaixo. Depois, envie o comprovante e toque em “Já fiz o Pix”.</p>
       ${Number.isFinite(queuePosition) && queuePosition > 0 ? `<div class="checkout-queue-preview confirmed"><strong>📋 Sua posição atual na fila: <span>#${queuePosition}</span></strong><small>Esta posição pode mudar enquanto você realiza o pagamento.</small></div>` : ""}
       <div class="checkout-total" style="margin:18px 0;"><span>Total do pedido</span><strong>${money(total)}</strong></div>
-      <div class="pix-visual pix-gumbo-frame" aria-label="QR Code Pix com Darwin ao lado">
+      <div class="pix-visual pix-gumbo-frame" aria-label="QR Code Pix">
         <div class="pix-qr-shell"><img src="pix-qr.png" alt="QR Code para pagamento via Pix" class="pix-qr" width="260" height="260"></div>
-        <img src="pix-darwin-side.png" alt="Darwin, personagem decorativo ao lado do QR Code" class="pix-side-character pix-side-darwin">
       </div>
       <div class="pix-key-box"><span class="pix-key-label">Chave Pix</span><div class="pix-key-row"><strong class="pix-key-value">${escapeHtml(storeSettings.pix_key || "Pix indisponível")}</strong><button type="button" class="secondary-button" id="copy-pix-key-success">▤ Copiar</button></div></div>
       <div class="proof-upload-box" style="text-align:left;margin:16px 0;">
@@ -1024,9 +1023,8 @@ function renderGuestPaymentRejectedPanel(orderId, reason = "O pagamento não foi
         <summary>💳 Como realizar o pagamento? <span>Saiba mais</span></summary>
         <p>Confira o valor e use a chave ou o QR Code abaixo para realizar o pagamento.</p>
       </details>
-      <div class="pix-visual pix-gumbo-frame" aria-label="QR Code Pix com Darwin ao lado">
+      <div class="pix-visual pix-gumbo-frame" aria-label="QR Code Pix">
         <div class="pix-qr-shell"><img src="pix-qr.png" alt="QR Code para pagamento via Pix" class="pix-qr" width="260" height="260"></div>
-        <img src="pix-darwin-side.png" alt="Darwin, personagem decorativo ao lado do QR Code" class="pix-side-character pix-side-darwin">
       </div>
       <div class="pix-key-box"><span class="pix-key-label">Chave Pix</span><div class="pix-key-row"><strong class="pix-key-value">${escapeHtml(storeSettings.pix_key || "Pix indisponível")}</strong><button type="button" class="secondary-button" id="copy-pix-key-rejected">▤ Copiar</button></div></div>
       <div class="proof-upload-box" style="text-align:left;margin:16px 0;">
