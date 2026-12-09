@@ -544,6 +544,12 @@ function syncCartUI() {
 function openCart() { renderCart(loadCart()); syncCartUI(); openPanel($("#cart-drawer")); }
 function closeCart() { closePanel($("#cart-drawer")); }
 
+function copyOrderText() {
+  const cart = loadCart();
+  if (!cart.length) return toast("O carrinho está vazio.");
+  navigator.clipboard?.writeText(orderText(cart)).then(() => toast("Pedido copiado.")).catch(() => toast("Não foi possível copiar."));
+}
+
 function clearShoppingCart() {
   clearCart();
   renderCart([]);
@@ -552,42 +558,14 @@ function clearShoppingCart() {
 }
 
 function renderCheckout() {
-  const cart = loadCart();
-  const container = $("#checkout-items");
-  if (!container) return;
-  container.innerHTML = cart.map(item => {
-    const qty = Number(item.qty) || 1;
-    const price = Number(item.price) || 0;
-    const original = Number(item.original_price ?? price) || price;
-    const hasDiscount = original > price + 0.001;
-    const pct = Number(item.discount_percent) || (hasDiscount ? Math.round((1 - price/original)*100) : 0);
-    const image = item.image
-      ? `<img class="checkout-item-image" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy">`
-      : `<span class="checkout-item-image checkout-item-image-fallback" aria-hidden="true">📦</span>`;
-    return `<div class="checkout-item">${image}<div class="checkout-item-main"><strong class="checkout-item-name">${escapeHtml(item.name)}</strong><small>Quantidade: ${qty}${hasDiscount ? ` · -${pct}% OFF` : ""}</small></div><div class="checkout-item-price">${hasDiscount ? `<del>${money(original*qty)}</del>` : ""}<strong>${money(price*qty)}</strong></div></div>`;
-  }).join("");
-  const total = cart.reduce((sum,item) => sum + (Number(item.price)||0)*(Number(item.qty)||0), 0);
-  if ($("#checkout-total")) $("#checkout-total").textContent = money(total);
-  if ($("#checkout-pix-key")) $("#checkout-pix-key").textContent = storeSettings.pix_key || "Pix indisponível";
-  const checkoutGame = cart.some(item => item.game === "mm2") ? "mm2" : "ftf";
-  const deliverySummary = $("#checkout-delivery-summary");
-  const deliveryDescription = $("#checkout-delivery-description");
-  const deliveryLink = $("#checkout-delivery-link");
-  if (checkoutGame === "mm2") {
-    if (deliverySummary) deliverySummary.innerHTML = "🗡️ Entrega Murder Mystery 2 <span>Saiba mais</span>";
-    if (deliveryDescription) deliveryDescription.textContent = "Por segurança, o link do servidor privado será liberado somente depois que o pagamento for confirmado.";
-    if (deliveryLink) { deliveryLink.href = "#"; deliveryLink.classList.add("hidden"); deliveryLink.textContent = "O link será liberado após a confirmação do pagamento"; }
-  } else {
-    if (deliverySummary) deliverySummary.innerHTML = "🔨 Entrega Flee the Facility <span>Saiba mais</span>";
-    if (deliveryDescription) deliveryDescription.textContent = "O perfil do bot de entrega será apresentado depois que o pagamento for confirmado.";
-    if (deliveryLink) { deliveryLink.href = "#"; deliveryLink.classList.add("hidden"); deliveryLink.textContent = "O bot será liberado após a confirmação do pagamento"; }
-  }
-  if ($("#checkout-tiktok")) $("#checkout-tiktok").value = "";
-  if ($("#checkout-roblox")) $("#checkout-roblox").value = "";
-  if ($("#checkout-pix-name")) $("#checkout-pix-name").value = "";
-  setMessage($("#checkout-message"), "");
-  setQueuePreviewMessage("Consultando a fila...");
-  startQueuePreviewPolling();
+  const content = $("#checkout-section .checkout-content");
+  if (content) content.innerHTML = `
+    <div class="checkout-loading-state" id="checkout-loading-state" role="status" aria-live="polite">
+      <div class="checkout-loading-icon">💙</div>
+      <p class="eyebrow">GUMBO STORE</p>
+      <h3>Preparando seu pedido...</h3>
+      <p>Estamos conferindo o estoque e calculando o total.</p>
+    </div>`;
 }
 
 async function openCheckout() {
@@ -595,12 +573,8 @@ async function openCheckout() {
   if (!cart.length) return toast("Adicione pelo menos um produto ao carrinho.");
   if (cart.some(item => (item.game || "ftf") !== (cart[0].game || "ftf"))) return toast("Separe os produtos por jogo: não é possível finalizar FTF e MM2 no mesmo pedido.", "error");
   if (!storeSettings.online) return toast("O atendimento está offline no momento.");
-  // Uma nova sessão de checkout invalida respostas antigas de pedidos anteriores.
   guestOrderSessionToken += 1;
   stopGuestOrderStatusPolling();
-
-  // Transição atômica: o carrinho é ocultado e o checkout aberto na mesma
-  // operação, sem liberar a barreira nem permitir que o anúncio retome entre os painéis.
   const cartPanel = $("#cart-drawer");
   if (cartPanel) {
     cartPanel.classList.remove("open");
@@ -616,6 +590,7 @@ async function openCheckout() {
   }
   syncOverlayLock();
   resetPanelScroll(checkoutPanel);
+  await createGuestOrder();
 }
 
 const GUEST_QUEUE_ACTIVE_STATUSES = [
@@ -673,166 +648,158 @@ function normalizeTikTokUsername(value) {
 }
 
 async function createGuestOrder() {
-  // Não permita que uma consulta atrasada de outro pedido altere este checkout.
   guestOrderSessionToken += 1;
   stopGuestOrderStatusPolling();
-  if (!storeSettings.online) return setMessage($("#checkout-message"), "A loja está offline no momento.", "error");
-  const cart = loadCart();
-  if (!cart.length) return setMessage($("#checkout-message"), "Seu carrinho está vazio.", "error");
-
-  const tiktokUsername = normalizeText($("#checkout-tiktok")?.value);
-  const robloxUsername = normalizeText($("#checkout-roblox")?.value);
-  const pixSenderName = normalizeText($("#checkout-pix-name")?.value);
-  if (!tiktokUsername || !robloxUsername || !pixSenderName) {
-    return setMessage($("#checkout-message"), "Preencha seu usuário do TikTok, seu usuário do Roblox e o nome do remetente do Pix.", "error");
+  if (!storeSettings.online) {
+    closePanel($("#checkout-section"));
+    return toast("O atendimento está offline no momento.", "error");
   }
+  const cart = loadCart();
+  if (!cart.length) {
+    closePanel($("#checkout-section"));
+    return toast("Seu carrinho está vazio.", "error");
+  }
+  const items = cart.map(item => ({ product_id: item.id, quantity: Math.max(1, Math.floor(Number(item.qty) || 1)) }));
+  const content = $("#checkout-section .checkout-content");
+  if (content) content.innerHTML = `<div class="checkout-loading-state" role="status" aria-live="polite"><div class="checkout-loading-icon">💙</div><p class="eyebrow">GUMBO STORE</p><h3>Criando seu pedido...</h3><p>Conferindo disponibilidade e total dos produtos.</p></div>`;
 
-  const accepted = window.confirm("Atenção: a entrega é manual e segue a ordem dos pedidos. Sua posição pode mudar conforme novos pedidos entram ou anteriores são concluídos. Deseja confirmar seus dados e continuar para o pagamento Pix?");
-  if (!accepted) return;
-
-  const items = cart.map(item => ({ product_id: item.id, quantity: Math.max(1, Math.floor(Number(item.qty)||1)) }));
-  const button = $("#confirm-order-button");
-  if (button) { button.disabled = true; button.textContent = "Criando pedido..."; }
-  setMessage($("#checkout-message"), "Criando seu pedido...", "");
-
-  const { data, error } = await supabaseClient.rpc("create_guest_order", {
-    p_items: items,
-    p_tiktok_username: tiktokUsername,
-    p_delivery_username: robloxUsername,
-    p_pix_name: pixSenderName
-  });
-
-  if (button) { button.disabled = false; button.textContent = "Confirmar dados e continuar"; }
+  // A sobrecarga pública de um argumento cria pedidos sem exigir TikTok, Roblox ou nome Pix no site.
+  const { data, error } = await supabaseClient.rpc("create_guest_order", { p_items: items });
   if (error) {
     console.error("create_guest_order:", error);
-    const raw = String(error.message || "");
-    const missingFunction = error.code === "PGRST202" || /schema cache|Could not find the function/i.test(raw);
-    if (missingFunction) {
-      return setMessage($("#checkout-message"), "O checkout público ainda não está disponível no Supabase. Confira se a atualização do banco desta versão foi aplicada e recarregue o site.", "error");
-    }
-    return setMessage($("#checkout-message"), raw || "Não foi possível criar o pedido. Confira os dados e tente novamente.", "error");
+    if (content) content.innerHTML = `<div class="checkout-error-state"><h3>Não foi possível criar o pedido</h3><p>${escapeHtml(error.message || "Confira a conexão e tente novamente.")}</p><button type="button" class="secondary-button full" id="checkout-try-again">Tentar novamente</button><button type="button" class="secondary-button full" id="checkout-return-cart">Voltar ao carrinho</button></div>`;
+    $("#checkout-try-again")?.addEventListener("click", createGuestOrder);
+    $("#checkout-return-cart")?.addEventListener("click", () => { closePanel($("#checkout-section")); openCart(); });
+    return;
   }
 
-  const orderId = typeof data === "string" ? data : data?.order_id || data?.id;
-  const accessToken = typeof data === "object" ? String(data?.guest_access_token || "") : "";
-  const total = Number(data?.total);
-  if (!orderId) return setMessage($("#checkout-message"), "Não foi possível identificar o pedido. Tente novamente.", "error");
-  // Salva a credencial imediatamente: uma espera de rede na consulta da fila
-  // não pode deixar o pedido recém-criado sem recuperação no aparelho.
+  const payload = typeof data === "string" ? { order_id: data } : (data || {});
+  const orderId = payload.order_id || payload.id;
+  const accessToken = String(payload.guest_access_token || "");
+  let total = Number(payload.total);
+  if (orderId && (!Number.isFinite(total) || !accessToken)) {
+    try {
+      const statusArgs = accessToken ? { p_order_id: orderId, p_access_token: accessToken } : { p_order_id: orderId };
+      const statusResult = await supabaseClient.rpc("get_guest_order_status", statusArgs);
+      if (!statusResult.error && statusResult.data?.found) {
+        if (!Number.isFinite(total)) total = Number(statusResult.data.total);
+      }
+    } catch (statusError) { console.warn("Não foi possível completar os dados do pedido:", statusError); }
+  }
+  if (!orderId || !Number.isFinite(total) || !accessToken) {
+    console.error("Resposta inesperada de create_guest_order:", data);
+    if (content) content.innerHTML = `<div class="checkout-error-state"><h3>Não foi possível preparar o pedido</h3><p>O Supabase precisa retornar o código, o total e o token privado do pedido para proteger seu acesso e registrar o aviso de Pix. Seu carrinho foi preservado. Confira a função create_guest_order(jsonb) no Supabase antes de tentar novamente.</p><button type="button" class="secondary-button full" id="checkout-return-cart">Voltar ao carrinho</button></div>`;
+    $("#checkout-return-cart")?.addEventListener("click", () => { closePanel($("#checkout-section")); openCart(); });
+    return;
+  }
+
   setPendingGuestOrderId(orderId, accessToken);
-
-  let queuePosition = null;
   try {
-    const queueArgs = accessToken ? { p_order_id: orderId, p_access_token: accessToken } : { p_order_id: orderId };
-    const queueResult = await supabaseClient.rpc("get_guest_order_queue_position", queueArgs);
-    if (!queueResult.error) queuePosition = Number(queueResult.data);
-  } catch (queueError) { console.error("get_guest_order_queue_position:", queueError); }
-
-  // Guarda os itens deste pedido para restaurá-los caso o cliente cancele o Pix.
-  try {
-    sessionStorage.setItem("gumbo-cancel-cart-snapshot", JSON.stringify({ orderId: String(orderId), items: cart }));
-  } catch (snapshotError) { console.warn("Não foi possível guardar a cópia temporária do carrinho:", snapshotError); }
+    sessionStorage.setItem("gumbo-order-chat-summary", JSON.stringify({
+      orderId: String(orderId),
+      items: cart.map(item => ({ name: String(item.name || "Produto"), qty: Math.max(1, Math.floor(Number(item.qty) || 1)) })),
+      total
+    }));
+  } catch (e) { console.warn("Não foi possível guardar o resumo do pedido:", e); }
   try {
     const mm2Item = cart.find(item => item.game === "mm2");
     sessionStorage.setItem("gumbo-order-delivery-meta", JSON.stringify({ orderId: String(orderId), game: mm2Item ? "mm2" : "ftf" }));
-  } catch (metaError) { console.warn("Não foi possível guardar temporariamente os dados de entrega:", metaError); }
+  } catch (_) {}
+
   clearCart();
   syncCartUI();
   renderCart([]);
   stopQueuePreviewPolling();
-
-  guestOrderSessionToken += 1;
   guestOrderCancelInProgress = false;
-  setPendingGuestOrderId(orderId, accessToken);
-  renderGuestPixPanel(orderId, Number.isFinite(total) ? total : 0, queuePosition);
-  toast(`Pedido #${String(orderId).slice(0,8).toUpperCase()} criado. Agora faça o Pix.`);
+  renderGuestPixPanel(orderId, total, cart);
+  toast(`Pedido #${String(orderId).slice(0, 8).toUpperCase()} criado. Faça o Pix e envie os dados pelo TikTok.`);
 }
 
-function renderGuestPixPanel(orderId, total, queuePosition = null) {
+function getSavedOrderChatSummary(orderId) {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem("gumbo-order-chat-summary") || "null");
+    if (!saved || String(saved.orderId) !== String(orderId)) return null;
+    return saved;
+  } catch (_) { return null; }
+}
+
+function renderGuestPixPanel(orderId, total, cart = []) {
   const content = $("#checkout-section .checkout-content");
   if (!content) return;
   const orderShort = String(orderId).slice(0, 8).toUpperCase();
+  const copyItems = cart.map(item => `• ${String(item.name || "Produto").trim()}${Number(item.qty) > 1 ? ` ×${Math.floor(Number(item.qty))}` : ""}`).join("\n");
+  const orderMessage = `𝗚𝗨𝗠𝗕𝗢 𝗦𝗧𝗢𝗥𝗘 💙🐱\n\n𝙋𝙚𝙙𝙞𝙙𝙤 : ${orderShort}\n🫧 Itens escolhidos:\n${copyItems}\n\n💰 Valor total:\n${money(total)}`;
   content.innerHTML = `
-    <div class="checkout-success-card guest-status-panel" style="padding:24px;text-align:center;">
-      <div style="font-size:42px;margin-bottom:10px;">💳</div>
+    <div class="checkout-success-card guest-status-panel gumbo-chat-pix-panel" data-order-id="${escapeHtml(orderId)}">
       <p class="eyebrow">PAGAMENTO VIA PIX</p>
-      <h2 style="margin:8px 0;">Pedido #${escapeHtml(orderShort)}</h2>
+      <h2>Finalize seu pedido 💙</h2>
+      <p class="gumbo-order-code">Pedido <strong>#${escapeHtml(orderShort)}</strong></p>
+      <div class="checkout-total gumbo-pix-total"><span>Total do pedido</span><strong>${money(total)}</strong></div>
+      <div class="pix-visual pix-gumbo-frame gumbo-pix-visual" aria-label="QR Code Pix">
+        <div class="pix-qr-shell"><img src="pix-qr.png" alt="QR Code para pagamento via Pix" class="pix-qr" width="360" height="360"></div>
+      </div>
+      <div class="pix-key-box"><span class="pix-key-label">Chave Pix</span><div class="pix-key-row"><strong class="pix-key-value">${escapeHtml(storeSettings.pix_key || "Pix indisponível")}</strong><button type="button" class="secondary-button" id="copy-pix-key-success">Copiar chave</button></div></div>
       <details class="checkout-collapsible checkout-important-info" open>
-        <summary>⚠️ Comprovante obrigatório <span>Toque para ler</span></summary>
-        <p>Depois de pagar, salve ou baixe o comprovante do Pix e envie a imagem aqui no site. <strong>Sem o comprovante enviado com sucesso, você não conseguirá solicitar a verificação e a entrega não será realizada.</strong> Não feche esta tela antes de enviar o arquivo.</p>
+        <summary>⚠️ Comprovante obrigatório</summary>
+        <p>Após pagar, envie o comprovante pelo <strong>chat do TikTok oficial da GUMBO STORE</strong>, junto com a lista do pedido copiada aqui no site.</p>
       </details>
       <details class="checkout-collapsible">
-        <summary>ⓘ Política de reembolso <span>Saiba mais</span></summary>
-        <p>Confira os dados e o valor antes de pagar. A loja não oferece reembolso por desistência após o pagamento. Se houver falha técnica ou erro da loja que impeça a entrega, o caso será analisado para solução ou reembolso, conforme a legislação aplicável. Esta política não elimina direitos garantidos por lei.</p>
+        <summary>ⓘ Política de reembolso</summary>
+        <p>Confira os itens e o valor antes de pagar. Em caso de erro da loja ou falha que impeça a entrega, fale com a GUMBO STORE pelo chat do TikTok para análise e solução, respeitando os direitos previstos na legislação aplicável.</p>
       </details>
-      <p>Faça <strong>um único Pix</strong> no valor exato abaixo. Depois, envie o comprovante e toque em “Já fiz o Pix”.</p>
-      ${Number.isFinite(queuePosition) && queuePosition > 0 ? `<div class="checkout-queue-preview confirmed"><strong>📋 Sua posição atual na fila: <span>#${queuePosition}</span></strong><small>Esta posição pode mudar enquanto você realiza o pagamento.</small></div>` : ""}
-      <div class="checkout-total" style="margin:18px 0;"><span>Total do pedido</span><strong>${money(total)}</strong></div>
-      <div class="pix-visual pix-gumbo-frame" aria-label="QR Code Pix com Darwin ao lado">
-        <div class="pix-qr-shell"><img src="pix-qr.png" alt="QR Code para pagamento via Pix" class="pix-qr" width="260" height="260"></div>
-        <img src="pix-darwin-side.png" alt="Darwin, personagem decorativo ao lado do QR Code" class="pix-side-character pix-side-darwin">
+      <p class="gumbo-chat-instruction">Depois do Pix, toque em <strong>Já fiz o Pix</strong> e em <strong>Copiar lista do pedido</strong>. Em seguida, esta janela será fechada para você enviar os dois pelo TikTok.</p>
+      <a class="secondary-button full gumbo-tiktok-link" href="https://www.tiktok.com/@gumbostoreofc" target="_blank" rel="noopener noreferrer">Abrir TikTok oficial ↗</a>
+      <div class="gumbo-order-actions">
+        <button type="button" class="primary-button full" id="guest-payment-done">Já fiz o Pix</button>
+        <button type="button" class="secondary-button full" id="copy-order-chat-list">Copiar lista do pedido</button>
       </div>
-      <div class="pix-key-box"><span class="pix-key-label">Chave Pix</span><div class="pix-key-row"><strong class="pix-key-value">${escapeHtml(storeSettings.pix_key || "Pix indisponível")}</strong><button type="button" class="secondary-button" id="copy-pix-key-success">▤ Copiar</button></div></div>
-      <div class="proof-upload-box" style="text-align:left;margin:16px 0;">
-        <strong>📷 Envie o comprovante do Pix</strong>
-        <p>Escolha na galeria do celular a imagem do comprovante que você salvou após pagar. Aguarde aparecer “Comprovante enviado ✓” antes de continuar.</p>
-        <input type="file" id="guest-proof-file" accept="image/*" class="proof-file-input">
-        <div id="guest-proof-preview" style="margin-top:10px;"></div>
-        <button type="button" class="secondary-button full" id="guest-proof-send" style="margin-top:10px;">Enviar comprovante</button>
-        <p class="checkout-message" id="guest-proof-message" aria-live="polite"></p>
-      </div>
-      <button type="button" class="primary-button full" id="guest-payment-done" data-order-id="${escapeHtml(orderId)}" disabled style="margin-top:8px;opacity:.55;">Já fiz o Pix</button>
-      <button type="button" class="secondary-button full" id="guest-cancel-order" style="margin-top:10px;border-color:#d9534f;color:#d9534f;">Não fiz o Pix e desejo cancelar este pedido</button>
-      <button type="button" class="secondary-button full" id="guest-finish" style="margin-top:8px;">Fechar</button>
       <p class="checkout-message" id="guest-order-message" aria-live="polite"></p>
+      <p class="gumbo-chat-footnote">O aviso de pagamento não confirma o recebimento do Pix. A conferência é manual pela loja.</p>
     </div>`;
   resetPanelScroll($("#checkout-section"));
   $("#copy-pix-key-success")?.addEventListener("click", copyPixKey);
-  bindGuestProofControls(orderId);
-  $("#guest-cancel-order")?.addEventListener("click", () => cancelGuestOrder(orderId));
-  $("#guest-finish")?.addEventListener("click", () => handleGuestPixExit());
-}
-
-function bindGuestProofControls(orderId) {
-  $("#guest-proof-file")?.addEventListener("change", () => {
-    const input = $("#guest-proof-file");
-    const file = input?.files?.[0];
-    const preview = $("#guest-proof-preview");
-    if (!preview) return;
-    preview.innerHTML = "";
-    if (!file) return;
-    const ext = (file.name.split(".").pop() || "").toLowerCase();
-    const imageByExtension = ["jpg", "jpeg", "png", "webp", "gif", "heic", "heif"].includes(ext);
-    if (!(file.type.startsWith("image/") || (!file.type && imageByExtension))) {
-      preview.textContent = "Escolha uma imagem JPG, PNG, WEBP, GIF ou HEIC/HEIF.";
-      if (input) input.value = "";
-      return;
+  let paymentNoticeDone = false;
+  let orderListCopied = false;
+  const finishIfReady = () => {
+    if (!paymentNoticeDone || !orderListCopied) return;
+    dismissGuestOrderFlow(orderId);
+    closePanel($("#checkout-section"));
+    toast("Pronto! Envie a lista copiada e o comprovante pelo chat do TikTok.");
+  };
+  $("#guest-payment-done")?.addEventListener("click", async () => {
+    const button = $("#guest-payment-done");
+    const message = $("#guest-order-message");
+    if (paymentNoticeDone) return;
+    button.disabled = true;
+    button.textContent = "Registrando aviso...";
+    const accessToken = getPendingGuestOrderAccessToken(orderId);
+    const args = accessToken ? { p_order_id: orderId, p_access_token: accessToken } : { p_order_id: orderId };
+    const { data, error } = await supabaseClient.rpc("request_guest_payment_verification", args);
+    if (error || data?.success === false) {
+      console.error("request_guest_payment_verification:", error);
+      button.disabled = false;
+      button.textContent = "Já fiz o Pix";
+      return setMessage(message, data?.message || error?.message || "Não foi possível registrar o aviso. Tente novamente.", "error");
     }
-    if (file.size > 10 * 1024 * 1024) {
-      preview.textContent = "A imagem precisa ter no máximo 10 MB.";
-      if (input) input.value = "";
-      return;
-    }
-    // HEIC/HEIF pode não ser exibido pelo navegador, mas ainda pode ser enviado.
-    if (file.type !== "image/heic" && file.type !== "image/heif" && !["heic", "heif"].includes(ext)) {
-      const url = URL.createObjectURL(file);
-      const image = document.createElement("img");
-      image.src = url;
-      image.alt = "Prévia do comprovante";
-      image.style.cssText = "display:block;max-width:100%;max-height:240px;margin:auto;border-radius:12px;object-fit:contain;";
-      preview.appendChild(image);
-    } else {
-      const note = document.createElement("p");
-      note.textContent = "Imagem selecionada. A prévia deste formato pode não ser exibida, mas você pode enviá-la.";
-      preview.appendChild(note);
-    }
-    const label = document.createElement("p");
-    label.style.textAlign = "center";
-    label.textContent = `${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
-    preview.appendChild(label);
+    paymentNoticeDone = true;
+    button.textContent = "Aviso registrado ✓";
+    button.classList.add("is-complete");
+    setMessage(message, "Aviso registrado. A loja ainda fará a conferência manual do Pix.", "success");
+    finishIfReady();
   });
-  $("#guest-proof-send")?.addEventListener("click", () => uploadGuestPaymentProof(orderId));
-  $("#guest-payment-done")?.addEventListener("click", () => requestGuestPaymentVerification(orderId));
+  $("#copy-order-chat-list")?.addEventListener("click", async () => {
+    const button = $("#copy-order-chat-list");
+    try {
+      await navigator.clipboard.writeText(orderMessage);
+      orderListCopied = true;
+      button.textContent = "Lista copiada ✓";
+      button.classList.add("is-complete");
+      finishIfReady();
+    } catch (error) {
+      console.error("Não foi possível copiar a lista:", error);
+      setMessage($("#guest-order-message"), "Não foi possível copiar automaticamente. Permita o acesso à área de transferência e tente novamente.", "error");
+    }
+  });
 }
 
 async function handleGuestPixExit({ openCartAfter = false } = {}) {
@@ -953,572 +920,49 @@ async function cancelGuestOrder(orderId, { silent = false } = {}) {
   return true;
 }
 
-async function requestGuestPaymentVerification(orderId) {
-  const button = $("#guest-payment-done");
-  const message = $("#guest-order-message");
-  if (button) { button.disabled = true; button.textContent = "Enviando aviso..."; }
-  const accessToken = getPendingGuestOrderAccessToken(orderId);
-  const verifyArgs = accessToken ? { p_order_id: orderId, p_access_token: accessToken } : { p_order_id: orderId };
-  const { data, error } = await supabaseClient.rpc("request_guest_payment_verification", verifyArgs);
-  if (error || data?.success === false) {
-    console.error("request_guest_payment_verification:", error);
-    if (button) { button.disabled = false; button.textContent = "Já fiz o Pix"; }
-    return setMessage(message, data?.message || "Não foi possível avisar a loja. Confirme se o comprovante foi enviado com sucesso e tente novamente.", "error");
-  }
-
-  setPendingGuestOrderId(orderId);
-  renderGuestWaitingPanel(orderId);
-  toast("Pagamento informado à loja.");
-  startGuestOrderStatusPolling(orderId);
-}
-
-function renderGuestWaitingPanel(orderId, queuePosition = null) {
+function renderGuestPaymentRejectedPanel(orderId, reason = "O pagamento ainda não foi localizado.", total = 0) {
   const content = $("#checkout-section .checkout-content");
   if (!content) return;
   const orderShort = String(orderId).slice(0, 8).toUpperCase();
+  const saved = getSavedOrderChatSummary(orderId);
+  const lines = (saved?.items || []).map(item => `• ${String(item.name || "Produto")}${Number(item.qty) > 1 ? ` ×${Number(item.qty)}` : ""}`).join("\n");
+  const messageText = `𝗚𝗨𝗠𝗕𝗢 𝗦𝗧𝗢𝗥𝗘 💙🐱\n\n𝙋𝙚𝙙𝙞𝙙𝙤 : ${orderShort}\n🫧 Itens escolhidos:\n${lines || "• Consulte os itens do pedido"}\n\n💰 Valor total:\n${money(total)}`;
   content.innerHTML = `
-    <div class="checkout-success-card guest-status-panel" data-order-id="${escapeHtml(orderId)}" style="padding:24px;text-align:center;">
-      <div style="font-size:42px;margin-bottom:10px;">⏳</div>
-      <p class="eyebrow">VERIFICANDO PAGAMENTO</p>
-      <h2 style="margin:8px 0;">Aguardando atendimento</h2>
-      <p>Recebemos seu aviso. A loja vai conferir se o Pix entrou corretamente.</p>
-      <div class="checkout-queue-preview confirmed" id="guest-waiting-queue">
-        <strong>📋 Sua posição atual na fila: <span>#${Number.isFinite(queuePosition) && queuePosition > 0 ? queuePosition : "..."}</span></strong>
-        <small>A posição muda conforme pedidos anteriores são concluídos e novos pedidos entram.</small>
-      </div>
-      <details class="checkout-collapsible">
-        <summary>⏳ O que acontece agora? <span>Saiba mais</span></summary>
-        <p>Quando a loja confirmar o pagamento, esta aba será atualizada automaticamente.</p>
-      </details>
-      <button type="button" class="secondary-button full" id="payment-copy-order-button" style="margin-top:10px;">📋 Copiar pedido para enviar no TikTok</button>
-      <button type="button" class="secondary-button full" id="guest-finish" style="margin-top:8px;">Fechar</button>
-      <p class="checkout-message" id="guest-order-message" aria-live="polite"></p>
-    </div>`;
-  resetPanelScroll($("#checkout-section"));
-  $("#payment-copy-order-button")?.addEventListener("click", () => {
-    let snapshot = null;
-    try { snapshot = JSON.parse(sessionStorage.getItem("gumbo-cancel-cart-snapshot") || "null"); } catch (_) {}
-    const items = snapshot?.orderId === String(orderId) && Array.isArray(snapshot.items) ? snapshot.items : [];
-    const shortId = String(orderId).slice(0, 8).toUpperCase();
-    const text = `GUMBO STORE\nPedido #${shortId}\n${items.length ? orderText(items) : "Itens do pedido: consulte o pedido salvo."}`;
-    navigator.clipboard?.writeText(text).then(() => toast("Pedido copiado. Envie pelo TikTok oficial.")).catch(() => toast("Não foi possível copiar."));
-  });
-  $("#guest-finish")?.addEventListener("click", () => {
-    // Fechar é apenas ocultar a tela: o pedido continua salvo e será recuperado
-    // automaticamente ao voltar/atualizar, ou quando o status mudar no admin.
-    closePanel($("#checkout-section"));
-  });
-}
-
-function renderGuestPaymentRejectedPanel(orderId, reason = "O pagamento não foi localizado.", total = 0) {
-  const content = $("#checkout-section .checkout-content");
-  if (!content) return;
-  content.innerHTML = `
-    <div class="checkout-success-card guest-status-panel" data-order-id="${escapeHtml(orderId)}" style="padding:24px;text-align:center;">
-      <div style="font-size:42px;margin-bottom:10px;">⚠️</div>
-      <p class="eyebrow">PAGAMENTO NÃO RECEBIDO</p>
-      <h2 style="margin:8px 0;">Precisamos do Pix para fazer a entrega</h2>
-      <div class="checkout-total guest-pix-amount" style="margin:18px 0;"><span>Valor do Pix</span><strong>${money(Number(total) || 0)}</strong></div>
+    <div class="checkout-success-card guest-status-panel gumbo-chat-pix-panel" data-order-id="${escapeHtml(orderId)}">
+      <p class="eyebrow">PAGAMENTO EM ANÁLISE</p>
+      <h2>Precisamos falar com você</h2>
       <p>${escapeHtml(reason)}</p>
-      <details class="checkout-collapsible">
-        <summary>💳 Como realizar o pagamento? <span>Saiba mais</span></summary>
-        <p>Confira o valor e use a chave ou o QR Code abaixo para realizar o pagamento.</p>
-      </details>
-      <div class="pix-visual pix-gumbo-frame" aria-label="QR Code Pix com Darwin ao lado">
-        <div class="pix-qr-shell"><img src="pix-qr.png" alt="QR Code para pagamento via Pix" class="pix-qr" width="260" height="260"></div>
-        <img src="pix-darwin-side.png" alt="Darwin, personagem decorativo ao lado do QR Code" class="pix-side-character pix-side-darwin">
-      </div>
-      <div class="pix-key-box"><span class="pix-key-label">Chave Pix</span><div class="pix-key-row"><strong class="pix-key-value">${escapeHtml(storeSettings.pix_key || "Pix indisponível")}</strong><button type="button" class="secondary-button" id="copy-pix-key-rejected">▤ Copiar</button></div></div>
-      <div class="proof-upload-box" style="text-align:left;margin:16px 0;">
-        <strong>📷 Já fez o Pix? Envie o comprovante</strong>
-        <p>Se você já realizou o pagamento, escolha a imagem do comprovante na galeria e envie aqui. Depois toque em “Já fiz o Pix — verificar pagamento”.</p>
-        <input type="file" id="guest-proof-file" accept="image/*" class="proof-file-input">
-        <div id="guest-proof-preview" style="margin-top:10px;"></div>
-        <button type="button" class="secondary-button full" id="guest-proof-send" style="margin-top:10px;">Enviar comprovante</button>
-        <p class="checkout-message" id="guest-proof-message" aria-live="polite"></p>
-      </div>
-      <button type="button" class="primary-button full" id="guest-payment-done" disabled style="margin-top:8px;opacity:.55;">Já fiz o Pix — verificar pagamento</button>
-      <details class="checkout-collapsible">
-        <summary>⚠️ Atenção antes de cancelar <span>Saiba mais</span></summary>
-        <p>Se não pretende continuar com este pedido, use a opção de cancelamento enquanto ela estiver disponível. Depois do envio do comprovante, solicite a verificação do pagamento.</p>
-      </details>
-      <button type="button" class="secondary-button full" id="guest-cancel-rejected-order" style="margin-top:10px;border-color:#d9534f;color:#d9534f;">❌ Não vou pagar — cancelar pedido</button>
-      <button type="button" class="secondary-button full" id="guest-finish" style="margin-top:8px;">Fechar</button>
+      <p>Envie o comprovante e a lista do pedido pelo chat do TikTok oficial da GUMBO STORE para conferirmos.</p>
+      <button type="button" class="primary-button full" id="copy-rejected-order-list">Copiar lista do pedido</button>
+      <a class="secondary-button full" href="https://www.tiktok.com/@gumbostoreofc" target="_blank" rel="noopener noreferrer">Abrir TikTok da GUMBO STORE ↗</a>
+      <p class="gumbo-chat-footnote">Pedido #${escapeHtml(orderShort)} · Total ${money(total)}. Não faça outro Pix antes de falar com a loja.</p>
     </div>`;
-  $("#copy-pix-key-rejected")?.addEventListener("click", copyPixKey);
-  bindGuestProofControls(orderId);
-  $("#guest-cancel-rejected-order")?.addEventListener("click", () => cancelGuestOrder(orderId));
-  $("#guest-finish")?.addEventListener("click", () => handleGuestPixExit());
-}
-
-async function uploadGuestPaymentProof(orderId) {
-  const input = $("#guest-proof-file");
-  const message = $("#guest-proof-message");
-  const button = $("#guest-proof-send");
-  const file = input?.files?.[0];
-  if (!file) return setMessage(message, "Escolha uma imagem primeiro.", "error");
-
-  const ext = (file.name.split(".").pop() || "").toLowerCase();
-  const mimeByExt = {
-    jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp",
-    gif: "image/gif", heic: "image/heic", heif: "image/heif"
-  };
-  const allowedExt = Object.keys(mimeByExt);
-  if (!(file.type.startsWith("image/") || (!file.type && allowedExt.includes(ext)))) {
-    return setMessage(message, "Formato não aceito. Use JPG, PNG, WEBP, GIF ou HEIC/HEIF.", "error");
-  }
-  if (!allowedExt.includes(ext)) {
-    return setMessage(message, "Formato não aceito. Salve a imagem como JPG ou PNG e tente novamente.", "error");
-  }
-  if (file.size > 10 * 1024 * 1024) return setMessage(message, "A imagem precisa ter no máximo 10 MB.", "error");
-
-  if (button) { button.disabled = true; button.textContent = "Enviando..."; }
-  const contentType = file.type.startsWith("image/") ? file.type : mimeByExt[ext];
-  const accessToken = getPendingGuestOrderAccessToken(orderId);
-  const fileName = `${Date.now()}-${(globalThis.crypto?.randomUUID?.() || Math.random().toString(36).slice(2))}.${ext}`;
-  const path = accessToken ? `${orderId}/${accessToken}/${fileName}` : `${orderId}/${fileName}`;
-  try {
-    const { error: uploadError } = await supabaseClient.storage.from("payment-proofs").upload(path, file, {
-      contentType,
-      upsert: false,
-      cacheControl: "3600"
-    });
-    if (uploadError) {
-      console.error("payment-proofs upload:", uploadError);
-      const detail = uploadError.message || "erro não identificado";
-      const hint = /bucket|not found/i.test(detail)
-        ? " O armazenamento payment-proofs precisa existir no Supabase."
-        : /row-level security|policy|permission|unauthorized|forbidden/i.test(detail)
-          ? " A política de Storage do Supabase pode estar bloqueando o envio."
-          : " Confira a conexão e tente novamente.";
-      return setMessage(message, `Não foi possível enviar a imagem: ${detail}.${hint}`, "error");
-    }
-
-    const proofArgs = { p_order_id: orderId, p_proof_path: path };
-    if (accessToken) proofArgs.p_access_token = accessToken;
-    const { error: saveError } = await supabaseClient.rpc("submit_guest_payment_proof", proofArgs);
-    if (saveError) {
-      console.error("submit_guest_payment_proof:", saveError);
-      await supabaseClient.storage.from("payment-proofs").remove([path]);
-      const detail = saveError.message || "não foi possível vincular o arquivo ao pedido";
-      return setMessage(message, `A imagem chegou ao armazenamento, mas não foi vinculada ao pedido: ${detail}`, "error");
-    }
-
-    if (button) { button.disabled = true; button.textContent = "Comprovante enviado ✓"; }
-    if (input) input.disabled = true;
-    try {
-      const snapshot = JSON.parse(sessionStorage.getItem("gumbo-cancel-cart-snapshot") || "null");
-      if (snapshot?.orderId === String(orderId)) sessionStorage.removeItem("gumbo-cancel-cart-snapshot");
-    } catch (_) {}
-    const done = $("#guest-payment-done");
-    if (done) { done.disabled = false; done.style.opacity = "1"; done.textContent = "Já fiz o Pix — verificar pagamento"; }
-    const cancel = $("#guest-cancel-order") || $("#guest-cancel-rejected-order");
-    if (cancel) {
-      cancel.disabled = true;
-      cancel.textContent = "Cancelamento indisponível após envio do comprovante";
-      cancel.style.opacity = ".55";
-      cancel.style.cursor = "not-allowed";
-      cancel.title = "Depois de enviar o comprovante, solicite a verificação do pagamento.";
-    }
-    setMessage(message, "Comprovante enviado e imagem salva. Agora toque em “Já fiz o Pix — verificar pagamento”. O cancelamento foi bloqueado nesta etapa.", "success");
-  } catch (error) {
-    console.error("Erro inesperado ao enviar comprovante:", error);
-    setMessage(message, `O envio foi interrompido: ${error?.message || "falha de conexão"}. Confira a internet e tente novamente.`, "error");
-  } finally {
-    if (button && button.textContent === "Enviando...") {
-      button.disabled = false;
-      button.textContent = "Enviar comprovante";
-    }
-  }
+  $("#copy-rejected-order-list")?.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(messageText); toast("Lista do pedido copiada. Envie-a pelo TikTok."); }
+    catch (_) { toast("Não foi possível copiar a lista.", "error"); }
+  });
 }
 
 async function renderGuestDeliveryPanel(order) {
-  setPendingGuestOrderId(order.id);
+  setPendingGuestOrderId(order.id, getPendingGuestOrderAccessToken(order.id));
   const content = $("#checkout-section .checkout-content");
   if (!content) return;
   const orderShort = String(order.id).slice(0, 8).toUpperCase();
-  let isMm2 = order.delivery_game === "mm2";
-  let serverUrl = "";
-  const accessToken = getPendingGuestOrderAccessToken(order.id);
-  if (accessToken && (isMm2 || !order.delivery_game)) {
-    try {
-      const { data: linkData, error: linkError } = await supabaseClient.rpc("get_guest_order_delivery_link", { p_order_id: order.id, p_access_token: accessToken });
-      if (linkError) console.warn("Não foi possível carregar o link privado MM2:", linkError.message);
-      else if (linkData?.success === true) { isMm2 = true; serverUrl = String(linkData.url || ""); }
-    } catch (linkError) { console.warn("Falha ao carregar o link privado MM2:", linkError); }
-  }
-  const deliveryTitle = isMm2 ? "🗡️ ENTREGA MURDER MYSTERY 2" : "🔨 ENTREGA FLEE THE FACILITY";
-  const deliveryInstructions = isMm2
-    ? (serverUrl ? `<a class="checkout-server-link" href="${escapeHtml(serverUrl)}" target="_blank" rel="noopener noreferrer">Entrar no servidor privado MM2 ↗</a><p style="margin-top:10px;">Abra o Roblox pelo link acima e aguarde as instruções da loja para concluir a entrega.</p>` : `<p>O link do servidor não foi recuperado nesta sessão. Entre em contato com o suporte antes de realizar qualquer outra ação.</p>`)
-    : `<p>Use o perfil do bot de entrega da Gumbo Store para continuar. ${storeSettings.delivery_bot_url ? `<a class="checkout-server-link" href="${escapeHtml(storeSettings.delivery_bot_url)}" target="_blank" rel="noopener noreferrer">Abrir bot de entrega ↗</a>` : "O link do bot não está configurado; fale com o suporte."}</p><div><strong>🤖 Bot de entrega:</strong> ${escapeHtml(order.delivery_bot_username || "Não configurado")}</div>`;
   content.innerHTML = `
-    <div class="checkout-success-card guest-status-panel" data-order-id="${escapeHtml(order.id)}" style="padding:24px;text-align:center;">
-      <div style="font-size:42px;margin-bottom:10px;">${isMm2 ? "🗡️" : "🔨"}</div>
-      <p class="eyebrow">${deliveryTitle}</p>
-      <h2 style="margin:8px 0;">Pagamento confirmado ✓</h2>
-      <p>Pagamento confirmado. Siga as orientações abaixo para receber seu item.</p>
-      <div class="guest-delivery-data" style="text-align:left;margin:18px 0;padding:16px;border:1px solid rgba(95,205,219,.2);border-radius:16px;background:rgba(6,26,34,.7);">
-        <div><strong>👤 Usuário Roblox:</strong> ${escapeHtml(order.delivery_username || "Não informado")}</div>
-        <div style="margin-top:10px;"><strong>📦 Pedido:</strong> #${escapeHtml(orderShort)}</div>
-        ${deliveryInstructions}
-      </div>
-      <button type="button" class="secondary-button full" id="guest-finish" style="margin-top:8px;">Fechar</button>
+    <div class="checkout-success-card guest-status-panel gumbo-chat-pix-panel" data-order-id="${escapeHtml(order.id)}">
+      <p class="eyebrow">PAGAMENTO CONFERIDO</p>
+      <h2>Obrigado pela compra! 💙</h2>
+      <p>A loja conferiu seu pagamento. As próximas instruções e a entrega serão combinadas diretamente pelo chat do TikTok.</p>
+      <p class="gumbo-order-code">Pedido <strong>#${escapeHtml(orderShort)}</strong></p>
+      <a class="primary-button full" href="https://www.tiktok.com/@gumbostoreofc" target="_blank" rel="noopener noreferrer">Abrir TikTok oficial ↗</a>
+      <p class="gumbo-chat-footnote">Se ainda não enviou a lista e o comprovante, envie-os pelo chat para a equipe localizar seu pedido.</p>
+      <button type="button" class="secondary-button full" id="guest-finish">Fechar</button>
     </div>`;
   resetPanelScroll($("#checkout-section"));
   $("#guest-finish")?.addEventListener("click", () => {
-    // Oculta somente a tela. O pedido permanece recuperável até a entrega real.
+    dismissGuestOrderFlow(order.id);
     closePanel($("#checkout-section"));
   });
-  // Continue checking the order while the delivery panel is open, so an admin
-  // marking it as delivered opens the review automatically without a refresh.
-  if (!guestOrderStatusTimer) startGuestOrderStatusPolling(order.id);
-}
-
-let guestOrderStatusTimer = null;
-let guestOrderCancelInProgress = false;
-let guestOrderSessionToken = 0;
-let guestOrderRestoreInFlight = null;
-let guestOrderLastRestoreAt = 0;
-let guestOrderPollInFlight = false;
-
-function stopGuestOrderStatusPolling() {
-  if (guestOrderStatusTimer) {
-    clearInterval(guestOrderStatusTimer);
-    guestOrderStatusTimer = null;
-  }
-}
-
-async function pollGuestOrderStatus(orderId) {
-  const requestToken = guestOrderSessionToken;
-  if (guestOrderPollInFlight || guestOrderCancelInProgress || !isCurrentGuestOrder(orderId)) return;
-  guestOrderPollInFlight = true;
-  let result;
-  try {
-    const accessToken = getPendingGuestOrderAccessToken(orderId);
-    const statusArgs = accessToken ? { p_order_id: orderId, p_access_token: accessToken } : { p_order_id: orderId };
-    result = await supabaseClient.rpc("get_guest_order_status", statusArgs);
-  } catch (requestError) {
-    console.warn("Falha temporária ao consultar o pedido; a recuperação tentará novamente:", requestError);
-    return;
-  } finally {
-    guestOrderPollInFlight = false;
-  }
-  const { data, error } = result || {};
-  // Uma resposta antiga nunca pode reabrir o checkout depois de cancelar ou iniciar outro pedido.
-  if (requestToken !== guestOrderSessionToken || guestOrderCancelInProgress || !isCurrentGuestOrder(orderId) || wasGuestOrderFlowDismissed(orderId)) return;
-  if (error) { console.error("get_guest_order_status:", error); return; }
-  if (!data?.found) {
-    // Não apague um pedido/token válido por uma resposta vazia transitória ou
-    // por incompatibilidade temporária de schema durante a atualização.
-    if (getPendingGuestOrderAccessToken(orderId)) {
-      console.warn("O pedido com token ainda não pôde ser localizado; a recuperação será tentada novamente.");
-      return;
-    }
-    clearPendingGuestOrderId();
-    stopGuestOrderStatusPolling();
-    return;
-  }
-  const status = String(data.status || "");
-  if (status === "payment_confirmed" || status === "awaiting_delivery") {
-    let deliveryMeta = {};
-    try {
-      const savedMeta = JSON.parse(sessionStorage.getItem("gumbo-order-delivery-meta") || "null");
-      if (savedMeta?.orderId === String(orderId)) {
-        deliveryMeta = savedMeta.game === "mm2" ? { delivery_game: "mm2" } : { delivery_game: "ftf" };
-        sessionStorage.removeItem("gumbo-order-delivery-meta");
-      }
-      const snapshot = JSON.parse(sessionStorage.getItem("gumbo-cancel-cart-snapshot") || "null");
-      if (snapshot?.orderId === String(orderId)) {
-        const snapshotItems = Array.isArray(snapshot.items) ? snapshot.items : [];
-        const mm2Item = snapshotItems.find(item => item.game === "mm2");
-        if (!deliveryMeta.delivery_game) deliveryMeta = mm2Item ? { delivery_game: "mm2" } : { delivery_game: "ftf" };
-        sessionStorage.removeItem("gumbo-cancel-cart-snapshot");
-      }
-    } catch (_) {}
-    const currentDeliveryPanel = $("#checkout-section .guest-status-panel");
-    const sameDeliveryOrder = currentDeliveryPanel?.dataset.orderId === String(orderId)
-      && Boolean($("#guest-finish"));
-    if (!sameDeliveryOrder) {
-      renderGuestDeliveryPanel({ ...data, ...deliveryMeta, id: orderId, status });
-      openPanel($("#checkout-section"));
-      toast("Pagamento confirmado! A entrega será iniciada pela loja.");
-    }
-    return;
-  }
-  if (status === "payment_rejected") {
-    // Não recrie o painel a cada consulta: isso apaga o arquivo selecionado no celular.
-    const rejectedPanel = $("#checkout-section .guest-status-panel");
-    const sameRejectedOrder = rejectedPanel?.dataset.orderId === String(orderId)
-      && Boolean($("#guest-proof-file"));
-    if (!sameRejectedOrder) {
-      renderGuestPaymentRejectedPanel(orderId, data.rejection_reason || "O Pix ainda não foi localizado pela loja.", Number(data.total) || 0);
-      openPanel($("#checkout-section"));
-    }
-    return;
-  }
-  if (status === "delivered") {
-    stopGuestOrderStatusPolling();
-    renderGuestDeliveredPanel(data, true);
-    return;
-  }
-  const queue = Number(data.queue_position);
-  const queueEl = $("#guest-waiting-queue");
-  if (queueEl && Number.isFinite(queue) && queue > 0) {
-    queueEl.innerHTML = `<strong>📋 Sua posição atual na fila: <span>#${queue}</span></strong><small>A posição muda conforme pedidos anteriores são concluídos e novos pedidos entram.</small>`;
-  }
-}
-
-function startGuestOrderStatusPolling(orderId) {
-  stopGuestOrderStatusPolling();
-  pollGuestOrderStatus(orderId);
-  guestOrderStatusTimer = window.setInterval(() => {
-    pollGuestOrderStatus(orderId);
-  }, 5000);
-}
-
-// Se o navegador suspender consultas em segundo plano, verifica a entrega assim
-// que o cliente voltar à loja. Pedidos novos usam o token privado no RPC.
-let gumboResumeSyncInFlight = null;
-let gumboResumeLastSyncAt = 0;
-function resumeGumboSession(reason = "return") {
-  if (document.visibilityState === "hidden") return;
-  trackStorePresence(true);
-  const pendingId = getPendingGuestOrderId();
-  if (pendingId) restoreGuestOrderStatus({ force: true, reason });
-  // Alguns navegadores disparam focus, pageshow e visibilitychange juntos.
-  // Agrupamos esses eventos para não disparar várias consultas concorrentes.
-  const now = Date.now();
-  if (typeof loadGumboAds === "function" && !gumboResumeSyncInFlight && now - gumboResumeLastSyncAt > 2500) {
-    gumboResumeLastSyncAt = now;
-    gumboResumeSyncInFlight = runStartupTask("sincronizar anúncios ao retornar", () => loadGumboAds(), 7000)
-      .finally(() => { gumboResumeSyncInFlight = null; });
-  }
-}
-
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") resumeGumboSession("visibility");
-});
-window.addEventListener("pageshow", () => resumeGumboSession("pageshow"));
-window.addEventListener("focus", () => resumeGumboSession("focus"));
-window.addEventListener("online", () => resumeGumboSession("online"));
-
-async function restoreGuestOrderStatus({ force = false, reason = "startup" } = {}) {
-  if (guestOrderRestoreInFlight) return guestOrderRestoreInFlight;
-  const now = Date.now();
-  if (!force && now - guestOrderLastRestoreAt < 2500) return;
-  guestOrderLastRestoreAt = now;
-  const restoreToken = guestOrderSessionToken;
-  const orderId = getPendingGuestOrderId();
-  if (!orderId || wasGuestOrderCancelledLocally(orderId) || wasGuestOrderFlowDismissed(orderId)) {
-    if (orderId && (wasGuestOrderCancelledLocally(orderId) || wasGuestOrderFlowDismissed(orderId))) clearPendingGuestOrderId();
-    return;
-  }
-  guestOrderRestoreInFlight = (async () => {
-    let result;
-    try {
-      const accessToken = getPendingGuestOrderAccessToken(orderId);
-      const statusArgs = accessToken ? { p_order_id: orderId, p_access_token: accessToken } : { p_order_id: orderId };
-      result = await supabaseClient.rpc("get_guest_order_status", statusArgs);
-    } catch (requestError) {
-      console.warn(`Não foi possível recuperar o pedido (${reason}); será tentado novamente:`, requestError);
-      return;
-    }
-    const { data, error } = result || {};
-    if (restoreToken !== guestOrderSessionToken || !isCurrentGuestOrder(orderId)) return;
-    // Não apagamos o identificador em erro de rede ou resposta incompleta:
-    // isso evita perder um pedido pago só porque o cliente voltou sem conexão.
-    if (error || !data?.found) {
-      if (error) console.warn("RPC de recuperação do pedido indisponível:", error);
-      return;
-    }
-    const status = String(data.status || "");
-  if (status === "awaiting_payment") {
-    // Sair do site não significa desistir da compra. Restaura o PIX com o total
-    // registrado no pedido e mantém a consulta do status ativa.
-    renderGuestPixPanel(orderId, Number(data.total) || 0, Number(data.queue_position) || null);
-    openPanel($("#checkout-section"));
-    startGuestOrderStatusPolling(orderId);
-    return;
-  }
-  if (["cancelled", "canceled", "payment_cancelled"].includes(status)) {
-    clearPendingGuestOrderId();
-    return;
-  }
-  if (status === "delivered") {
-    try {
-      const snapshot = JSON.parse(sessionStorage.getItem("gumbo-cancel-cart-snapshot") || "null");
-      if (snapshot?.orderId === String(orderId)) sessionStorage.removeItem("gumbo-cancel-cart-snapshot");
-    } catch (_) {}
-    if (await guestHasReview(orderId)) { clearPendingGuestOrderId(orderId); return; }
-    renderGuestDeliveredPanel(data, true);
-    return;
-  }
-  if (status === "payment_confirmed" || status === "awaiting_delivery") {
-    let deliveryMeta = {};
-    try {
-      const savedMeta = JSON.parse(sessionStorage.getItem("gumbo-order-delivery-meta") || "null");
-      if (savedMeta?.orderId === String(orderId)) {
-        deliveryMeta = savedMeta.game === "mm2" ? { delivery_game: "mm2" } : { delivery_game: "ftf" };
-        sessionStorage.removeItem("gumbo-order-delivery-meta");
-      }
-      const snapshot = JSON.parse(sessionStorage.getItem("gumbo-cancel-cart-snapshot") || "null");
-      if (snapshot?.orderId === String(orderId)) {
-        const snapshotItems = Array.isArray(snapshot.items) ? snapshot.items : [];
-        const mm2Item = snapshotItems.find(item => item.game === "mm2");
-        if (!deliveryMeta.delivery_game) deliveryMeta = mm2Item ? { delivery_game: "mm2" } : { delivery_game: "ftf" };
-        sessionStorage.removeItem("gumbo-cancel-cart-snapshot");
-      }
-    } catch (_) {}
-    renderGuestDeliveryPanel({ ...data, ...deliveryMeta });
-    openPanel($("#checkout-section"));
-    return;
-  }
-  if (status === "awaiting_verification" || status === "payment_rejected") {
-    if (status === "payment_rejected") renderGuestPaymentRejectedPanel(orderId, data.rejection_reason || "O Pix ainda não foi localizado pela loja.", Number(data.total) || 0);
-    else renderGuestWaitingPanel(orderId, Number(data.queue_position));
-    openPanel($("#checkout-section"));
-    startGuestOrderStatusPolling(orderId);
-  }
-  })();
-  try {
-    await guestOrderRestoreInFlight;
-  } finally {
-    guestOrderRestoreInFlight = null;
-  }
-}
-
-function copyPixKey() {
-  const key = storeSettings.pix_key;
-  if (!key) return toast("A chave Pix não está disponível.");
-  navigator.clipboard?.writeText(key).then(() => toast("Chave Pix copiada.")).catch(() => toast("Não foi possível copiar."));
-}
-
-async function guestHasReview(orderId) {
-  const accessToken = getPendingGuestOrderAccessToken(orderId);
-  const reviewStatusArgs = accessToken ? { p_order_id: orderId, p_access_token: accessToken } : { p_order_id: orderId };
-  const { data, error } = await supabaseClient.rpc("get_guest_review_status", reviewStatusArgs);
-  if (error) {
-    console.error("get_guest_review_status:", error);
-    return false;
-  }
-  return Boolean(data?.has_review);
-}
-
-const REVIEW_AVATARS = [
-  "review-avatar-1.jpg",
-  "review-avatar-2.jpg",
-  "review-avatar-3.jpg",
-  "review-avatar-4.jpg",
-  "review-avatar-5.jpg",
-  "review-avatar-6.jpg",
-  "review-avatar-7.jpg",
-  "review-avatar-8.jpg",
-  "review-avatar-9.jpg",
-  "review-avatar-10.jpg",
-  "review-avatar-11.jpg",
-  "review-avatar-12.jpg",
-  "review-avatar-13.jpg",
-  "review-avatar-14.jpg",
-  "review-avatar-15.jpg",
-  "review-avatar-16.jpg",
-  "review-avatar-17.jpg",
-  "review-avatar-18.jpg",
-  "review-avatar-19.jpg",
-  "review-avatar-20.jpg",
-  "review-avatar-21.jpg",
-  "review-avatar-22.jpg"
-];
-
-function reviewAvatarForId(id) {
-  const value = String(id || "");
-  let hash = 0;
-  for (let i = 0; i < value.length; i++) hash = ((hash << 5) - hash + value.charCodeAt(i)) | 0;
-  return REVIEW_AVATARS[Math.abs(hash) % REVIEW_AVATARS.length];
-}
-
-function ensureGuestReviewModal() {
-  let modal = $("#guest-review-modal");
-  if (modal) return modal;
-
-  modal = document.createElement("div");
-  modal.className = "modal-shell hidden";
-  modal.id = "guest-review-modal";
-  modal.setAttribute("aria-hidden", "true");
-  modal.setAttribute("role", "dialog");
-  modal.setAttribute("aria-modal", "true");
-  modal.innerHTML = `
-    <div class="modal-backdrop" id="guest-review-backdrop"></div>
-    <div class="modal-card review-modal-card guest-review-modal-card">
-      <div class="modal-header">
-        <div>
-          <p class="eyebrow">GUMBO STORE ♡</p>
-          <h2>Um carinho em forma de avaliação</h2>
-        </div>
-        
-      </div>
-      <div class="checkout-content guest-review-content">
-        <div class="guest-review-hero">
-          <img class="guest-review-snoopy" id="guest-review-random-avatar" src="review-avatar-1.jpg" alt="Mascote da Gumbo Store" loading="lazy">
-          <p class="eyebrow">ENTREGA CONCLUÍDA</p>
-          <h3>Gostou da sua experiência? <span aria-hidden="true">🤍</span></h3>
-          <p>Sua opinião é muito importante para nós. Cada pedido ajuda esse pequeno negócio a crescer e realizar sonhos. Obrigado por fazer parte dessa história! 🤍</p>
-          <small id="guest-review-delivered-at"></small>
-        </div>
-        <div id="guest-review-author-box" class="guest-review-author-box"></div>
-        <form id="guest-review-form" class="guest-review-form">
-          <fieldset class="guest-review-stars-field">
-            <legend class="field-label-icon">Como você avalia sua experiência?</legend>
-            <input type="hidden" id="guest-review-rating" value="">
-            <div class="guest-review-stars" role="group" aria-label="Escolha de 1 a 5 estrelas">
-              ${[1,2,3,4,5].map(value => `<button type="button" class="guest-review-star" data-rating="${value}" aria-label="${value} ${value === 1 ? 'estrela' : 'estrelas'}" aria-pressed="false">★</button>`).join("")}
-            </div>
-            <p class="guest-review-star-hint" id="guest-review-star-hint">Toque nas estrelinhas para escolher sua nota 🤍</p>
-          </fieldset>
-          <label><span class="field-label-icon">♡ Conte sua experiência</span>
-            <textarea id="guest-review-text" rows="4" minlength="3" maxlength="1000" placeholder="Conte pra gente o que achou. Sua opinião é muito valiosa! 🤍" required></textarea>
-            <small class="guest-review-required-note">Para enviar, escolha as estrelas e escreva um comentário. Se preferir, você pode pular a avaliação.</small>
-          </label>
-          <p class="checkout-message" id="guest-review-message" aria-live="polite"></p>
-          <button type="submit" class="primary-button full">Enviar avaliação 🤍</button>
-          <button type="button" class="secondary-button full" id="guest-review-skip">Pular avaliação</button>
-        </form>
-        <p class="guest-review-thanks">Muito obrigado por apoiar nosso sonho. Você faz toda a diferença! <span>♡</span><br><em>Com carinho, Gumbo Store 💙</em></p>
-      </div>
-    </div>`;
-  document.body.appendChild(modal);
-  const dismissReview = () => {
-    const form = $("#guest-review-form");
-    const orderId = form?.dataset.orderId;
-    if (orderId) dismissGuestOrderFlow(orderId);
-    else {
-      clearPendingGuestOrderId();
-      guestOrderSessionToken += 1;
-      guestOrderCancelInProgress = false;
-      stopGuestOrderStatusPolling();
-    }
-    closePanel(modal);
-  };
-  $("#guest-review-skip")?.addEventListener("click", dismissReview);
-  $("#guest-review-backdrop")?.addEventListener("click", dismissReview);
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && modal.classList.contains("open")) dismissReview();
-  });
-  $$("#guest-review-modal .guest-review-star").forEach(star => star.addEventListener("click", () => setGuestReviewRating(Number(star.dataset.rating))));
-  $("#guest-review-form")?.addEventListener("submit", submitGuestReview);
-  return modal;
-}
-
-function setGuestReviewRating(rating) {
-  const value = Math.max(0, Math.min(5, Number(rating) || 0));
-  const input = $("#guest-review-rating");
-  const hint = $("#guest-review-star-hint");
-  if (input) input.value = value ? String(value) : "";
-  $$("#guest-review-modal .guest-review-star").forEach(star => {
-    const active = Number(star.dataset.rating) <= value;
-    star.classList.toggle("is-filled", active);
-    star.setAttribute("aria-pressed", String(Number(star.dataset.rating) === value));
-  });
-  if (hint) hint.textContent = value ? `${value} de 5 estrelas — obrigado por nos contar! 🤍` : "Toque nas estrelinhas para escolher sua nota 🤍";
 }
 
 function renderGuestDeliveredPanel(order, autoOpen = false) {
@@ -1661,6 +1105,7 @@ function setupEvents() {
   $("#open-cart")?.addEventListener("click", openCart);
   $("#close-cart")?.addEventListener("click", closeCart);
   $("#close-cart-button")?.addEventListener("click", closeCart);
+  $("#copy-order-button")?.addEventListener("click", copyOrderText);
   $("#clear-cart-button")?.addEventListener("click", clearShoppingCart);
   $("#checkout-button")?.addEventListener("click", openCheckout);
   $("#close-checkout")?.addEventListener("click", () => { stopQueuePreviewPolling(); handleGuestPixExit(); });
@@ -1689,16 +1134,16 @@ function setupEvents() {
     $$("[data-game]").forEach(tab => { const active = tab === button; tab.classList.toggle("is-active", active); tab.setAttribute("aria-pressed", active ? "true" : "false"); });
     $$(".category").forEach(b => b.classList.toggle("active", b.dataset.category === "Todas"));
     $$(".event-filter-option").forEach(b => b.classList.toggle("active", !b.dataset.eventFilter));
-    const eventSection = $("#event-sort-section"); if (eventSection) eventSection.hidden = currentGame === "mm2";
-    $$(".event-filter-option").forEach(b => b.hidden = currentGame === "mm2");
+    const eventDivider = $(".event-sort-divider"); if (eventDivider) eventDivider.hidden = currentGame === "mm2";
+    $$(".event-filter-option").forEach(b => b.hidden = currentGame === "mm2" && Boolean(b.dataset.eventFilter));
     const rarityNames = currentGame === "mm2" ? ["Todas","Chroma","Unique","Ancient","Godly","Vintage","Legendary","Rare","Uncommon","Common"] : ["Todas","Lendária","Épica","Rara","Comum","Exclusiva","Atualização"];
     const categoryRow = $("#category-row");
     if (categoryRow) categoryRow.innerHTML = rarityNames.map((name,index) => `<button type="button" class="category ${index===0?"active":""}" data-category="${escapeHtml(name)}">${escapeHtml(name)}</button>`).join("");
     $$(".category").forEach(category => category.addEventListener("click", () => { currentCategory=category.dataset.category||"Todas"; $$(".category").forEach(b=>b.classList.toggle("active",b===category)); renderCatalog(); }));
     const isMm2 = currentGame === "mm2";
     const search = $("#search-input"); if (search) search.placeholder = isMm2 ? "Buscar faca, arma ou raridade..." : "Buscar marreta...";
-    const catalogTitle = $("#catalog-title"); if (catalogTitle) catalogTitle.textContent = "CATALOGO";
-    const catalogSubtitle = $("#catalog-subtitle"); if (catalogSubtitle) catalogSubtitle.textContent = isMm2 ? "Facas e armas de Murder Mystery 2." : "Marretas de Flee the Facility.";
+    const catalogTitle = $("#catalog-title"); if (catalogTitle) catalogTitle.textContent = isMm2 ? "Facas e armas disponíveis" : "Marretas disponíveis";
+    const catalogSubtitle = $("#catalog-subtitle"); if (catalogSubtitle) catalogSubtitle.textContent = isMm2 ? "Encontre seus itens favoritos de Murder Mystery 2." : "Encontre sua próxima marreta sem complicação.";
     const emptyTitle = $("#catalog-empty-title"); if (emptyTitle) emptyTitle.textContent = "Nenhum item encontrado";
     const loadingText = $("#catalog-loading-text"); if (loadingText) loadingText.textContent = isMm2 ? "Carregando itens de Murder Mystery 2..." : "Carregando marretas...";
     const welcomeSubtitle = $("#welcome-subtitle"); if (welcomeSubtitle) welcomeSubtitle.textContent = isMm2 ? "Facas e armas para Murder Mystery 2." : "Encontre a marreta que combina com você.";
@@ -1717,9 +1162,6 @@ function setupEvents() {
     renderCatalog();
   }));
   setupSortControl();
-  const initialEventSection = $("#event-sort-section");
-  if (initialEventSection) initialEventSection.hidden = currentGame !== "ftf";
-  $$(".event-filter-option").forEach(b => b.hidden = currentGame !== "ftf");
 
   document.addEventListener("click", async event => {
     const add = event.target.closest("[data-product-add]");
@@ -1822,7 +1264,7 @@ async function initialize() {
           .subscribe();
       } catch (error) { console.warn("Atualização automática de anúncios indisponível:", error); }
     }
-    updateWelcomeLoading(100, "LOJA PRONTA!");
+    updateWelcomeLoading(100, "CATÁLOGO PRONTO!");
     window.dispatchEvent(new Event("gumbo:store-ready"));
   } catch (error) {
     console.error("Erro crítico durante a inicialização da Gumbo Store:", error);
@@ -2078,53 +1520,4 @@ async function loadGumboAds(options = {}) {
     const observer = new MutationObserver(removeAdActions);
     observer.observe(banner, { childList: true, subtree: true });
   }
-})();
-
-
-// Avaliação pública disponível a qualquer visitante; fica pendente para moderação.
-(function bindPublicReviewForm(){
-  const modal = document.querySelector("#public-review-modal");
-  const form = document.querySelector("#public-review-form");
-  if (!modal || !form) return;
-  const ratingInput = document.querySelector("#public-review-rating");
-  const message = document.querySelector("#public-review-message");
-  const stars = Array.from(modal.querySelectorAll("[data-public-rating]"));
-  const setRating = value => {
-    ratingInput.value = String(value || "");
-    stars.forEach(star => {
-      const active = Number(star.dataset.publicRating) <= Number(value);
-      star.classList.toggle("active", active);
-      star.setAttribute("aria-pressed", String(Number(star.dataset.publicRating) === Number(value)));
-    });
-  };
-  document.querySelector("#open-public-review")?.addEventListener("click", () => {
-    form.reset(); setRating(0); setMessage(message, "", ""); openPanel(modal);
-  });
-  document.querySelector("#close-public-review")?.addEventListener("click", () => closePanel(modal));
-  document.querySelector("#public-review-backdrop")?.addEventListener("click", () => closePanel(modal));
-  stars.forEach(star => star.addEventListener("click", () => setRating(Number(star.dataset.publicRating))));
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-    const username = normalizeText(document.querySelector("#public-review-tiktok")?.value).replace(/^@+/, "");
-    const rating = Number(ratingInput.value || 0);
-    const reviewText = normalizeText(document.querySelector("#public-review-text")?.value);
-    if (!username || !rating || rating < 1 || rating > 5 || reviewText.length < 3) {
-      return setMessage(message, "Informe seu TikTok, escolha uma nota e escreva um comentário.", "error");
-    }
-    const button = form.querySelector('button[type="submit"]');
-    if (button) { button.disabled = true; button.textContent = "Enviando..."; }
-    const { data, error } = await supabaseClient.rpc("submit_public_review", {
-      p_tiktok_username: username, p_rating: rating, p_text: reviewText
-    });
-    if (error || data?.success === false) {
-      console.error("submit_public_review:", error || data);
-      setMessage(message, error?.message || data?.message || "Não foi possível enviar sua avaliação. Tente novamente.", "error");
-      if (button) { button.disabled = false; button.textContent = "Enviar avaliação"; }
-      return;
-    }
-    setMessage(message, "Avaliação enviada para análise. Obrigado! 💙", "success");
-    if (button) { button.disabled = true; button.textContent = "Enviada ✓"; }
-    toast("Avaliação enviada para análise. Obrigado! 💙");
-    window.setTimeout(() => closePanel(modal), 1100);
-  });
 })();
