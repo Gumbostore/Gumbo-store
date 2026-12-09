@@ -1791,7 +1791,7 @@ async function initialize() {
     startStorePresence();
     syncCartUI();
 
-    updateWelcomeLoading(16, "CONECTANDO À LOJA...");
+    updateWelcomeLoading(16, "CONECTANDO AO CATÁLOGO...");
     await runStartupTask("conectar às configurações", loadStoreSettings);
     window.setInterval(() => { runStartupTask("atualizar configurações", loadStoreSettings, 7000); }, 20000);
 
@@ -1820,7 +1820,7 @@ async function initialize() {
           .subscribe();
       } catch (error) { console.warn("Atualização automática de anúncios indisponível:", error); }
     }
-    updateWelcomeLoading(100, "LOJA PRONTA!");
+    updateWelcomeLoading(100, "CATÁLOGO PRONTO!");
     window.dispatchEvent(new Event("gumbo:store-ready"));
   } catch (error) {
     console.error("Erro crítico durante a inicialização da Gumbo Store:", error);

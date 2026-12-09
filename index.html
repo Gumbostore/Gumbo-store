@@ -96,21 +96,21 @@
 <body>
 
   <!-- Abertura de boas-vindas Gumbo Store -->
-  <div id="thoune-welcome" class="thoune-welcome" role="status" aria-label="Bem-vindo à Gumbo Store">
+  <div id="thoune-welcome" class="thoune-welcome" role="status" aria-label="Bem-vindo ao catálogo Gumbo Store">
     <div class="welcome-bubbles welcome-stars" aria-hidden="true"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></div>
     <div class="welcome-content">
       <div class="welcome-mark welcome-logo-mark"><img src="gumbo-perfil.webp" alt="Foto de perfil da Gumbo Store com o mascote azul"></div>
-      <p class="welcome-kicker">FLEE THE FACILITY</p>
+      <p class="welcome-kicker">FLEE THE FACILITY&nbsp; • &nbsp;MURDER MYSTERY 2</p>
       <h1>Gumbo <span>Store</span></h1>
       <p class="welcome-subtitle" id="welcome-subtitle" aria-live="polite">Itens digitais para seus jogos favoritos.</p>
       <div class="welcome-loading-status" aria-live="polite">
-        <strong id="welcome-loading-label">CARREGANDO LOJA...</strong>
+        <strong id="welcome-loading-label">CARREGANDO CATÁLOGO...</strong>
         <span id="welcome-loading-percent">0%</span>
       </div>
-      <div class="welcome-loader" role="progressbar" aria-label="Carregamento da loja" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="welcome-progress">
+      <div class="welcome-loader" role="progressbar" aria-label="Carregamento do catálogo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="welcome-progress">
         <span id="welcome-progress-fill"></span>
       </div>
-      <button id="welcome-skip" type="button" disabled aria-disabled="true">Preparando loja... <span aria-hidden="true">✦</span></button>
+      <button id="welcome-skip" type="button" disabled aria-disabled="true">Preparando catálogo... <span aria-hidden="true">✦</span></button>
       <p id="welcome-retry-note" class="welcome-retry-note" hidden>Estamos com dificuldade para carregar alguns dados. Você pode tentar novamente.</p>
     </div>
   </div>
@@ -1074,10 +1074,10 @@
     };
     window.addEventListener('gumbo:loading-progress', event => {
       const detail = event.detail || {};
-      update(detail.percent, detail.label || 'CARREGANDO LOJA...');
+      update(detail.percent, detail.label || 'CARREGANDO CATÁLOGO...');
     });
     const retryNote = document.getElementById('welcome-retry-note');
-    const showRetry = (message = 'ERRO AO PREPARAR A LOJA') => {
+    const showRetry = (message = 'ERRO AO PREPARAR O CATÁLOGO') => {
       if (label) label.textContent = message;
       if (retryNote) retryNote.hidden = false;
       if (skip) {
@@ -1090,19 +1090,19 @@
     };
     let startupFinished = false;
     const startupWatchdog = window.setTimeout(() => {
-      if (!startupFinished && !closed) showRetry('A LOJA ESTÁ DEMORANDO PARA CARREGAR');
+      if (!startupFinished && !closed) showRetry('O CATÁLOGO ESTÁ DEMORANDO PARA CARREGAR');
     }, 18000);
     window.addEventListener('gumbo:store-ready', () => {
       startupFinished = true;
       window.clearTimeout(startupWatchdog);
       if (retryNote) retryNote.hidden = true;
-      update(100, 'LOJA PRONTA!');
+      update(100, 'CATÁLOGO PRONTO!');
       if (skip) {
         skip.disabled = false;
         skip.removeAttribute('aria-disabled');
         skip.onclick = null;
         skip.dataset.retry = 'false';
-        skip.innerHTML = 'Entrar na loja <span aria-hidden="true">→</span>'; 
+        skip.innerHTML = 'Entrar no catálogo <span aria-hidden="true">→</span>'; 
       }
     }, { once: true });
     window.addEventListener('gumbo:store-load-error', () => {

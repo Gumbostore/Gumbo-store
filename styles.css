@@ -11158,3 +11158,13 @@ body.purchase-flow-lock #gumbo-ad-tv .gumbo-ad-input-shield {
  .review-public-open{flex:1 1 100%!important;}
  .site-footer.site-footer-notice{padding:42px 18px 28px!important;}
 }
+
+
+/* Abertura: identificação dos dois jogos atendidos pela Gumbo Store. */
+#thoune-welcome .welcome-kicker,
+.thoune-welcome .welcome-kicker {
+  letter-spacing: .12em;
+  font-size: clamp(10px, 2.7vw, 13px);
+  line-height: 1.5;
+  text-wrap: balance;
+}
