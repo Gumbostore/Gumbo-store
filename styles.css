@@ -11158,3 +11158,60 @@ body.purchase-flow-lock #gumbo-ad-tv .gumbo-ad-input-shield {
  .review-public-open{flex:1 1 100%!important;}
  .site-footer.site-footer-notice{padding:42px 18px 28px!important;}
 }
+
+/* GUMBSTORE — refinamento mobile: cabeçalho, fundo, espaçamento e avaliações */
+html, body { background:#020817!important; }
+body {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(13,48,91,.38), transparent 48%),
+    linear-gradient(180deg,#04142c 0%,#031027 48%,#020817 100%)!important;
+  background-attachment:scroll!important;
+}
+body::before { content:none!important; display:none!important; }
+main#main-content { background:transparent!important; }
+.site-header.gumbo-header-v4 {
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
+  min-height:82px!important;
+}
+.site-header.gumbo-header-v4>.brand { display:none!important; }
+.site-header.gumbo-header-v4>.header-catalog-title {
+  grid-column:2!important; justify-self:center!important;
+  font-size:clamp(29px,7vw,48px)!important;
+}
+.site-header.gumbo-header-v4>#open-cart { grid-column:3!important; }
+.catalog-status-wrap { margin:8px auto 0!important; }
+.catalog-section { padding-top:8px!important; margin-top:0!important; }
+.catalog-section>.catalog-count { margin:0 0 10px!important; padding:0!important; }
+#gumbo-game-switch { margin-top:8px!important; }
+.gumbo-game-tab .game-logo-wrap {
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:42px!important;height:42px!important;grid-row:1 / span 2!important;
+  border-radius:10px!important;background:rgba(255,255,255,.07)!important;overflow:hidden!important;
+}
+.gumbo-game-tab .game-logo {display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;}
+.gumbo-game-tab .game-logo-ftf {padding:2px!important;}
+.gumbo-game-tab .game-logo-mm2 {padding:2px!important;mix-blend-mode:screen!important;}
+.reviews-actions-row {
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:flex-start!important;flex-wrap:nowrap!important;gap:10px!important;
+  margin:14px 0 18px!important;
+}
+.reviews-actions-row #public-review-count {
+  flex:0 1 auto!important;min-width:0!important;padding:10px 13px!important;
+  gap:9px!important;margin:0!important;
+}
+.reviews-actions-row #public-review-count>span:first-child {font-size:21px!important;}
+.reviews-actions-row #public-review-count strong {font-size:1.2rem!important;}
+.reviews-actions-row #public-review-count small {font-size:12px!important;white-space:nowrap!important;}
+.reviews-actions-row .review-public-open {
+  flex:0 0 auto!important;width:auto!important;min-width:0!important;
+  min-height:46px!important;padding:0 16px!important;border-radius:14px!important;
+  font-size:14px!important;white-space:nowrap!important;
+}
+@media(max-width:420px){
+ .reviews-actions-row{gap:7px!important;}
+ .reviews-actions-row #public-review-count{padding:8px 9px!important;}
+ .reviews-actions-row #public-review-count small{font-size:10px!important;}
+ .reviews-actions-row .review-public-open{padding:0 11px!important;font-size:12px!important;}
+ .gumbo-game-tab .game-logo-wrap{width:34px!important;height:34px!important;}
+}
