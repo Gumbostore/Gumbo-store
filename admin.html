@@ -795,6 +795,7 @@
           <article><span>Pedidos no período</span><strong id="performance-orders">—</strong><small>Todos os status</small></article>
           <article><span>Vendas confirmadas</span><strong id="performance-sales">—</strong><small>Pagos, em entrega ou entregues</small></article>
           <article><span>Faturamento confirmado</span><strong id="performance-revenue">—</strong><small>Somente pagamentos confirmados</small></article>
+          <article><span>Lucro bruto estimado</span><strong id="performance-profit">—</strong><small id="performance-profit-note">Somente itens com preço pago informado</small></article>
           <article><span>Produtos disponíveis</span><strong id="performance-products">—</strong><small id="performance-stock-note">Catálogo ativo</small></article>
         </div>
         <div class="gumbo-performance-chart-wrap">
@@ -990,6 +991,12 @@
               step="0.01"
             >
 
+          </div>
+
+          <div class="form-field">
+            <label for="product-purchase-cost">Preço pago (R$) — opcional</label>
+            <input id="product-purchase-cost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Deixe vazio se não quiser informar">
+            <small>Privado: usado somente para estimar o lucro no painel administrativo.</small>
           </div>
 
           <div class="form-field">
@@ -1739,7 +1746,7 @@ async function loadAdminPerformance() {
   try {
     const [ordersResult, productsResult] = await Promise.all([
       supabaseClient.from("orders").select("id,status,total,created_at").gte("created_at", since).order("created_at", { ascending: true }).limit(1000),
-      supabaseClient.from("products").select("id,active,out_of_stock,stock,stock_reserved").is("deleted_at", null)
+      supabaseClient.from("products").select("id,active,out_of_stock,stock,stock_reserved,purchase_cost").is("deleted_at", null)
     ]);
     if (ordersResult.error) throw ordersResult.error;
     const orders = Array.isArray(ordersResult.data) ? ordersResult.data : [];
@@ -1747,10 +1754,31 @@ async function loadAdminPerformance() {
     const revenue = paidOrders.reduce((sum, order) => sum + (Number(order.total) || 0), 0);
     const productRows = productsResult.error ? [] : (productsResult.data || []);
     const availableProducts = productRows.filter(product => product.active === true && product.out_of_stock !== true && (Number(product.stock || 0) - Number(product.stock_reserved || 0)) > 0).length;
+    let estimatedProfit = null;
+    let profitEligibleItems = 0;
+    if (!productsResult.error && paidOrders.length) {
+      const paidOrderIds = paidOrders.map(order => order.id);
+      const { data: soldItems, error: soldItemsError } = await supabaseClient.from("order_items")
+        .select("product_id,quantity,product_price")
+        .in("order_id", paidOrderIds);
+      if (soldItemsError) throw soldItemsError;
+      const costByProduct = new Map(productRows.map(product => [String(product.id), product.purchase_cost]));
+      estimatedProfit = (soldItems || []).reduce((sum, item) => {
+        const cost = costByProduct.get(String(item.product_id));
+        if (cost === null || cost === undefined || cost === "") return sum;
+        const quantity = Math.max(0, Number(item.quantity) || 0);
+        const unitSale = Number(item.product_price);
+        if (!Number.isFinite(unitSale) || quantity <= 0) return sum;
+        profitEligibleItems += quantity;
+        return sum + (unitSale - Number(cost)) * quantity;
+      }, 0);
+    }
     const setText = (selector, value) => { const el = document.querySelector(selector); if (el) el.textContent = value; };
     setText("#performance-orders", String(orders.length));
     setText("#performance-sales", String(paidOrders.length));
     setText("#performance-revenue", gumboMoney(revenue));
+    setText("#performance-profit", estimatedProfit === null ? "—" : gumboMoney(estimatedProfit));
+    setText("#performance-profit-note", estimatedProfit === null ? "Sem itens pagos com custo informado" : `${profitEligibleItems} unidade(s) com custo cadastrado; estimativa bruta`);
     setText("#performance-products", productsResult.error ? "—" : String(availableProducts));
     setText("#performance-stock-note", productsResult.error ? "Coluna/consulta indisponível" : `${productRows.length} produto(s) no cadastro`);
     setText("#performance-chart-caption", `Distribuição em 7 faixas nos últimos ${days} dias`);
@@ -2221,6 +2249,8 @@ setProductRarity(productCategory.value || "Comum");
 
 const productPrice =
   document.querySelector("#product-price");
+const productPurchaseCost =
+  document.querySelector("#product-purchase-cost");
 
 const productStock =
   document.querySelector("#product-stock");
@@ -2385,6 +2415,7 @@ function openProductForm(product=null){
 
     productPrice.value =
       product.price ?? "";
+    if (productPurchaseCost) productPurchaseCost.value = product.purchase_cost ?? "";
 
     if (productStock) productStock.value = String(Math.max(0, Math.floor((Number(product.stock) || 0) - (Number(product.stock_reserved) || 0))));
 
@@ -2432,6 +2463,7 @@ function openProductForm(product=null){
     window.__thouneSelectEvent?.("");
 
     productPrice.value = "";
+    if (productPurchaseCost) productPurchaseCost.value = "";
 
     if (productStock) productStock.value = "0";
 
@@ -2483,6 +2515,7 @@ function closeProductForm(){
   setMm2Rarity("Godly");
 
   productPrice.value = "";
+  if (productPurchaseCost) productPurchaseCost.value = "";
 
   if (productStock) productStock.value = "0";
 
@@ -2794,6 +2827,8 @@ saveProductButton.addEventListener(
       Number(String(productPrice.value).trim().replace(",", "."));
 
     const stockValue = Number(productStock?.value ?? 0);
+    const purchaseCostText = String(productPurchaseCost?.value ?? "").trim();
+    const purchaseCost = purchaseCostText === "" ? null : Number(purchaseCostText.replace(",", "."));
 
     const discountPercent =
       Number(productDiscountPercent.value || 0);
@@ -2898,6 +2933,7 @@ if (!Number.isInteger(stockValue) || stockValue < 0) {
           description || null,
 
         price,
+        purchase_cost: purchaseCost,
 
         category: productGame.value === "mm2" ? (productCategory.value || "Godly") : category,
         game: productGame.value === "mm2" ? "mm2" : "ftf",
