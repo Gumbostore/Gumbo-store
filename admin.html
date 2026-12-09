@@ -247,6 +247,24 @@
       font-size: 13px;
       color: #60777d;
     }
+    .product-admin-meta .admin-product-cost,
+    .product-admin-meta .admin-product-profit {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(26, 111, 126, .10);
+      color: #b9e8ee;
+      font-weight: 750;
+    }
+    .product-admin-meta .admin-product-profit {
+      background: rgba(34, 197, 94, .12);
+      color: #9ce8b5;
+    }
+    .product-admin-meta .admin-product-profit.is-negative {
+      background: rgba(239, 68, 68, .13);
+      color: #ffaaaa;
+    }
 
     .product-admin-actions {
       display: flex;
@@ -2679,9 +2697,28 @@ async function loadProducts(){
     const price =
       document.createElement("span");
 
-    price.textContent =
-      money(product.price);
+    const effectiveSalePrice = product.discount_active && Number(product.discount_percent) > 0
+      ? Number(product.price || 0) * (1 - Number(product.discount_percent) / 100)
+      : Number(product.price || 0);
+    price.textContent = `Venda: ${money(effectiveSalePrice)}`;
 
+    const purchaseCost = document.createElement("span");
+    purchaseCost.className = "admin-product-cost";
+    purchaseCost.textContent = product.purchase_cost === null || product.purchase_cost === undefined || String(product.purchase_cost).trim() === ""
+      ? "Valor pago: Não informado"
+      : `Valor pago: ${money(product.purchase_cost)}`;
+
+    const unitProfit = document.createElement("span");
+    unitProfit.className = "admin-product-profit";
+    if (product.purchase_cost === null || product.purchase_cost === undefined || String(product.purchase_cost).trim() === "") {
+      unitProfit.textContent = "Lucro/un.: —";
+      unitProfit.title = "Informe o valor pago para calcular o lucro estimado por unidade.";
+    } else {
+      const profit = effectiveSalePrice - Number(product.purchase_cost);
+      unitProfit.textContent = `Lucro/un.: ${money(profit)}`;
+      unitProfit.classList.toggle("is-negative", profit < 0);
+      unitProfit.title = "Estimativa por unidade, considerando o preço de venda atual e eventual desconto ativo.";
+    }
 
     const stock =
       document.createElement("span");
@@ -2719,6 +2756,8 @@ async function loadProducts(){
     meta.append(
       rarity,
       price,
+      purchaseCost,
+      unitProfit,
       stock,
       ...(discount.textContent ? [discount] : []),
       status
