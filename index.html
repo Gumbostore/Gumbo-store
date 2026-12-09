@@ -164,6 +164,8 @@
       </span>
     </a>
 
+    <h1 class="header-catalog-title">CATÁLOGO</h1>
+
     <!-- Carrinho à direita -->
     <button type="button" class="icon-button cart-button" id="open-cart" aria-label="Abrir carrinho">
       <span class="ui-icon ui-icon-cart" aria-hidden="true"></span>
@@ -200,25 +202,12 @@
       id="catalogo"
     >
 
-      <div class="section-heading">
-
-        <div>
-
-          <h2 id="catalog-title" class="catalog-main-title">CATALOGO</h2>
-
-          <p id="catalog-subtitle">Escolha seu jogo e encontre seus itens favoritos.</p>
-
-        </div>
-
-
-        <div
+      <div
           class="catalog-count"
           id="catalog-count"
         >
           0 itens
         </div>
-
-      </div>
 
 
       <!-- JOGO: FTF / MM2 -->
@@ -439,9 +428,12 @@
         </div>
 
       </div>
+      <div class="reviews-actions-row">
       <div id="public-review-count" class="live-count-card" role="status" aria-live="polite" style="display:inline-flex;align-items:center;gap:12px;margin:14px 0 18px;padding:12px 16px;border:1px solid rgba(112,190,201,.28);border-radius:14px;background:rgba(12,43,54,.55);">
         <span aria-hidden="true" style="font-size:24px">⭐</span>
         <span><strong id="public-review-count-number" style="display:block;font-size:1.35rem;line-height:1.2">—</strong><small style="opacity:.8">avaliações aprovadas</small></span>
+      </div>
+      <button type="button" class="primary-button review-public-open" id="open-public-review">Deixar avaliação</button>
       </div>
       <p class="reviews-carousel-note">Avaliações aprovadas, começando pelas mais recentes.</p>
 
@@ -483,7 +475,7 @@
         <div>
 
           <p class="eyebrow">
-            SUPORTE
+            SUPORTE E ATENDIMENTO
           </p>
 
           <h2>
@@ -981,11 +973,33 @@
   ====================================================== -->
 
   <footer class="site-footer site-footer-notice">
-    <strong>Aviso</strong>
-    <p>Nossa única conta oficial no TikTok é:</p>
-    <a href="https://www.tiktok.com/@thounestoreofc" target="_blank" rel="noopener noreferrer">@thounestoreofc ↗</a>
+    <div class="footer-brand">
+      <strong>Gumbo Store</strong>
+      <p>Mais que uma loja, uma comunidade.</p>
+    </div>
+    <div class="footer-official-notice">
+      <strong>Aviso</strong>
+      <p>Nossa única conta oficial é a do TikTok abaixo. Desconfie de outros perfis e links.</p>
+      <a href="https://www.tiktok.com/@thounestoreofc" target="_blank" rel="noopener noreferrer">@thounestoreofc ↗</a>
+    </div>
+    <small>© 2026 Gumbo Store · Todos os direitos reservados.</small>
   </footer>
 
+
+  <div class="modal-shell hidden" id="public-review-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Deixar avaliação">
+    <div class="modal-backdrop" id="public-review-backdrop"></div>
+    <div class="modal-card public-review-modal-card">
+      <button type="button" class="modal-close" id="close-public-review" aria-label="Fechar">×</button>
+      <div class="modal-header"><p class="eyebrow">COMUNIDADE</p><h2>Deixe sua avaliação</h2><p>Conte como foi sua experiência com a Gumbo Store.</p></div>
+      <form id="public-review-form" class="public-review-form">
+        <label>Seu @ do TikTok<input id="public-review-tiktok" name="tiktok_username" type="text" maxlength="40" placeholder="@seuusuario" required></label>
+        <fieldset><legend>Sua nota</legend><div class="public-review-stars" role="group" aria-label="Escolha de 1 a 5 estrelas"><button type="button" data-public-rating="1" aria-label="1 estrelas" aria-pressed="false">★</button><button type="button" data-public-rating="2" aria-label="2 estrelas" aria-pressed="false">★</button><button type="button" data-public-rating="3" aria-label="3 estrelas" aria-pressed="false">★</button><button type="button" data-public-rating="4" aria-label="4 estrelas" aria-pressed="false">★</button><button type="button" data-public-rating="5" aria-label="5 estrelas" aria-pressed="false">★</button></div><input type="hidden" id="public-review-rating" value=""></fieldset>
+        <label>Comentário<textarea id="public-review-text" rows="4" minlength="3" maxlength="1000" placeholder="Escreva sua experiência..." required></textarea></label>
+        <p id="public-review-message" class="checkout-message" aria-live="polite"></p>
+        <button type="submit" class="primary-button full">Enviar avaliação</button>
+      </form>
+    </div>
+  </div>
 
   <!-- =====================================================
        TERMOS — PAINEL FLUTUANTE

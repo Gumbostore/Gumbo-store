@@ -2079,3 +2079,52 @@ async function loadGumboAds(options = {}) {
     observer.observe(banner, { childList: true, subtree: true });
   }
 })();
+
+
+// Avaliação pública disponível a qualquer visitante; fica pendente para moderação.
+(function bindPublicReviewForm(){
+  const modal = document.querySelector("#public-review-modal");
+  const form = document.querySelector("#public-review-form");
+  if (!modal || !form) return;
+  const ratingInput = document.querySelector("#public-review-rating");
+  const message = document.querySelector("#public-review-message");
+  const stars = Array.from(modal.querySelectorAll("[data-public-rating]"));
+  const setRating = value => {
+    ratingInput.value = String(value || "");
+    stars.forEach(star => {
+      const active = Number(star.dataset.publicRating) <= Number(value);
+      star.classList.toggle("active", active);
+      star.setAttribute("aria-pressed", String(Number(star.dataset.publicRating) === Number(value)));
+    });
+  };
+  document.querySelector("#open-public-review")?.addEventListener("click", () => {
+    form.reset(); setRating(0); setMessage(message, "", ""); openPanel(modal);
+  });
+  document.querySelector("#close-public-review")?.addEventListener("click", () => closePanel(modal));
+  document.querySelector("#public-review-backdrop")?.addEventListener("click", () => closePanel(modal));
+  stars.forEach(star => star.addEventListener("click", () => setRating(Number(star.dataset.publicRating))));
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const username = normalizeText(document.querySelector("#public-review-tiktok")?.value).replace(/^@+/, "");
+    const rating = Number(ratingInput.value || 0);
+    const reviewText = normalizeText(document.querySelector("#public-review-text")?.value);
+    if (!username || !rating || rating < 1 || rating > 5 || reviewText.length < 3) {
+      return setMessage(message, "Informe seu TikTok, escolha uma nota e escreva um comentário.", "error");
+    }
+    const button = form.querySelector('button[type="submit"]');
+    if (button) { button.disabled = true; button.textContent = "Enviando..."; }
+    const { data, error } = await supabaseClient.rpc("submit_public_review", {
+      p_tiktok_username: username, p_rating: rating, p_text: reviewText
+    });
+    if (error || data?.success === false) {
+      console.error("submit_public_review:", error || data);
+      setMessage(message, error?.message || data?.message || "Não foi possível enviar sua avaliação. Tente novamente.", "error");
+      if (button) { button.disabled = false; button.textContent = "Enviar avaliação"; }
+      return;
+    }
+    setMessage(message, "Avaliação enviada para análise. Obrigado! 💙", "success");
+    if (button) { button.disabled = true; button.textContent = "Enviada ✓"; }
+    toast("Avaliação enviada para análise. Obrigado! 💙");
+    window.setTimeout(() => closePanel(modal), 1100);
+  });
+})();
