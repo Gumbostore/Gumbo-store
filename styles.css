@@ -11312,3 +11312,13 @@ body.purchase-flow-lock #gumbo-ad-tv .gumbo-ad-input-shield {
   #gumbo-game-switch .gumbo-game-tab>strong{font-size:clamp(14px,3.7vw,17px)!important;}
   #product-grid{padding:20px 10px 10px!important;}
 }
+
+/* GUMBO STORE — reduzir o espaço vazio entre a barra superior e o catálogo */
+.catalog-section.section{
+  padding-top:26px!important;
+}
+@media(max-width:620px){
+  .catalog-section.section{
+    padding-top:22px!important;
+  }
+}
