@@ -1456,13 +1456,11 @@ function ensureGuestReviewModal() {
       </div>
       <div class="checkout-content guest-review-content">
         <div class="guest-review-hero">
-          <img class="guest-review-snoopy" id="guest-review-random-avatar" src="review-avatar-1.jpg" alt="Mascote da Gumbo Store" loading="lazy">
-          <p class="eyebrow">ENTREGA CONCLUÍDA</p>
+          <p class="eyebrow">AVALIAÇÃO PÚBLICA</p>
           <h3>Gostou da sua experiência? <span aria-hidden="true">🤍</span></h3>
           <p>Sua opinião é muito importante para nós. Cada pedido ajuda esse pequeno negócio a crescer e realizar sonhos. Obrigado por fazer parte dessa história! 🤍</p>
-          <small id="guest-review-delivered-at"></small>
+          <small id="guest-review-delivered-at">Sua avaliação será analisada antes de aparecer publicamente.</small>
         </div>
-        <div id="guest-review-author-box" class="guest-review-author-box"></div>
         <form id="guest-review-form" class="guest-review-form">
           <fieldset class="guest-review-stars-field">
             <legend class="field-label-icon">Como você avalia sua experiência?</legend>
@@ -1472,15 +1470,18 @@ function ensureGuestReviewModal() {
             </div>
             <p class="guest-review-star-hint" id="guest-review-star-hint">Toque nas estrelinhas para escolher sua nota 🤍</p>
           </fieldset>
+          <label><span class="field-label-icon">@ Seu usuário do TikTok</span>
+            <input id="guest-review-tiktok" type="text" maxlength="40" placeholder="@seuusuario" autocomplete="off" required>
+          </label>
           <label><span class="field-label-icon">♡ Conte sua experiência</span>
             <textarea id="guest-review-text" rows="4" minlength="3" maxlength="1000" placeholder="Conte pra gente o que achou. Sua opinião é muito valiosa! 🤍" required></textarea>
-            <small class="guest-review-required-note">Para enviar, escolha as estrelas e escreva um comentário. Se preferir, você pode pular a avaliação.</small>
+            <small class="guest-review-required-note">Para enviar, escolha as estrelas e escreva um comentário. Se preferir, você pode sair sem avaliar.</small>
           </label>
           <p class="checkout-message" id="guest-review-message" aria-live="polite"></p>
           <button type="submit" class="primary-button full">Enviar avaliação 🤍</button>
-          <button type="button" class="secondary-button full" id="guest-review-skip">Pular avaliação</button>
+          <button type="button" class="secondary-button full" id="guest-review-skip">Sair</button>
         </form>
-        <p class="guest-review-thanks">Muito obrigado por apoiar nosso sonho. Você faz toda a diferença! <span>♡</span><br><em>Com carinho, Gumbo Store 💙</em></p>
+        <p class="guest-review-thanks">Muito obrigado por apoiar nosso sonho. Você faz toda a diferença! <span>♡</span><br><em>Com carinho, GUMBO STORE 💙</em></p>
       </div>
     </div>`;
   document.body.appendChild(modal);
@@ -1524,17 +1525,13 @@ function renderGuestDeliveredPanel(order, autoOpen = false) {
   const modal = ensureGuestReviewModal();
   const when = $("#guest-review-delivered-at");
   if (when) when.textContent = `Entrega concluída em ${order.delivered_at ? formatDate(order.delivered_at) : "data registrada"}`;
-  const reviewAvatar = $("#guest-review-random-avatar");
-  if (reviewAvatar) reviewAvatar.src = REVIEW_AVATARS[Math.floor(Math.random() * REVIEW_AVATARS.length)];
-  const username = order.tiktok_username ? `@${String(order.tiktok_username).replace(/^@/, "")}` : "@cliente";
-  const author = $("#guest-review-author-box");
-  if (author) author.innerHTML = `<strong>Seu TikTok:</strong> ${escapeHtml(username)}<br><small>A avaliação será publicada com este @.</small>`;
   const form = $("#guest-review-form");
   if (form) {
     form.dataset.orderId = String(order.id);
-    form.dataset.tiktokUsername = order.tiktok_username || "";
+    const username = $("#guest-review-tiktok");
     const ratingInput = $("#guest-review-rating");
     const textInput = $("#guest-review-text");
+    if (username) username.value = "";
     if (ratingInput) ratingInput.value = "";
     if (textInput) textInput.value = "";
     setGuestReviewRating(0);
@@ -1542,7 +1539,6 @@ function renderGuestDeliveredPanel(order, autoOpen = false) {
   const dismissed = wasGuestOrderFlowDismissed(order.id);
   if (autoOpen && !dismissed) openPanel(modal);
 }
-
 async function openGuestReviewPanel(order) {
   if (await guestHasReview(order.id)) {
     clearPendingGuestOrderId();
@@ -1556,13 +1552,12 @@ async function openGuestReviewPanel(order) {
 async function submitGuestReview(event) {
   event.preventDefault();
   const form = event.currentTarget;
-  const orderId = form.dataset.orderId || "";
-  const tiktokUsername = form.dataset.tiktokUsername || "";
+  const tiktokUsername = normalizeTikTokUsername($("#guest-review-tiktok")?.value);
   const rating = Number($("#guest-review-rating")?.value || 0);
   const textValue = normalizeText($("#guest-review-text")?.value);
   const message = $("#guest-review-message");
 
-  if (!orderId || !tiktokUsername) return setMessage(message, "Não encontramos os dados deste pedido.", "error");
+  if (!tiktokUsername || !/^[a-zA-Z0-9._]{2,24}$/.test(tiktokUsername)) return setMessage(message, "Informe um @ válido do TikTok.", "error");
   if (!rating || rating < 1 || rating > 5) return setMessage(message, "Toque nas estrelinhas para escolher uma nota de 1 a 5.", "error");
   if (textValue.length < 3) return setMessage(message, "Escreva um comentário com pelo menos 3 caracteres.", "error");
 
@@ -1570,14 +1565,11 @@ async function submitGuestReview(event) {
   if (button) { button.disabled = true; button.textContent = "Enviando..."; }
 
   const reviewArgs = {
-    p_order_id: orderId,
     p_tiktok_username: tiktokUsername,
     p_rating: rating,
     p_text: textValue
   };
-  const accessToken = getPendingGuestOrderAccessToken(orderId);
-  if (accessToken) reviewArgs.p_access_token = accessToken;
-  const { data, error } = await supabaseClient.rpc("submit_guest_review", reviewArgs);
+  const { data, error } = await supabaseClient.rpc("submit_public_review", reviewArgs);
 
   if (error || !data?.success) {
     console.error("submit_guest_review:", error || data);
@@ -1585,8 +1577,11 @@ async function submitGuestReview(event) {
     return setMessage(message, error?.message || data?.message || "Não foi possível enviar a avaliação.", "error");
   }
 
-  dismissGuestOrderFlow(orderId);
-  localStorage.setItem(`thoune-review-submitted:${orderId}`, "1");
+  const orderId = form.dataset.orderId || "";
+  if (orderId) {
+    dismissGuestOrderFlow(orderId);
+    localStorage.setItem(`thoune-review-submitted:${orderId}`, "1");
+  }
   setMessage(message, "Avaliação enviada para análise. Obrigado! 💙", "success");
   if (button) { button.disabled = true; button.textContent = "Avaliação enviada ✓"; }
   // Fecha o painel automaticamente após o envio confirmado; a confirmação fica visível via toast.
@@ -2079,50 +2074,21 @@ async function loadGumboAds(options = {}) {
 })();
 
 
-// Avaliação pública disponível a qualquer visitante; fica pendente para moderação.
-(function bindPublicReviewForm(){
-  const modal = document.querySelector("#public-review-modal");
-  const form = document.querySelector("#public-review-form");
-  if (!modal || !form) return;
-  const ratingInput = document.querySelector("#public-review-rating");
-  const message = document.querySelector("#public-review-message");
-  const stars = Array.from(modal.querySelectorAll("[data-public-rating]"));
-  const setRating = value => {
-    ratingInput.value = String(value || "");
-    stars.forEach(star => {
-      const active = Number(star.dataset.publicRating) <= Number(value);
-      star.classList.toggle("active", active);
-      star.setAttribute("aria-pressed", String(Number(star.dataset.publicRating) === Number(value)));
-    });
-  };
-  document.querySelector("#open-public-review")?.addEventListener("click", () => {
-    form.reset(); setRating(0); setMessage(message, "", ""); openPanel(modal);
-  });
-  document.querySelector("#close-public-review")?.addEventListener("click", () => closePanel(modal));
-  document.querySelector("#public-review-backdrop")?.addEventListener("click", () => closePanel(modal));
-  stars.forEach(star => star.addEventListener("click", () => setRating(Number(star.dataset.publicRating))));
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-    const username = normalizeText(document.querySelector("#public-review-tiktok")?.value).replace(/^@+/, "");
-    const rating = Number(ratingInput.value || 0);
-    const reviewText = normalizeText(document.querySelector("#public-review-text")?.value);
-    if (!username || !rating || rating < 1 || rating > 5 || reviewText.length < 3) {
-      return setMessage(message, "Informe seu TikTok, escolha uma nota e escreva um comentário.", "error");
-    }
-    const button = form.querySelector('button[type="submit"]');
-    if (button) { button.disabled = true; button.textContent = "Enviando..."; }
-    const { data, error } = await supabaseClient.rpc("submit_public_review", {
-      p_tiktok_username: username, p_rating: rating, p_text: reviewText
-    });
-    if (error || data?.success === false) {
-      console.error("submit_public_review:", error || data);
-      setMessage(message, error?.message || data?.message || "Não foi possível enviar sua avaliação. Tente novamente.", "error");
-      if (button) { button.disabled = false; button.textContent = "Enviar avaliação"; }
-      return;
-    }
-    setMessage(message, "Avaliação enviada para análise. Obrigado! 💙", "success");
-    if (button) { button.disabled = true; button.textContent = "Enviada ✓"; }
-    toast("Avaliação enviada para análise. Obrigado! 💙");
-    window.setTimeout(() => closePanel(modal), 1100);
-  });
-})();
+// O botão público abre o painel completo de avaliação, com @ obrigatório.
+document.querySelector("#open-public-review")?.addEventListener("click", () => {
+  const modal = ensureGuestReviewModal();
+  const form = $("#guest-review-form");
+  if (form) { delete form.dataset.orderId; delete form.dataset.tiktokUsername; }
+  const username = $("#guest-review-tiktok");
+  const comment = $("#guest-review-text");
+  if (username) username.value = "";
+  if (comment) comment.value = "";
+  const note = $("#guest-review-delivered-at");
+  if (note) note.textContent = "Sua avaliação será analisada antes de aparecer publicamente.";
+  const message = $("#guest-review-message");
+  if (message) setMessage(message, "", "");
+  const button = form?.querySelector('button[type="submit"]');
+  if (button) { button.disabled = false; button.textContent = "Enviar avaliação 🤍"; }
+  setGuestReviewRating(0);
+  openPanel(modal);
+});

@@ -11322,3 +11322,16 @@ body.purchase-flow-lock #gumbo-ad-tv .gumbo-ad-input-shield {
     padding-top:22px!important;
   }
 }
+
+
+/* GUMBO — campo obrigatório de TikTok no painel clássico de avaliação. */
+.guest-review-form input#guest-review-tiktok{
+  display:block;width:100%;min-height:54px;padding:14px 16px;
+  border:1px solid rgba(111,158,231,.48);border-radius:16px;
+  background:rgba(5,20,43,.82);color:#eaf2ff;font:inherit;
+  outline:none;box-sizing:border-box;
+}
+.guest-review-form input#guest-review-tiktok::placeholder{color:#8eaddf;opacity:1}
+.guest-review-form input#guest-review-tiktok:focus{border-color:#4b9cff;box-shadow:0 0 0 3px rgba(45,132,255,.14)}
+body.theme-light .guest-review-form input#guest-review-tiktok{background:#fff;color:#17345f;border-color:#9abcf0}
+body.theme-light .guest-review-form input#guest-review-tiktok::placeholder{color:#7896c0}
