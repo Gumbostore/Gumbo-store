@@ -11268,3 +11268,47 @@ body.purchase-flow-lock #gumbo-ad-tv .gumbo-ad-input-shield {
   .catalog-section>.catalog-intro>#catalog-subtitle{font-size:12px!important;max-width:340px!important;}
   .site-header.gumbo-header-v4{padding-right:18px!important;}
 }
+
+
+/* GUMBO STORE — acabamento do topo do catálogo e alinhamento dos cards */
+.catalog-section>.catalog-intro{
+  padding-top:clamp(18px,3vw,30px)!important;
+  margin-bottom:26px!important;
+}
+.catalog-section>.catalog-intro>.catalog-main-title{
+  font-size:clamp(42px,6.2vw,58px)!important;
+  letter-spacing:.07em!important;
+}
+#gumbo-game-switch{
+  margin-top:26px!important;
+  margin-bottom:18px!important;
+}
+#gumbo-game-switch .gumbo-game-tab{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:76px!important;
+  padding:16px 18px!important;
+  text-align:center!important;
+}
+#gumbo-game-switch .gumbo-game-tab>span,
+#gumbo-game-switch .gumbo-game-tab>small{
+  display:none!important;
+}
+#gumbo-game-switch .gumbo-game-tab>strong{
+  display:block!important;
+  font-size:clamp(16px,2vw,19px)!important;
+  line-height:1.25!important;
+  font-weight:900!important;
+}
+#product-grid{
+  padding:22px 12px 12px!important;
+}
+@media(max-width:620px){
+  .catalog-section>.catalog-intro{padding-top:18px!important;margin-bottom:20px!important;}
+  .catalog-section>.catalog-intro>.catalog-main-title{font-size:clamp(40px,10vw,48px)!important;}
+  #gumbo-game-switch{margin-top:22px!important;margin-bottom:16px!important;gap:9px!important;}
+  #gumbo-game-switch .gumbo-game-tab{min-height:68px!important;padding:12px 8px!important;border-radius:14px!important;}
+  #gumbo-game-switch .gumbo-game-tab>strong{font-size:clamp(14px,3.7vw,17px)!important;}
+  #product-grid{padding:20px 10px 10px!important;}
+}
