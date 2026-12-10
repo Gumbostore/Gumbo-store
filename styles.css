@@ -11335,3 +11335,49 @@ body.purchase-flow-lock #gumbo-ad-tv .gumbo-ad-input-shield {
 .guest-review-form input#guest-review-tiktok:focus{border-color:#4b9cff;box-shadow:0 0 0 3px rgba(45,132,255,.14)}
 body.theme-light .guest-review-form input#guest-review-tiktok{background:#fff;color:#17345f;border-color:#9abcf0}
 body.theme-light .guest-review-form input#guest-review-tiktok::placeholder{color:#7896c0}
+
+
+/* Organização compacta do contador e botão de avaliações */
+.reviews-toolbar{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:nowrap;
+  margin:14px 0 10px;
+}
+#public-review-count.live-count-card{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:9px!important;
+  flex:0 1 auto;
+  min-width:0;
+  margin:0!important;
+  padding:9px 12px!important;
+  border-radius:14px!important;
+}
+#public-review-count.live-count-card>span:first-child{font-size:21px!important;line-height:1!important;}
+#public-review-count.live-count-card strong{display:block;font-size:1.18rem;line-height:1.12;}
+#public-review-count.live-count-card small{display:block;font-size:.78rem;line-height:1.2;white-space:nowrap;}
+.reviews-toolbar>#open-public-review{
+  flex:0 0 auto;
+  min-height:48px;
+  margin:0!important;
+  padding:11px 16px!important;
+  white-space:nowrap;
+  font-size:13px;
+}
+.reviews-toolbar+.reviews-carousel-note{margin:0 0 12px!important;font-size:.84rem;}
+@media(max-width:390px){
+  .reviews-toolbar{gap:8px;}
+  #public-review-count.live-count-card{gap:7px!important;padding:8px 9px!important;}
+  #public-review-count.live-count-card>span:first-child{font-size:18px!important;}
+  #public-review-count.live-count-card small{font-size:.7rem;}
+  .reviews-toolbar>#open-public-review{padding:10px 11px!important;font-size:12px;}
+}
+
+/* Checkout Gumbo: etapa Pix sem formulário de dados pessoais/entrega. */
+#checkout-section .checkout-data, #checkout-section .checkout-actions, #checkout-section #checkout-queue-preview { display:none !important; }
+#checkout-section .checkout-help { margin-top:12px; opacity:.78; font-size:.9rem; }
+#checkout-section .guest-status-panel .pix-qr { max-width:100%; height:auto; }
+
+#checkout-section .pix-qr { width:min(320px, 82vw); max-width:100%; height:auto; }

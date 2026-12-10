@@ -1247,10 +1247,10 @@
       </div>
 
       <div id="active-orders-view">
-        <p style="color:#49636b;margin:8px 0 12px">Os pedidos com pagamento confirmado aparecem primeiro; dentro de cada etapa, os mais antigos vêm antes.</p>
+        <p style="color:#49636b;margin:8px 0 12px">Os pedidos informados como pagos aguardam sua conferência. Só ao confirmar o Pix o estoque é baixado; depois, registre a entrega feita pelo TikTok.</p>
         <div class="admin-search-wrap">
-          <label for="orders-search">🔎 Buscar pedido ativo por código, cliente, usuário ou marreta</label>
-          <input id="orders-search" class="admin-search-input" type="search" autocomplete="off" placeholder="Código do pedido, TikTok, Roblox, nome da marreta...">
+          <label for="orders-search">🔎 Buscar pedido ativo por código, TikTok @ ou produto</label>
+          <input id="orders-search" class="admin-search-input" type="search" autocomplete="off" placeholder="Código do pedido, TikTok @ ou produto...">
         </div>
         <div id="orders-list" class="products-list">
           <p>Carregando pedidos...</p>
@@ -1261,7 +1261,7 @@
         <p style="color:#49636b;margin:8px 0 12px">Os pedidos marcados como entregues ficam guardados aqui e deixam a lista principal mais organizada.</p>
         <div class="admin-search-wrap">
           <label for="order-history-search">🔎 Buscar no histórico por código, cliente, usuário ou marreta</label>
-          <input id="order-history-search" class="admin-search-input" type="search" autocomplete="off" placeholder="Código do pedido, TikTok, Roblox, nome da marreta...">
+          <input id="order-history-search" class="admin-search-input" type="search" autocomplete="off" placeholder="Código do pedido, TikTok @ ou produto...">
         </div>
         <div id="order-history-list" class="products-list">
           <p>Carregando histórico...</p>
@@ -3335,24 +3335,7 @@ async function loadOrders(focusOrderId = null){
     privateInfo.className =
       "private-info";
 
-    privateInfo.innerHTML = `
-      <strong>🔒 Dados informados no checkout</strong>
-
-      <div style="margin-top:8px">
-        <strong>TikTok:</strong>
-        ${escapeHtml(order.tiktok_username || "Não informado")}
-      </div>
-
-      <div style="margin-top:5px">
-        <strong>Roblox:</strong>
-        ${escapeHtml(order.delivery_username || "Não informado")}
-      </div>
-      <div style="margin-top:5px">
-        <strong>Nome no Pix:</strong>
-        ${escapeHtml(order.pix_name || "Não informado")}
-      </div>
-
-    `;
+    privateInfo.innerHTML = `<strong>Identificação do cliente</strong><div style="margin-top:8px"><strong>TikTok @:</strong> ${escapeHtml(order.tiktok_username || "Aguardando confirmação")}</div>`;
 
 
     const itemsBox =
@@ -3465,6 +3448,13 @@ async function loadOrders(focusOrderId = null){
     }
 
 
+    if (order.status === "awaiting_verification") {
+      const confirmWrap=document.createElement("div"); confirmWrap.className="order-admin-confirm"; confirmWrap.style.cssText="display:grid;gap:8px;width:100%;margin-top:10px;";
+      const handle=document.createElement("input"); handle.type="text"; handle.placeholder="TikTok @ do cliente"; handle.autocomplete="off"; handle.maxLength=80; handle.setAttribute("aria-label","TikTok do cliente para confirmar o pedido");
+      const confirmBtn=document.createElement("button"); confirmBtn.className="primary-button"; confirmBtn.textContent="✓ Confirmar Pix e baixar estoque"; confirmBtn.onclick=()=>adminConfirmGuestPayment(order.id,handle.value,confirmBtn);
+      confirmWrap.append(handle,confirmBtn); actions.appendChild(confirmWrap);
+    }
+
     if (["awaiting_payment", "awaiting_verification", "payment_rejected"].includes(order.status)) {
       const cancelOrderButton = document.createElement("button");
       cancelOrderButton.className = "small-button danger";
@@ -3532,8 +3522,18 @@ async function loadOrders(focusOrderId = null){
 }
 
 
+async function adminConfirmGuestPayment(orderId,tiktok,button){
+  const username=String(tiktok||"").trim().replace(/^@+/,"");
+  if(!username){alert("Informe o TikTok @ do cliente antes de confirmar.");return;}
+  if(!confirm(`Confirmar que o Pix do pedido foi recebido e baixar o estoque agora?\n\nTikTok: @${username}`))return;
+  if(button){button.disabled=true;button.textContent="Confirmando...";}
+  const {data,error}=await supabaseClient.rpc("admin_confirm_guest_payment",{p_order_id:orderId,p_tiktok_username:username});
+  if(error||data?.success===false){alert("Não foi possível confirmar o pagamento: "+(error?.message||data?.message||"erro desconhecido"));if(button){button.disabled=false;button.textContent="✓ Confirmar Pix e baixar estoque";}return;}
+  await loadOrders(orderId);
+}
+
 async function adminCancelOrder(orderId){
-  if (!confirm("Cancelar este pedido sem pagamento confirmado e liberar as unidades reservadas para venda? Esta ação não pode ser desfeita.")) return;
+  if (!confirm("Cancelar este pedido ainda não confirmado? Nenhuma unidade foi descontada do estoque. Esta ação não pode ser desfeita.")) return;
   const { data, error } = await supabaseClient.rpc("admin_cancel_order", { p_order_id: orderId });
   if (error) {
     alert("Não foi possível cancelar o pedido: " + error.message + "\n\nExecute as três etapas SQL V32.7 na ordem indicada no README.");
@@ -4798,13 +4798,13 @@ function formatOrderStatus(status){
       "Aguardando pagamento",
 
     awaiting_verification:
-      "Aguardando verificação",
+      "Cliente informou pagamento — conferir Pix",
 
     payment_confirmed:
-      "Pagamento confirmado",
+      "Pix confirmado",
 
     awaiting_delivery:
-      "Aguardando entrega",
+      "Pix confirmado — enviar pelo TikTok",
 
     delivered:
       "Entregue",
