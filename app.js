@@ -695,7 +695,10 @@ async function createGuestOrder() {
   const total = Number(data?.total);
   if (!orderId || !accessToken) return setMessage($("#checkout-message"), "O Supabase não retornou a credencial segura do pedido.", "error");
   setPendingGuestOrderId(orderId, accessToken);
-  try { sessionStorage.setItem("gumbo-cancel-cart-snapshot", JSON.stringify({ orderId:String(orderId), items:cart })); } catch (_) {}
+  try {
+    const cartTotal = cart.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 0), 0);
+    sessionStorage.setItem("gumbo-cancel-cart-snapshot", JSON.stringify({ orderId:String(orderId), items:cart, total:cartTotal }));
+  } catch (_) {}
   try { sessionStorage.setItem("gumbo-order-actions", JSON.stringify({orderId:String(orderId),copied:false,paid:false})); } catch (_) {}
   try { const mm2Item=cart.find(item=>item.game==="mm2"); sessionStorage.setItem("gumbo-order-delivery-meta",JSON.stringify({orderId:String(orderId),game:mm2Item?"mm2":"ftf"})); } catch (_) {}
   clearCart(); syncCartUI(); renderCart([]); stopQueuePreviewPolling();
@@ -704,26 +707,46 @@ async function createGuestOrder() {
 }
 
 function renderGuestPixPanel(orderId, total, queuePosition = null) {
-  const content = $("#checkout-section .checkout-content"); if (!content) return;
-  const shortId=String(orderId).slice(0,8).toUpperCase();
+  const content = $("#checkout-section .checkout-content");
+  if (!content) return;
+  const shortId = String(orderId).slice(0, 8).toUpperCase();
+  let snapshot = null;
+  let actionState = { orderId:String(orderId), copied:false, paid:false };
+  try {
+    snapshot = JSON.parse(sessionStorage.getItem("gumbo-cancel-cart-snapshot") || "null");
+    const savedActions = JSON.parse(sessionStorage.getItem("gumbo-order-actions") || "null");
+    if (savedActions?.orderId === String(orderId)) actionState = { ...actionState, ...savedActions };
+  } catch (_) {}
+  const orderItems = snapshot?.orderId === String(orderId) && Array.isArray(snapshot.items) ? snapshot.items : [];
+  const itemsMarkup = orderItems.length ? orderItems.map(item => {
+    const qty = Math.max(1, Math.floor(Number(item.qty) || 1));
+    const unitPrice = Number(item.price) || 0;
+    const image = item.image
+      ? `<img class="checkout-item-image" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name || "Produto")}" loading="lazy">`
+      : `<span class="checkout-item-image checkout-item-image-fallback" aria-hidden="true">📦</span>`;
+    return `<div class="checkout-item guest-payment-item">${image}<div class="checkout-item-main"><strong class="checkout-item-name">${escapeHtml(item.name || "Produto")}</strong><small>Quantidade: ${qty}</small></div><div class="checkout-item-price"><strong>${money(unitPrice * qty)}</strong></div></div>`;
+  }).join("") : `<p class="checkout-help">Os produtos deste pedido estão registrados no código acima.</p>`;
+  const paymentEnabled = Boolean(actionState.copied);
   content.innerHTML = `
     <div class="checkout-success-card guest-status-panel" data-order-id="${escapeHtml(orderId)}" style="padding:24px;text-align:center;">
       <p class="eyebrow">PAGAMENTO VIA PIX</p><h2 style="margin:8px 0;">Realize seu pagamento</h2>
-      <p>Pedido <strong>#${escapeHtml(shortId)}</strong>. Faça o Pix no valor exato abaixo.</p>
+      <p>Pedido <strong>#${escapeHtml(shortId)}</strong>. Confira os produtos e faça o Pix no valor exato.</p>
+      <div class="guest-payment-items" aria-label="Produtos do pedido">${itemsMarkup}</div>
       <div class="checkout-total" style="margin:18px 0;"><span>Total do pedido</span><strong>${money(total)}</strong></div>
       <div class="pix-visual pix-gumbo-frame" aria-label="QR Code Pix"><div class="pix-qr-shell"><img src="pix-qr.png" alt="QR Code para pagamento via Pix" class="pix-qr" width="260" height="260"></div></div>
       <div class="pix-key-box"><span class="pix-key-label">Chave Pix</span><div class="pix-key-row"><strong class="pix-key-value">${escapeHtml(storeSettings.pix_key || "Pix indisponível")}</strong><button type="button" class="secondary-button" id="copy-pix-key-success">Copiar Pix</button></div></div>
       <button type="button" class="secondary-button full" id="payment-copy-order-button" style="margin-top:14px;">📋 Copiar pedido para enviar no TikTok</button>
-      <button type="button" class="primary-button full" id="guest-payment-done" data-order-id="${escapeHtml(orderId)}" style="margin-top:10px;">Realizei o pagamento</button>
+      <button type="button" class="primary-button full" id="guest-payment-done" data-order-id="${escapeHtml(orderId)}" ${paymentEnabled ? "" : "disabled"} style="margin-top:10px;${paymentEnabled ? "" : "opacity:.55;cursor:not-allowed;"}">${paymentEnabled ? "Realizei o pagamento" : "Copie o pedido para liberar a confirmação"}</button>
+      <button type="button" class="secondary-button full" id="guest-cancel-order" style="margin-top:10px;border-color:#d9534f;color:#ff8585;">← Voltar e cancelar o pedido</button>
       <p class="checkout-message" id="guest-order-message" aria-live="polite"></p>
-      <p class="checkout-help">Depois de concluir as duas ações, esta tela será fechada automaticamente. Envie o pedido e o comprovante pelo TikTok.</p>
+      <p class="checkout-help">Depois de copiar o pedido e informar que realizou o pagamento, esta tela será fechada automaticamente. Envie o pedido e o comprovante pelo TikTok.</p>
     </div>`;
   resetPanelScroll($("#checkout-section"));
   $("#copy-pix-key-success")?.addEventListener("click", copyPixKey);
   $("#payment-copy-order-button")?.addEventListener("click", () => copyGuestOrderMessage(orderId));
   $("#guest-payment-done")?.addEventListener("click", () => requestGuestPaymentVerification(orderId));
+  $("#guest-cancel-order")?.addEventListener("click", () => cancelGuestOrder(orderId));
 }
-
 async function copyGuestOrderMessage(orderId) {
   let snap=null; try { snap=JSON.parse(sessionStorage.getItem("gumbo-cancel-cart-snapshot")||"null"); } catch (_) {}
   const items=snap?.orderId===String(orderId)&&Array.isArray(snap.items)?snap.items:[];
@@ -734,7 +757,14 @@ async function copyGuestOrderMessage(orderId) {
     if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(message);
     else throw new Error("Área de transferência indisponível");
     updateGuestOrderAction(orderId,"copied");
-    toast("Pedido copiado! Envie junto com o comprovante pelo TikTok.");
+    const paymentButton = $("#guest-payment-done");
+    if (paymentButton) {
+      paymentButton.disabled = false;
+      paymentButton.style.opacity = "1";
+      paymentButton.style.cursor = "pointer";
+      paymentButton.textContent = "Realizei o pagamento";
+    }
+    toast("Pedido copiado! Agora você pode confirmar que realizou o pagamento.");
     await closeGuestCheckoutWhenActionsComplete(orderId);
   } catch (err) { console.warn(err); setMessage($("#guest-order-message"),"Não foi possível copiar automaticamente. Tente novamente.","error"); }
 }

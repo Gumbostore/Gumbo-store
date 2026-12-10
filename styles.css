@@ -11381,3 +11381,39 @@ body.theme-light .guest-review-form input#guest-review-tiktok::placeholder{color
 #checkout-section .guest-status-panel .pix-qr { max-width:100%; height:auto; }
 
 #checkout-section .pix-qr { width:min(320px, 82vw); max-width:100%; height:auto; }
+
+/* GUMBO V8.1 — ajustes pedidos no checkout e na barra de avaliações. */
+#checkout-section .guest-payment-items{
+  display:grid!important;gap:9px!important;width:100%!important;margin:16px 0!important;text-align:left!important;
+}
+#checkout-section .guest-payment-item{
+  display:flex!important;align-items:center!important;gap:11px!important;min-width:0!important;
+  padding:10px 12px!important;border:1px solid rgba(95,157,255,.25)!important;
+  border-radius:13px!important;background:rgba(9,31,65,.72)!important;
+}
+#checkout-section .guest-payment-item .checkout-item-image{
+  display:block!important;flex:0 0 58px!important;width:58px!important;height:58px!important;
+  object-fit:cover!important;border-radius:10px!important;
+}
+#checkout-section .guest-payment-item .checkout-item-main{flex:1 1 auto!important;min-width:0!important;}
+#checkout-section .guest-payment-item .checkout-item-name{display:block!important;overflow-wrap:anywhere!important;}
+#checkout-section .guest-payment-item .checkout-item-main small{display:block!important;margin-top:4px!important;color:#a9bfdc!important;}
+#checkout-section .guest-payment-item .checkout-item-price{flex:0 0 auto!important;white-space:nowrap!important;}
+#checkout-section .pix-gumbo-frame{width:min(100%,460px)!important;max-width:460px!important;}
+#checkout-section .pix-gumbo-frame .pix-qr-shell{width:78%!important;padding:8px!important;}
+#checkout-section #guest-cancel-order{min-height:46px!important;}
+.reviews-toolbar{
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  align-items:center!important;justify-content:flex-start!important;gap:10px!important;width:100%!important;
+}
+.reviews-toolbar>#public-review-count{flex:0 1 auto!important;width:auto!important;min-width:0!important;}
+.reviews-toolbar>#open-public-review{
+  display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;max-width:none!important;min-width:max-content!important;margin:0!important;
+}
+@media(max-width:390px){
+  .reviews-toolbar{gap:7px!important;}
+  .reviews-toolbar>#open-public-review{padding:9px 10px!important;font-size:11px!important;}
+  .reviews-toolbar #public-review-count small{white-space:normal!important;}
+  #checkout-section .pix-gumbo-frame .pix-qr-shell{width:82%!important;padding:6px!important;}
+}
