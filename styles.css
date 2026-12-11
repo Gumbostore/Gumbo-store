@@ -11468,3 +11468,26 @@ body.theme-light .guest-review-form input#guest-review-tiktok::placeholder{color
   #checkout-section .pix-gumbo-frame .pix-qr-shell{width:100%!important;max-width:none!important;padding:8px!important;}
   #checkout-section .pix-gumbo-frame .pix-qr{width:100%!important;max-width:none!important;height:100%!important;}
 }
+
+
+/* V8.5 — centralização exata do QR Code Pix */
+#checkout-section .pix-gumbo-frame{
+  display:flex !important;
+  justify-content:center !important;
+  align-items:center !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
+}
+#checkout-section .pix-gumbo-frame .pix-qr-shell{
+  margin-left:auto !important;
+  margin-right:auto !important;
+  align-self:center !important;
+  left:auto !important;
+  right:auto !important;
+  transform:none !important;
+}
+#checkout-section .pix-gumbo-frame .pix-qr{
+  display:block !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
+}
