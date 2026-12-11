@@ -11417,3 +11417,34 @@ body.theme-light .guest-review-form input#guest-review-tiktok::placeholder{color
   .reviews-toolbar #public-review-count small{white-space:normal!important;}
   #checkout-section .pix-gumbo-frame .pix-qr-shell{width:82%!important;padding:6px!important;}
 }
+
+
+/* GUMBO V8.2 — identidade azul no painel de avaliações e QR Pix ampliado. */
+#avaliacoes .reviews-toolbar{
+  background:linear-gradient(135deg,rgba(9,35,78,.96),rgba(5,19,48,.99))!important;
+  border-color:rgba(91,153,255,.28)!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.16)!important;
+}
+#checkout-section .pix-gumbo-frame{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;max-width:640px!important;margin:24px auto!important;
+}
+#checkout-section .pix-gumbo-frame .pix-qr-shell{
+  width:94%!important;max-width:600px!important;padding:10px!important;
+}
+#checkout-section .pix-gumbo-frame .pix-qr{
+  display:block!important;width:min(560px,90vw)!important;max-width:100%!important;
+  height:auto!important;aspect-ratio:1/1!important;object-fit:contain!important;
+}
+@media(max-width:600px){
+  #checkout-section .pix-gumbo-frame{max-width:100%!important;margin:22px auto!important;}
+  #checkout-section .pix-gumbo-frame .pix-qr-shell{width:96%!important;padding:8px!important;}
+  #checkout-section .pix-gumbo-frame .pix-qr{width:90vw!important;max-width:100%!important;}
+}
+
+
+/* V8.3 — FAQ atualizado para o fluxo atual e logo centralizada no rodapé */
+.site-footer-notice .footer-logo-wrap{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:12px!important;width:100%!important;max-width:100%!important;}
+.site-footer-notice .footer-main-logo{display:block!important;width:min(72vw,300px)!important;height:auto!important;max-height:300px!important;object-fit:contain!important;margin:0 auto!important;filter:drop-shadow(0 8px 24px rgba(0,0,0,.22));}
+.site-footer-notice .footer-logo-wrap>a{display:inline-block!important;margin:0 auto!important;text-align:center!important;}
+@media(max-width:620px){.site-footer-notice .footer-main-logo{width:min(78vw,270px)!important;max-height:270px!important;}}
