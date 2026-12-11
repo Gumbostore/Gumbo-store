@@ -752,7 +752,10 @@ async function copyGuestOrderMessage(orderId) {
   const items=snap?.orderId===String(orderId)&&Array.isArray(snap.items)?snap.items:[];
   const shortId=String(orderId).slice(0,8).toUpperCase();
   const total=Number(snap?.total)||items.reduce((sum,item)=>sum+(Number(item.price)||0)*(Number(item.qty)||0),0);
-  const message=`GUMBO STORE\nPedido #${shortId}\n${items.length?orderText(items):"Itens registrados no pedido."}\nTotal: ${money(total)}\nEstou enviando o comprovante pelo TikTok.`;
+  const itemLines = items.length
+    ? items.map(item => `• ${String(item.name || "Produto")}${Number(item.qty) > 1 ? ` (x${Math.floor(Number(item.qty))})` : ""}`).join("\n")
+    : "• Itens registrados no pedido.";
+  const message=`𝗚𝗨𝗠𝗕𝗢 𝗦𝗧𝗢𝗥𝗘 💙🐱\n\n𝙋𝙚𝙙𝙞𝙙𝙤 : ${shortId}\n🫧 Itens escolhidos:\n${itemLines}\n\n💰 Valor total:\n${money(total)}`;
   try {
     if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(message);
     else throw new Error("Área de transferência indisponível");
@@ -956,11 +959,15 @@ async function requestGuestPaymentVerification(orderId) {
     return setMessage(message,data?.message||error?.message||"Não foi possível avisar a loja. Tente novamente.","error");
   }
   updateGuestOrderAction(orderId,"paid");
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Aviso de pagamento enviado";
+    button.style.opacity = "1";
+    button.style.cursor = "default";
+  }
+  setMessage(message, "Aviso enviado! A loja vai conferir o Pix. Copie o pedido para concluir e fechar esta tela.", "success");
   toast("Aviso enviado! A loja vai conferir o Pix.");
   await closeGuestCheckoutWhenActionsComplete(orderId);
-  if(!$("#checkout-section")?.classList.contains("open")) return;
-  renderGuestWaitingPanel(orderId);
-  startGuestOrderStatusPolling(orderId);
 }
 
 function renderGuestWaitingPanel(orderId, queuePosition = null) {
@@ -1356,17 +1363,17 @@ async function restoreGuestOrderStatus({ force = false, reason = "startup" } = {
     openPanel($("#checkout-section"));
     return;
   }
-  if (status === "awaiting_verification" || status === "payment_rejected") {
-    if (status === "payment_rejected") {
-      renderGuestPaymentRejectedPanel(orderId, data.rejection_reason || "O Pix ainda não foi localizado pela loja.", Number(data.total) || 0);
-      openPanel($("#checkout-section"));
-    } else {
-      let actions={}; try { actions=JSON.parse(sessionStorage.getItem("gumbo-order-actions")||"{}"); } catch (_) {}
-      if (!(actions.orderId===String(orderId)&&actions.copied&&actions.paid)) {
-        renderGuestWaitingPanel(orderId, Number(data.queue_position));
-        openPanel($("#checkout-section"));
-      }
-    }
+  if (status === "awaiting_verification") {
+    // O aviso de pagamento já foi registrado no banco. Não reabrir o painel
+    // antigo "Aguardando atendimento" ao entrar ou atualizar o site.
+    // O pedido continua visível no administrativo e a sessão local é encerrada.
+    dismissGuestOrderFlow(orderId);
+    clearPendingGuestOrderId(orderId);
+    return;
+  }
+  if (status === "payment_rejected") {
+    renderGuestPaymentRejectedPanel(orderId, data.rejection_reason || "O Pix ainda não foi localizado pela loja.", Number(data.total) || 0);
+    openPanel($("#checkout-section"));
     startGuestOrderStatusPolling(orderId);
   }
   })();
