@@ -11448,3 +11448,23 @@ body.theme-light .guest-review-form input#guest-review-tiktok::placeholder{color
 .site-footer-notice .footer-main-logo{display:block!important;width:min(72vw,300px)!important;height:auto!important;max-height:300px!important;object-fit:contain!important;margin:0 auto!important;filter:drop-shadow(0 8px 24px rgba(0,0,0,.22));}
 .site-footer-notice .footer-logo-wrap>a{display:inline-block!important;margin:0 auto!important;text-align:center!important;}
 @media(max-width:620px){.site-footer-notice .footer-main-logo{width:min(78vw,270px)!important;max-height:270px!important;}}
+
+
+/* V8.4 — QR Pix realmente amplo e FAQ alinhado ao atendimento pelo TikTok. */
+#checkout-section .pix-gumbo-frame{
+  width:100%!important;max-width:none!important;aspect-ratio:auto!important;
+  margin:22px auto 26px!important;padding:0!important;
+}
+#checkout-section .pix-gumbo-frame .pix-qr-shell{
+  width:100%!important;max-width:none!important;flex:1 1 100%!important;
+  aspect-ratio:1/1!important;padding:10px!important;
+}
+#checkout-section .pix-gumbo-frame .pix-qr{
+  width:100%!important;max-width:none!important;height:100%!important;
+  aspect-ratio:1/1!important;object-fit:contain!important;
+}
+@media(max-width:600px){
+  #checkout-section .pix-gumbo-frame{width:100%!important;max-width:none!important;margin:18px auto 22px!important;}
+  #checkout-section .pix-gumbo-frame .pix-qr-shell{width:100%!important;max-width:none!important;padding:8px!important;}
+  #checkout-section .pix-gumbo-frame .pix-qr{width:100%!important;max-width:none!important;height:100%!important;}
+}
