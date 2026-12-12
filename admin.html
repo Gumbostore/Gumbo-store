@@ -1338,6 +1338,20 @@
 
       </div>
 
+      <div class="settings-box" id="catalog-availability-settings">
+        <h3>Disponibilidade dos catálogos</h3>
+        <p class="setting-description">Ative ou bloqueie cada jogo independentemente. O bloqueio aparece para os clientes e impede novos pedidos daquele catálogo.</p>
+        <div class="settings-status" style="margin-top:14px;">
+          <div><strong>🔨 Flee the Facility</strong><p class="setting-description" id="catalog-ftf-status">Carregando...</p></div>
+          <button class="primary-button" id="toggle-catalog-ftf" type="button">Carregando...</button>
+        </div>
+        <div class="settings-status" style="margin-top:12px;">
+          <div><strong>🗡️ Murder Mystery 2</strong><p class="setting-description" id="catalog-mm2-status">Carregando...</p></div>
+          <button class="primary-button" id="toggle-catalog-mm2" type="button">Carregando...</button>
+        </div>
+        <p class="message" id="catalog-availability-message" role="status" aria-live="polite"></p>
+      </div>
+
       <div class="settings-box">
         <h3>Pagamento via Pix</h3>
         <div class="form-field" style="margin-top:14px;">
@@ -4082,6 +4096,71 @@ function updateServiceUI(){
 
 }
 
+
+
+let catalogEnabledFtf = true;
+let catalogEnabledMm2 = true;
+
+function updateCatalogAvailabilityUI() {
+  const entries = [
+    { game: "ftf", enabled: catalogEnabledFtf, button: "#toggle-catalog-ftf", status: "#catalog-ftf-status", name: "Flee the Facility" },
+    { game: "mm2", enabled: catalogEnabledMm2, button: "#toggle-catalog-mm2", status: "#catalog-mm2-status", name: "Murder Mystery 2" }
+  ];
+  entries.forEach(item => {
+    const button = document.querySelector(item.button);
+    const status = document.querySelector(item.status);
+    if (status) status.textContent = item.enabled ? "Catálogo liberado para os clientes." : "Catálogo bloqueado para os clientes.";
+    if (button) button.textContent = item.enabled ? "Bloquear catálogo" : "Liberar catálogo";
+  });
+}
+
+async function loadCatalogAvailability() {
+  const { data, error } = await supabaseClient.from("store_settings")
+    .select("catalog_enabled_ftf, catalog_enabled_mm2").eq("id", 1).maybeSingle();
+  if (error || !data) {
+    const message = document.querySelector("#catalog-availability-message");
+    if (message) message.textContent = "Não foi possível carregar a disponibilidade. Confira a migração SQL.";
+    console.error("Erro ao carregar disponibilidade dos catálogos:", error);
+    return;
+  }
+  catalogEnabledFtf = data.catalog_enabled_ftf !== false;
+  catalogEnabledMm2 = data.catalog_enabled_mm2 !== false;
+  updateCatalogAvailabilityUI();
+}
+
+async function toggleCatalogAvailability(game) {
+  const isFtf = game === "ftf";
+  const current = isFtf ? catalogEnabledFtf : catalogEnabledMm2;
+  const next = !current;
+  const button = document.querySelector(isFtf ? "#toggle-catalog-ftf" : "#toggle-catalog-mm2");
+  const message = document.querySelector("#catalog-availability-message");
+  if (button) { button.disabled = true; button.textContent = "Salvando..."; }
+  if (message) message.textContent = "Salvando disponibilidade...";
+  try {
+    const column = isFtf ? "catalog_enabled_ftf" : "catalog_enabled_mm2";
+    const { error } = await supabaseClient.from("store_settings")
+      .update({ [column]: next, updated_at: new Date().toISOString() }).eq("id", 1);
+    if (error) throw error;
+    const { data, error: readError } = await supabaseClient.from("store_settings")
+      .select("catalog_enabled_ftf, catalog_enabled_mm2").eq("id", 1).maybeSingle();
+    if (readError) throw readError;
+    if (!data || Boolean(data[column]) !== next) throw new Error("O Supabase não confirmou a alteração.");
+    catalogEnabledFtf = data.catalog_enabled_ftf !== false;
+    catalogEnabledMm2 = data.catalog_enabled_mm2 !== false;
+    updateCatalogAvailabilityUI();
+    if (message) message.textContent = `${isFtf ? "Flee the Facility" : "Murder Mystery 2"}: catálogo ${next ? "liberado" : "bloqueado"} com sucesso.`;
+  } catch (error) {
+    console.error("Erro ao alterar disponibilidade do catálogo:", error);
+    if (message) message.textContent = "Não foi possível salvar: " + (error?.message || "erro desconhecido");
+    await loadCatalogAvailability();
+  } finally {
+    if (button) button.disabled = false;
+    updateCatalogAvailabilityUI();
+  }
+}
+
+document.querySelector("#toggle-catalog-ftf")?.addEventListener("click", () => toggleCatalogAvailability("ftf"));
+document.querySelector("#toggle-catalog-mm2")?.addEventListener("click", () => toggleCatalogAvailability("mm2"));
 
 async function toggleService(){
   const button = document.querySelector("#toggle-service-button");

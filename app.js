@@ -54,7 +54,9 @@ let storeSettings = {
   discount_event_ftf: "",
   discount_percent_mm2: 0,
   discount_active_mm2: false,
-  discount_event_mm2: ""
+  discount_event_mm2: "",
+  catalog_enabled_ftf: true,
+  catalog_enabled_mm2: true
 };
 let currentEventFilter = "";
 let currentCategory = "Todas";
@@ -331,7 +333,9 @@ async function loadStoreSettings() {
       discount_event_ftf: publicSettings?.discount_event_ftf || "",
       discount_percent_mm2: Number(publicSettings?.discount_percent_mm2) || 0,
       discount_active_mm2: Boolean(publicSettings?.discount_active_mm2),
-      discount_event_mm2: publicSettings?.discount_event_mm2 || ""
+      discount_event_mm2: publicSettings?.discount_event_mm2 || "",
+      catalog_enabled_ftf: publicSettings?.catalog_enabled_ftf !== false,
+      catalog_enabled_mm2: publicSettings?.catalog_enabled_mm2 !== false
     };
   }
 
@@ -426,6 +430,21 @@ function getFilteredProducts() {
 }
 
 function renderCatalog() {
+  const gameEnabled = storeSettings[`catalog_enabled_${currentGame}`] !== false;
+  const notice = $("#catalog-blocked-notice");
+  const blockedTitle = $("#catalog-blocked-title");
+  const blockedDescription = $("#catalog-blocked-description");
+  if (notice) notice.hidden = gameEnabled;
+  if (blockedTitle) blockedTitle.textContent = currentGame === "mm2" ? "Murder Mystery 2 indisponível" : "Flee the Facility indisponível";
+  if (blockedDescription) blockedDescription.textContent = "Não estamos atendendo este jogo no momento. Tente novamente mais tarde! 💙";
+  [$("#product-grid"), $("#category-row"), $(".catalog-tools"), $("#catalog-count")].forEach(el => { if (el) el.hidden = !gameEnabled; });
+  if (!gameEnabled) {
+    catalogDisplayProducts = [];
+    catalogVisibleLimit = 0;
+    renderProducts([]);
+    setHidden($("#empty-state"), true);
+    return;
+  }
   const filtered = getFilteredProducts();
   if ($("#catalog-count")) $("#catalog-count").textContent = `${filtered.length} ${filtered.length === 1 ? "item" : "itens"}`;
   catalogDisplayProducts = filtered.map(product => ({
@@ -593,6 +612,7 @@ function renderCheckout() {
 async function openCheckout() {
   const cart = loadCart();
   if (!cart.length) return toast("Adicione pelo menos um produto ao carrinho.");
+  if (cart.some(item => storeSettings[`catalog_enabled_${String(item.game || "ftf").toLowerCase() === "mm2" ? "mm2" : "ftf"}`] === false)) return toast("Um dos catálogos do seu carrinho está temporariamente indisponível.", "error");
   if (cart.some(item => (item.game || "ftf") !== (cart[0].game || "ftf"))) return toast("Separe os produtos por jogo: não é possível finalizar FTF e MM2 no mesmo pedido.", "error");
   if (!storeSettings.online) return toast("O atendimento está offline no momento.");
   // Uma nova sessão de checkout invalida respostas antigas de pedidos anteriores.
@@ -680,6 +700,7 @@ async function createGuestOrder() {
   if (!storeSettings.online) return setMessage($("#checkout-message"), "A loja está offline no momento.", "error");
   const cart = loadCart();
   if (!cart.length) return setMessage($("#checkout-message"), "Seu carrinho está vazio.", "error");
+  if (cart.some(item => storeSettings[`catalog_enabled_${String(item.game || "ftf").toLowerCase() === "mm2" ? "mm2" : "ftf"}`] === false)) return setMessage($("#checkout-message"), "Este catálogo está temporariamente indisponível. Remova os itens bloqueados do carrinho.", "error");
   const items = cart.map(item => ({ product_id: item.id, quantity: Math.max(1, Math.floor(Number(item.qty)||1)) }));
   const button = $("#confirm-order-button");
   if (button) { button.disabled = true; button.textContent = "Preparando Pix..."; }
@@ -1718,6 +1739,8 @@ function setupEvents() {
     if (add) {
       const product = products.find(p => String(p.id) === String(add.dataset.productAdd));
       if (!product) return;
+      const productGameCheck = String(product.game || "ftf").toLowerCase() === "mm2" ? "mm2" : "ftf";
+      if (storeSettings[`catalog_enabled_${productGameCheck}`] === false) { toast("Este catálogo está temporariamente indisponível.", "error"); return; }
       const availableStock = Math.max(0, Math.floor((Number(product.stock) || 0) - (Number(product.stock_reserved) || 0)));
       if (product.out_of_stock || availableStock <= 0) {
         toast("Este produto está sem estoque no momento.", "error");

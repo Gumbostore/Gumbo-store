@@ -11491,3 +11491,12 @@ body.theme-light .guest-review-form input#guest-review-tiktok::placeholder{color
   margin-left:auto !important;
   margin-right:auto !important;
 }
+
+
+/* Bloqueio temporário e independente dos catálogos FTF/MM2 */
+.catalog-blocked-notice{margin:18px 0;padding:30px 20px;text-align:center;border:1px solid rgba(105,170,255,.35);border-radius:22px;background:linear-gradient(145deg,#071b3a,#0b2e5d 58%,#06152d);color:#f2f8ff;box-shadow:0 16px 40px rgba(0,0,0,.25),0 0 24px rgba(34,126,255,.12)}
+.catalog-blocked-notice[hidden]{display:none!important}
+.catalog-blocked-icon{font-size:34px;margin-bottom:10px}
+.catalog-blocked-notice h3{margin:0 0 8px;font-size:clamp(19px,4vw,25px);color:#fff}
+.catalog-blocked-notice p{margin:0;color:#c2d9f7;font-size:14px;line-height:1.5}
+#product-grid[hidden],#category-row[hidden],.catalog-tools[hidden],#catalog-count[hidden]{display:none!important}
