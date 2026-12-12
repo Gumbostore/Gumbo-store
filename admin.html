@@ -4620,9 +4620,9 @@ async function loadStockRequests() {
     const profile = `https://www.tiktok.com/@${encodeURIComponent(username)}`;
     const date = request.created_at ? new Date(request.created_at).toLocaleString("pt-BR") : "Data não informada";
     return `<article class="product-card stock-request-admin-card"><div class="product-info">
-      <h3>${escapeAdminText(request.requested_item || "Item não informado")}</h3>
+      <h3>Nova sugestão de estoque</h3>
       <p><strong>TikTok:</strong> <a href="${escapeAdminText(profile)}" target="_blank" rel="noopener noreferrer">@${escapeAdminText(username)}</a></p>
-      <p><strong>Mensagem:</strong> ${escapeAdminText(request.message || "Sem mensagem adicional.")}</p>
+      <p><strong>Sugestão:</strong> ${escapeAdminText(request.message || "Sem mensagem.")}</p>
       <small>Recebido em ${escapeAdminText(date)}</small>
       <div class="product-actions"><button type="button" class="small-button danger-button" data-stock-request-delete="${escapeAdminText(request.id)}">Excluir solicitação</button></div>
     </div></article>`;

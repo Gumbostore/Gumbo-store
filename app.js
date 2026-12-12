@@ -2116,8 +2116,7 @@ function ensureStockRequestModal() {
         <div class="guest-review-hero"><p class="eyebrow">SUA SUGESTÃO É PRIVADA</p><h3>O que você gostaria de encontrar por aqui?</h3><p>Conte qual item, set ou produto você gostaria que a Gumbo Store trouxesse. Sua sugestão será enviada diretamente para nossa equipe.</p></div>
         <form id="stock-request-form" class="guest-review-form">
           <label><span class="field-label-icon">@ Seu usuário do TikTok (obrigatório)</span><input id="stock-request-tiktok" type="text" maxlength="40" placeholder="@seuusuario" autocomplete="off" required></label>
-          <label><span class="field-label-icon">📦 Item ou set desejado</span><input id="stock-request-item" type="text" maxlength="120" placeholder="Ex.: set X, marreta Y, faca Z" required></label>
-          <label><span class="field-label-icon">💬 Sua mensagem</span><textarea id="stock-request-message" rows="4" maxlength="1000" placeholder="Se quiser, conte mais detalhes sobre o que gostaria que trouxéssemos..."></textarea></label>
+          <label><span class="field-label-icon">💬 Sua sugestão ou comentário (obrigatório)</span><textarea id="stock-request-message" rows="5" maxlength="1000" placeholder="Conte qual item, set ou produto você gostaria que a Gumbo Store trouxesse..." required></textarea></label>
           <p class="checkout-message" id="stock-request-feedback" aria-live="polite"></p>
           <button type="submit" class="primary-button full" id="stock-request-submit">Enviar pedido de estoque 💙</button>
           <button type="button" class="secondary-button full" id="stock-request-close">Fechar</button>
@@ -2135,13 +2134,12 @@ function ensureStockRequestModal() {
     const button = $("#stock-request-submit");
     const feedback = $("#stock-request-feedback");
     const username = String($("#stock-request-tiktok")?.value || "").trim().replace(/^@+/, "");
-    const item = String($("#stock-request-item")?.value || "").trim();
     const message = String($("#stock-request-message")?.value || "").trim();
-    if (!username || !item) { setMessage(feedback, "Preencha seu @ do TikTok e o item desejado.", "error"); return; }
+    if (!username || !message) { setMessage(feedback, "Preencha seu @ do TikTok e sua sugestão.", "error"); return; }
     if (!/^[A-Za-z0-9._]{2,40}$/.test(username)) { setMessage(feedback, "Confira seu @ do TikTok. Use apenas letras, números, ponto ou underline.", "error"); return; }
-    if (item.length < 2) { setMessage(feedback, "Informe o nome do item ou set desejado.", "error"); return; }
+    if (message.length < 3) { setMessage(feedback, "Escreva um pouco mais sobre sua sugestão.", "error"); return; }
     button.disabled = true; button.textContent = "Enviando...";
-    const { error } = await supabaseClient.from("stock_requests").insert({ tiktok_username: username, requested_item: item, message: message || null });
+    const { error } = await supabaseClient.from("stock_requests").insert({ tiktok_username: username, requested_item: "Sugestão de estoque", message });
     if (error) {
       console.error("Erro ao enviar pedido de estoque:", error);
       setMessage(feedback, "Não foi possível enviar agora. Tente novamente em instantes.", "error");
