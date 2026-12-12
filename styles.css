@@ -11662,3 +11662,28 @@ body.theme-light .guest-review-form input#guest-review-tiktok::placeholder{color
   .stock-request-modal-card .guest-review-form{gap:14px!important;}
   .stock-request-modal-card .guest-review-form textarea{min-height:126px!important;}
 }
+
+
+/* GUMBO V8.11 — organização da lista de pedidos de estoque no painel administrativo. */
+#stock-requests-section .section-header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+#stock-requests-section .section-header>div{min-width:0;flex:1 1 300px}
+#stock-requests-section .section-header h2{margin:8px 0 10px;line-height:1.16}
+#stock-requests-section .section-header>div>p:last-child{max-width:560px;line-height:1.55}
+#stock-requests-section #refresh-stock-requests-button{flex:0 0 auto;min-height:46px;border-radius:13px;padding:11px 18px}
+#stock-requests-section #stock-requests-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px;align-items:stretch}
+#stock-requests-section .stock-request-admin-card{display:flex;flex-direction:column;min-width:0;margin:0;padding:20px;border:1px solid rgba(91,160,238,.24);border-radius:22px;background:linear-gradient(150deg,rgba(9,30,62,.98),rgba(5,19,42,.98));box-shadow:0 10px 26px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.035)}
+#stock-requests-section .stock-request-admin-topline{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid rgba(117,171,231,.13)}
+#stock-requests-section .stock-request-admin-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:rgba(38,119,207,.16);font-size:18px}
+#stock-requests-section .stock-request-admin-label{color:#8fc5ff;font-size:10px;font-weight:900;letter-spacing:.14em}
+#stock-requests-section .stock-request-admin-date{margin-left:auto;color:#9fb5d2;font-size:11px;line-height:1.35;text-align:right}
+#stock-requests-section .stock-request-admin-info{display:flex;flex-direction:column;gap:12px;min-width:0;padding-top:16px}
+#stock-requests-section .stock-request-admin-info h3{margin:0;color:#f1f6ff;font-size:19px;line-height:1.25}
+#stock-requests-section .stock-request-admin-user{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0;color:#b8cbe4;font-size:13px}
+#stock-requests-section .stock-request-admin-user strong,#stock-requests-section .stock-request-admin-message strong{color:#dceaff;font-size:12px}
+#stock-requests-section .stock-request-admin-user a{color:#83c4ff;font-weight:800;text-decoration:none;overflow-wrap:anywhere}
+#stock-requests-section .stock-request-admin-message{padding:13px 14px;border:1px solid rgba(100,159,225,.15);border-radius:14px;background:rgba(3,15,35,.48)}
+#stock-requests-section .stock-request-admin-message p{margin:6px 0 0;color:#d2e0f3;font-size:14px;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap}
+#stock-requests-section .stock-request-admin-empty{margin:0;color:#9db2cd;font-size:13px}
+#stock-requests-section .stock-request-admin-actions{margin-top:2px;padding-top:4px}
+#stock-requests-section .stock-request-admin-actions .danger-button{min-height:40px;padding:9px 14px;border-radius:11px;font-size:12px}
+@media(max-width:560px){#stock-requests-section .section-header{align-items:stretch;gap:14px}#stock-requests-section #refresh-stock-requests-button{width:100%}#stock-requests-section .stock-request-admin-card{padding:16px;border-radius:18px}#stock-requests-section .stock-request-admin-date{flex-basis:100%;margin:0;text-align:left}#stock-requests-section .stock-request-admin-info h3{font-size:17px}}

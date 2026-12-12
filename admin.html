@@ -4608,7 +4608,7 @@ async function loadStockRequests() {
     .order("created_at", { ascending: false }).limit(200);
   if (error) {
     console.error("Erro ao carregar pedidos de estoque:", error);
-    list.innerHTML = `<p class="message error">Não foi possível carregar. Confira se executou o SQL de pedidos de estoque. (${escapeAdminText(error.message)})</p>`;
+    list.innerHTML = `<p class="message error">Não foi possível carregar. (${escapeAdminText(error.message)})</p>`;
     return;
   }
   if (!data?.length) {
@@ -4619,13 +4619,16 @@ async function loadStockRequests() {
     const username = String(request.tiktok_username || "").replace(/^@+/, "");
     const profile = `https://www.tiktok.com/@${encodeURIComponent(username)}`;
     const date = request.created_at ? new Date(request.created_at).toLocaleString("pt-BR") : "Data não informada";
-    return `<article class="product-card stock-request-admin-card"><div class="product-info">
-      <h3>Nova sugestão de estoque</h3>
-      <p><strong>TikTok:</strong> <a href="${escapeAdminText(profile)}" target="_blank" rel="noopener noreferrer">@${escapeAdminText(username)}</a></p>
-      <p><strong>Sugestão:</strong> ${escapeAdminText(request.message || "Sem mensagem.")}</p>
-      <small>Recebido em ${escapeAdminText(date)}</small>
-      <div class="product-actions"><button type="button" class="small-button danger-button" data-stock-request-delete="${escapeAdminText(request.id)}">Excluir solicitação</button></div>
-    </div></article>`;
+    const suggestion = String(request.message || request.requested_item || "").trim();
+    return `<article class="product-card stock-request-admin-card">
+      <div class="stock-request-admin-topline"><span class="stock-request-admin-icon">📦</span><span class="stock-request-admin-label">NOVA SOLICITAÇÃO</span><small class="stock-request-admin-date">${escapeAdminText(date)}</small></div>
+      <div class="product-info stock-request-admin-info">
+        <h3>Pedido de estoque</h3>
+        <div class="stock-request-admin-user" style="display:block!important;visibility:visible!important"><strong>Usuário do TikTok</strong><p style="display:block!important;margin:6px 0 0">${username ? `<a href="${escapeAdminText(profile)}" target="_blank" rel="noopener noreferrer">@${escapeAdminText(username)}</a>` : "Não informado"}</p></div>
+        <div class="stock-request-admin-message" style="display:block!important;visibility:visible!important"><strong>Sugestão do cliente</strong><p style="display:block!important;visibility:visible!important">${suggestion ? escapeAdminText(suggestion) : "A mensagem não foi salva nesta solicitação."}</p></div>
+        <div class="product-actions stock-request-admin-actions"><button type="button" class="small-button danger-button" data-stock-request-delete="${escapeAdminText(request.id)}">Excluir solicitação</button></div>
+      </div>
+    </article>`;
   }).join("");
   list.querySelectorAll("[data-stock-request-delete]").forEach(button => button.addEventListener("click", async () => {
     if (!confirm("Excluir esta solicitação de estoque? Essa ação não pode ser desfeita.")) return;
