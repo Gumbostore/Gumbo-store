@@ -11530,3 +11530,135 @@ body.theme-light .guest-review-form input#guest-review-tiktok::placeholder{color
 .stock-request-modal-card .guest-review-form textarea{min-height:132px;resize:vertical;border:1px solid rgba(110,181,255,.28);border-radius:14px;background:rgba(5,20,43,.72);color:#f2f7ff;padding:14px;line-height:1.55;box-shadow:inset 0 2px 8px rgba(0,0,0,.14)}
 .stock-request-modal-card .guest-review-form textarea:focus,.stock-request-modal-card .guest-review-form input:focus{outline:none;border-color:#75c9ff;box-shadow:0 0 0 3px rgba(77,163,239,.15)}
 @media(max-width:560px){.gumbo-game-switch{gap:9px}.gumbo-game-tab{grid-template-columns:34px 1fr;column-gap:8px;padding:11px 10px;min-height:70px;border-radius:14px}.gumbo-game-tab>span{width:33px;height:33px;font-size:19px}.gumbo-game-tab strong{font-size:12px}.gumbo-game-tab small{font-size:10px}.reviews-toolbar{gap:10px;flex-wrap:wrap}.reviews-toolbar #open-stock-request,.reviews-toolbar #open-public-review{flex:1 1 145px;padding:10px 11px;font-size:12px}}
+
+/* GUMBO V8.10 — respiro e alinhamento mobile em avaliações e pedido de estoque. */
+#avaliacoes .reviews-toolbar{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr)!important;
+  align-items:stretch!important;
+  gap:12px!important;
+  padding:16px!important;
+  border-radius:22px!important;
+}
+#avaliacoes #public-review-count.live-count-card{
+  width:100%!important;min-width:0!important;min-height:64px!important;
+  box-sizing:border-box!important;justify-content:center!important;
+  padding:12px 14px!important;gap:11px!important;
+}
+#avaliacoes #public-review-count.live-count-card>span:first-child{font-size:25px!important;}
+#avaliacoes #public-review-count strong{font-size:1.35rem!important;}
+#avaliacoes #public-review-count small{white-space:normal!important;font-size:.78rem!important;line-height:1.25!important;}
+#avaliacoes .reviews-toolbar>#open-public-review,
+#avaliacoes .reviews-toolbar>#open-stock-request{
+  width:100%!important;min-width:0!important;min-height:64px!important;
+  box-sizing:border-box!important;padding:12px 14px!important;
+  white-space:normal!important;line-height:1.25!important;font-size:14px!important;
+}
+#avaliacoes .reviews-carousel-note{margin:0 0 18px!important;line-height:1.5!important;}
+.stock-request-modal-card{
+  width:min(560px,calc(100vw - 32px))!important;
+  max-width:560px!important;max-height:88dvh!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  box-sizing:border-box!important;padding:clamp(20px,4vw,30px)!important;
+  border:1px solid rgba(83,157,255,.42)!important;
+  border-radius:24px!important;
+  background:linear-gradient(155deg,#071a39 0%,#06142d 58%,#041126 100%)!important;
+  box-shadow:0 24px 70px rgba(0,0,0,.48),0 0 28px rgba(35,119,255,.12)!important;
+}
+.stock-request-modal-card .modal-header{
+  display:block!important;width:100%!important;box-sizing:border-box!important;
+  padding:0 0 18px!important;margin:0 0 20px!important;
+  border-bottom:1px solid rgba(104,165,255,.18)!important;
+  background:transparent!important;
+}
+.stock-request-modal-card .modal-header .eyebrow{
+  margin:0 0 9px!important;color:#83bdff!important;
+  font-size:11px!important;letter-spacing:.16em!important;
+}
+.stock-request-modal-card .modal-header h2{
+  margin:0!important;color:#f3f7ff!important;
+  font-size:clamp(22px,5vw,29px)!important;line-height:1.2!important;
+  overflow-wrap:anywhere!important;
+}
+.stock-request-modal-card .checkout-content,
+.stock-request-modal-card .guest-review-content{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  box-sizing:border-box!important;padding:0!important;
+}
+.stock-request-modal-card .guest-review-hero{
+  padding:0 0 22px!important;margin:0!important;text-align:center!important;
+}
+.stock-request-modal-card .guest-review-hero .eyebrow{
+  margin:0 0 8px!important;color:#82baff!important;
+  font-size:11px!important;letter-spacing:.15em!important;
+}
+.stock-request-modal-card .guest-review-hero h3{
+  margin:0 auto 10px!important;max-width:420px!important;
+  color:#f3f7ff!important;font-size:clamp(21px,4.8vw,26px)!important;
+  line-height:1.25!important;
+}
+.stock-request-modal-card .guest-review-hero p:not(.eyebrow){
+  max-width:440px!important;margin:0 auto!important;
+  color:#b9cce8!important;font-size:14px!important;line-height:1.65!important;
+}
+.stock-request-modal-card .guest-review-form{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  gap:16px!important;width:100%!important;min-width:0!important;
+}
+.stock-request-modal-card .guest-review-form label{
+  display:grid!important;gap:8px!important;min-width:0!important;
+  color:#eaf2ff!important;font-size:14px!important;line-height:1.4!important;
+}
+.stock-request-modal-card .guest-review-form input,
+.stock-request-modal-card .guest-review-form textarea{
+  display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  box-sizing:border-box!important;margin:0!important;
+  border:1px solid rgba(91,157,255,.42)!important;border-radius:14px!important;
+  background:rgba(3,15,37,.88)!important;color:#f2f7ff!important;
+  font:inherit!important;padding:14px 15px!important;
+}
+.stock-request-modal-card .guest-review-form input{min-height:52px!important;}
+.stock-request-modal-card .guest-review-form textarea{
+  min-height:140px!important;resize:vertical!important;line-height:1.55!important;
+}
+.stock-request-modal-card .guest-review-form input::placeholder,
+.stock-request-modal-card .guest-review-form textarea::placeholder{color:#829fc9!important;opacity:1!important;}
+.stock-request-modal-card .guest-review-form input:focus,
+.stock-request-modal-card .guest-review-form textarea:focus{
+  outline:none!important;border-color:#72baff!important;
+  box-shadow:0 0 0 3px rgba(63,145,255,.15)!important;
+}
+.stock-request-modal-card .guest-review-form button{
+  width:100%!important;min-height:52px!important;margin:0!important;
+  border-radius:14px!important;font-size:14px!important;font-weight:800!important;
+}
+.stock-request-modal-card .guest-review-form #stock-request-submit{
+  background:linear-gradient(100deg,#1765ed,#0787f5)!important;
+  box-shadow:0 8px 22px rgba(12,103,235,.22)!important;
+}
+.stock-request-modal-card .guest-review-form #stock-request-close{
+  background:rgba(205,225,248,.96)!important;color:#102b50!important;
+  border:1px solid rgba(255,255,255,.4)!important;
+}
+@media(max-width:560px){
+  #avaliacoes .reviews-toolbar{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    gap:10px!important;padding:14px!important;
+  }
+  #avaliacoes #public-review-count.live-count-card{
+    grid-column:1/-1!important;justify-content:flex-start!important;
+    min-height:58px!important;padding:11px 15px!important;
+  }
+  #avaliacoes .reviews-toolbar>#open-public-review,
+  #avaliacoes .reviews-toolbar>#open-stock-request{
+    min-height:58px!important;padding:10px 9px!important;font-size:13px!important;
+  }
+  .stock-request-modal-card{
+    width:calc(100vw - 28px)!important;max-height:86dvh!important;
+    padding:21px 18px!important;border-radius:21px!important;
+  }
+  .stock-request-modal-card .modal-header{padding-bottom:15px!important;margin-bottom:17px!important;}
+  .stock-request-modal-card .guest-review-hero{padding-bottom:19px!important;}
+  .stock-request-modal-card .guest-review-form{gap:14px!important;}
+  .stock-request-modal-card .guest-review-form textarea{min-height:126px!important;}
+}
