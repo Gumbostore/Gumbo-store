@@ -862,6 +862,11 @@
           <p>Moderar avaliações enviadas pelos clientes.</p>
         </button>
 
+        <button class="admin-option" id="stock-requests-option">
+          <strong>📦 Pedidos de estoque</strong>
+          <p>Ver sugestões privadas de itens enviadas pelos clientes.</p>
+        </button>
+
       </div>
 
 
@@ -1493,6 +1498,20 @@
     </div>
 
 
+    <!-- PEDIDOS DE ESTOQUE -->
+    <div id="stock-requests-section" class="hidden">
+      <div class="section-header">
+        <div>
+          <button class="back-admin" id="back-stock-requests-dashboard">← Voltar ao painel</button>
+          <p class="eyebrow" style="margin-top:18px">SUGESTÕES DOS CLIENTES</p>
+          <h2>📦 Pedidos de estoque</h2>
+          <p>Solicitações privadas. Somente a equipe administrativa pode visualizar e excluir.</p>
+        </div>
+        <button class="small-button" id="refresh-stock-requests-button">🔄 Atualizar</button>
+      </div>
+      <div id="stock-requests-list" class="products-list"><p>Carregando solicitações...</p></div>
+    </div>
+
     <!-- AVALIAÇÕES -->
     <div id="reviews-section" class="hidden">
 
@@ -1678,7 +1697,10 @@ const sections = {
     document.querySelector("#promotion-section"),
 
   reviews:
-    document.querySelector("#reviews-section")
+    document.querySelector("#reviews-section"),
+
+  stockRequests:
+    document.querySelector("#stock-requests-section")
 };
 
 
@@ -2182,12 +2204,20 @@ document
   );
 
 
+document
+  .querySelector("#stock-requests-option")
+  .addEventListener("click", async () => {
+    showSection("stockRequests");
+    await loadStockRequests();
+  });
+
 [
   "#back-products-dashboard",
   "#back-orders-dashboard",
   "#back-service-dashboard",
   "#back-promotion-dashboard",
-  "#back-reviews-dashboard"
+  "#back-reviews-dashboard",
+  "#back-stock-requests-dashboard"
 ].forEach(selector => {
 
   document
@@ -4569,6 +4599,43 @@ document
    AVALIAÇÕES
 ========================================================= */
 
+async function loadStockRequests() {
+  const list = document.querySelector("#stock-requests-list");
+  if (!list) return;
+  list.innerHTML = "<p>Carregando pedidos de estoque...</p>";
+  const { data, error } = await supabaseClient.from("stock_requests")
+    .select("id,tiktok_username,requested_item,message,created_at")
+    .order("created_at", { ascending: false }).limit(200);
+  if (error) {
+    console.error("Erro ao carregar pedidos de estoque:", error);
+    list.innerHTML = `<p class="message error">Não foi possível carregar. Confira se executou o SQL de pedidos de estoque. (${escapeAdminText(error.message)})</p>`;
+    return;
+  }
+  if (!data?.length) {
+    list.innerHTML = '<div class="empty-products"><div style="font-size:40px">📦</div><p>Nenhum pedido de estoque recebido ainda.</p></div>';
+    return;
+  }
+  list.innerHTML = data.map(request => {
+    const username = String(request.tiktok_username || "").replace(/^@+/, "");
+    const profile = `https://www.tiktok.com/@${encodeURIComponent(username)}`;
+    const date = request.created_at ? new Date(request.created_at).toLocaleString("pt-BR") : "Data não informada";
+    return `<article class="product-card stock-request-admin-card"><div class="product-info">
+      <h3>${escapeAdminText(request.requested_item || "Item não informado")}</h3>
+      <p><strong>TikTok:</strong> <a href="${escapeAdminText(profile)}" target="_blank" rel="noopener noreferrer">@${escapeAdminText(username)}</a></p>
+      <p><strong>Mensagem:</strong> ${escapeAdminText(request.message || "Sem mensagem adicional.")}</p>
+      <small>Recebido em ${escapeAdminText(date)}</small>
+      <div class="product-actions"><button type="button" class="small-button danger-button" data-stock-request-delete="${escapeAdminText(request.id)}">Excluir solicitação</button></div>
+    </div></article>`;
+  }).join("");
+  list.querySelectorAll("[data-stock-request-delete]").forEach(button => button.addEventListener("click", async () => {
+    if (!confirm("Excluir esta solicitação de estoque? Essa ação não pode ser desfeita.")) return;
+    button.disabled = true;
+    const { error: deleteError } = await supabaseClient.from("stock_requests").delete().eq("id", button.dataset.stockRequestDelete);
+    if (deleteError) { alert("Não foi possível excluir a solicitação: " + deleteError.message); button.disabled = false; return; }
+    await loadStockRequests();
+  }));
+}
+
 async function loadReviews(){
 
   const list =
@@ -4828,6 +4895,10 @@ async function deleteReview(reviewId){
   await loadReviews();
 }
 
+
+document
+  .querySelector("#refresh-stock-requests-button")
+  .addEventListener("click", loadStockRequests);
 
 document
   .querySelector(

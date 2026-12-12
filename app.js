@@ -2096,6 +2096,78 @@ async function loadGumboAds(options = {}) {
 })();
 
 
+
+
+// PEDIDOS DE ESTOQUE — solicitação privada enviada diretamente ao painel ADM.
+function ensureStockRequestModal() {
+  let modal = $("#stock-request-modal");
+  if (modal) return modal;
+  modal = document.createElement("div");
+  modal.className = "modal-shell hidden";
+  modal.id = "stock-request-modal";
+  modal.setAttribute("aria-hidden", "true");
+  modal.setAttribute("role", "dialog");
+  modal.setAttribute("aria-modal", "true");
+  modal.innerHTML = `
+    <div class="modal-backdrop" id="stock-request-backdrop"></div>
+    <div class="modal-card review-modal-card stock-request-modal-card">
+      <div class="modal-header"><div><p class="eyebrow">GUMBO STORE 💙🐱</p><h2>Peça um item para nosso estoque</h2></div></div>
+      <div class="checkout-content guest-review-content">
+        <div class="guest-review-hero"><p class="eyebrow">SUA SUGESTÃO É PRIVADA</p><h3>O que você gostaria de encontrar por aqui?</h3><p>Conte qual item, set ou produto você gostaria que a Gumbo Store trouxesse. Sua sugestão será enviada diretamente para nossa equipe.</p></div>
+        <form id="stock-request-form" class="guest-review-form">
+          <label><span class="field-label-icon">@ Seu usuário do TikTok (obrigatório)</span><input id="stock-request-tiktok" type="text" maxlength="40" placeholder="@seuusuario" autocomplete="off" required></label>
+          <label><span class="field-label-icon">📦 Item ou set desejado</span><input id="stock-request-item" type="text" maxlength="120" placeholder="Ex.: set X, marreta Y, faca Z" required></label>
+          <label><span class="field-label-icon">💬 Sua mensagem</span><textarea id="stock-request-message" rows="4" maxlength="1000" placeholder="Se quiser, conte mais detalhes sobre o que gostaria que trouxéssemos..."></textarea></label>
+          <p class="checkout-message" id="stock-request-feedback" aria-live="polite"></p>
+          <button type="submit" class="primary-button full" id="stock-request-submit">Enviar pedido de estoque 💙</button>
+          <button type="button" class="secondary-button full" id="stock-request-close">Fechar</button>
+        </form>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+  const close = () => closePanel(modal);
+  $("#stock-request-close")?.addEventListener("click", close);
+  $("#stock-request-backdrop")?.addEventListener("click", close);
+  document.addEventListener("keydown", event => { if (event.key === "Escape" && modal.classList.contains("open")) close(); });
+  $("#stock-request-form")?.addEventListener("submit", async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const button = $("#stock-request-submit");
+    const feedback = $("#stock-request-feedback");
+    const username = String($("#stock-request-tiktok")?.value || "").trim().replace(/^@+/, "");
+    const item = String($("#stock-request-item")?.value || "").trim();
+    const message = String($("#stock-request-message")?.value || "").trim();
+    if (!username || !item) { setMessage(feedback, "Preencha seu @ do TikTok e o item desejado.", "error"); return; }
+    if (!/^[A-Za-z0-9._]{2,40}$/.test(username)) { setMessage(feedback, "Confira seu @ do TikTok. Use apenas letras, números, ponto ou underline.", "error"); return; }
+    if (item.length < 2) { setMessage(feedback, "Informe o nome do item ou set desejado.", "error"); return; }
+    button.disabled = true; button.textContent = "Enviando...";
+    const { error } = await supabaseClient.from("stock_requests").insert({ tiktok_username: username, requested_item: item, message: message || null });
+    if (error) {
+      console.error("Erro ao enviar pedido de estoque:", error);
+      setMessage(feedback, "Não foi possível enviar agora. Tente novamente em instantes.", "error");
+      button.disabled = false; button.textContent = "Enviar pedido de estoque 💙";
+      return;
+    }
+    form.reset();
+    setMessage(feedback, "Pedido enviado! Obrigado pela sugestão. 💙", "success");
+    toast("Pedido de estoque enviado! 💙");
+    window.setTimeout(() => closePanel(modal), 1100);
+  });
+  return modal;
+}
+
+document.querySelector("#open-stock-request")?.addEventListener("click", () => {
+  const modal = ensureStockRequestModal();
+  const form = document.querySelector("#stock-request-form");
+  form?.reset();
+  const feedback = document.querySelector("#stock-request-feedback");
+  if (feedback) setMessage(feedback, "", "");
+  const button = document.querySelector("#stock-request-submit");
+  if (button) { button.disabled = false; button.textContent = "Enviar pedido de estoque 💙"; }
+  openPanel(modal);
+});
+
+
 // O botão público abre o painel completo de avaliação, com @ obrigatório.
 document.querySelector("#open-public-review")?.addEventListener("click", () => {
   const modal = ensureGuestReviewModal();
