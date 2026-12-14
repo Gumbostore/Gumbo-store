@@ -11716,3 +11716,27 @@ body.theme-light .guest-review-form input#guest-review-tiktok::placeholder{color
   .gumbo-delivery-deadline strong{font-size:12px}
   .gumbo-delivery-deadline p{font-size:13px}
 }
+
+
+/* GUMBO STORE V8.15 — título do catálogo com mais presença */
+.catalog-section>.catalog-intro>.catalog-main-title{
+  display:inline-block!important;
+  position:relative!important;
+  padding:0 8px 13px!important;
+  font-family:Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif!important;
+  font-size:clamp(48px,7vw,68px)!important;
+  font-weight:1000!important;
+  letter-spacing:.045em!important;
+  line-height:1!important;
+  color:#f7fcff!important;
+  -webkit-text-stroke:1px rgba(130,207,255,.42);
+  text-shadow:0 2px 0 #28628f,0 5px 0 rgba(13,48,83,.9),0 0 16px rgba(62,174,255,.55),0 0 34px rgba(42,133,255,.28)!important;
+}
+.catalog-section>.catalog-intro>.catalog-main-title:after{
+  content:"";position:absolute;left:18%;right:18%;bottom:0;height:4px;border-radius:99px;
+  background:linear-gradient(90deg,transparent,#55c9ff 18%,#d9f5ff 50%,#55c9ff 82%,transparent);
+  box-shadow:0 0 14px rgba(75,190,255,.7);
+}
+@media(max-width:620px){
+ .catalog-section>.catalog-intro>.catalog-main-title{font-size:clamp(44px,12vw,56px)!important;padding-bottom:11px!important;}
+}
