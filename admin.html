@@ -828,7 +828,7 @@
         <button class="admin-option" id="products-option">
           <strong>📦 Produtos</strong>
           <p>
-            Adicionar, editar e configurar descontos individuais por marreta.
+            Adicionar e editar facas e armas de Murder Mystery 2.
           </p>
         </button>
 
@@ -852,7 +852,7 @@
         <button class="admin-option" id="promotion-option">
           <strong>🏷️ Promoções</strong>
           <p>
-            Desconto global e descontos individuais por marreta.
+            Gerenciar promoções dos itens de Murder Mystery 2.
           </p>
         </button>
 
@@ -906,7 +906,7 @@
           </h2>
 
           <p>
-            Gerencie marretas do Flee the Facility e facas/armas do Murder Mystery 2.
+            Gerencie exclusivamente facas e armas do Murder Mystery 2.
           </p>
 
         </div>
@@ -928,7 +928,7 @@
       >
 
         <h3 id="form-title">
-          Adicionar marreta
+          Adicionar item MM2
         </h3>
 
 
@@ -936,11 +936,8 @@
 
           <div class="form-field full">
             <label for="product-game">Jogo</label>
-            <select id="product-game">
-              <option value="ftf">Flee the Facility — Marretas</option>
-              <option value="mm2">Murder Mystery 2 — Facas e armas</option>
-            </select>
-            <small>O jogo escolhido separa automaticamente o item no catálogo e define as orientações de entrega.</small>
+            <select id="product-game" disabled><option value="mm2" selected>Murder Mystery 2 — Facas e armas</option></select>
+            <small>Todos os produtos cadastrados nesta loja pertencem ao Murder Mystery 2.</small>
           </div>
 
           <div class="form-field full">
@@ -982,7 +979,7 @@
             </div>
           </div>
 
-          <div class="form-field">
+          <div class="form-field" hidden>
             <label>Evento (opcional)</label>
             <input id="product-event" type="hidden" value="">
             <div class="event-choice" id="product-event-choice" role="group" aria-label="Escolher evento">
@@ -1123,7 +1120,7 @@
             class="primary-button"
             id="save-product-button"
           >
-            Salvar marreta
+            Salvar item MM2
           </button>
 
 
@@ -1179,10 +1176,8 @@
         </label>
       </div>
 
-      <div class="admin-game-tabs" id="admin-product-game-tabs" role="group" aria-label="Filtrar produtos por jogo">
-        <button type="button" class="is-active" data-admin-product-game="all" aria-pressed="true">Todos</button>
-        <button type="button" data-admin-product-game="ftf" aria-pressed="false">🔨 Flee the Facility</button>
-        <button type="button" data-admin-product-game="mm2" aria-pressed="false">🗡️ Murder Mystery 2</button>
+      <div class="admin-game-tabs mm2-admin-heading" id="admin-product-game-tabs" aria-label="Produtos Murder Mystery 2">
+        <button type="button" class="is-active" data-admin-product-game="mm2" aria-pressed="true">🗡️ Murder Mystery 2</button>
       </div>
 
       <div
@@ -1346,10 +1341,6 @@
       <div class="settings-box" id="catalog-availability-settings">
         <h3>Disponibilidade dos catálogos</h3>
         <p class="setting-description">Ative ou bloqueie cada jogo independentemente. O bloqueio aparece para os clientes e impede novos pedidos daquele catálogo.</p>
-        <div class="settings-status" style="margin-top:14px;">
-          <div><strong>🔨 Flee the Facility</strong><p class="setting-description" id="catalog-ftf-status">Carregando...</p></div>
-          <button class="primary-button" id="toggle-catalog-ftf" type="button">Carregando...</button>
-        </div>
         <div class="settings-status" style="margin-top:12px;">
           <div><strong>🗡️ Murder Mystery 2</strong><p class="setting-description" id="catalog-mm2-status">Carregando...</p></div>
           <button class="primary-button" id="toggle-catalog-mm2" type="button">Carregando...</button>
@@ -1422,10 +1413,7 @@
 
           <div class="form-field">
             <label for="discount-game">Jogo da promoção</label>
-            <select id="discount-game">
-              <option value="ftf">Flee the Facility</option>
-              <option value="mm2">Murder Mystery 2</option>
-            </select>
+            <select id="discount-game" disabled><option value="mm2" selected>Murder Mystery 2</option></select>
           </div>
 
           <div class="form-field">
@@ -2278,8 +2266,8 @@ function syncProductGameFields() {
   if (categoryLabel) categoryLabel.textContent = isMm2 ? "Categoria MM2" : "Raridade FTF";
   const nameLabel = document.querySelector('label[for="product-name"]');
   if (nameLabel) nameLabel.textContent = isMm2 ? "Nome da faca ou arma" : "Nome da marreta";
-  if (formTitle) formTitle.textContent = isMm2 ? (editingProductId ? "Editar item MM2" : "Adicionar item MM2") : (editingProductId ? "Editar marreta" : "Adicionar marreta");
-  if (saveProductButton) saveProductButton.textContent = editingProductId ? "Salvar alterações" : (isMm2 ? "Salvar item MM2" : "Salvar marreta");
+  if (formTitle) formTitle.textContent = isMm2 ? (editingProductId ? "Editar item MM2" : "Adicionar item MM2") : (editingProductId ? "Editar marreta" : "Adicionar item MM2");
+  if (saveProductButton) saveProductButton.textContent = editingProductId ? "Salvar alterações" : (isMm2 ? "Salvar item MM2" : "Salvar item MM2");
 }
 productGame?.addEventListener("change", syncProductGameFields);
 
@@ -2437,7 +2425,7 @@ function setupAdminSearch(inputSelector, listSelector, itemSelector, emptyMessag
 
 setupAdminSearch("#products-search", "#products-list", ".product-admin-item", "Nenhum produto corresponde à sua busca.");
 document.querySelector("#show-inactive-products")?.addEventListener("change", loadProducts);
-let adminProductGameFilter = "all";
+let adminProductGameFilter = "mm2";
 document.querySelectorAll("[data-admin-product-game]").forEach(button => button.addEventListener("click", () => {
   adminProductGameFilter = button.dataset.adminProductGame || "all";
   document.querySelectorAll("[data-admin-product-game]").forEach(tab => {
@@ -2463,7 +2451,7 @@ function openProductForm(product=null){
   if(product){
 
     editingProductId = product.id;
-    productGame.value = String(product.game || "ftf").toLowerCase() === "mm2" ? "mm2" : "ftf";
+    productGame.value = "mm2";
     syncProductGameFields();
 
     formTitle.textContent = productGame.value === "mm2" ? "Editar item MM2" : "Editar marreta";
@@ -2513,10 +2501,10 @@ function openProductForm(product=null){
   }else{
 
     editingProductId = null;
-    productGame.value = "ftf";
+    productGame.value = "mm2";
     syncProductGameFields();
 
-    formTitle.textContent = "Adicionar marreta";
+    formTitle.textContent = "Adicionar item MM2";
 
     productName.value = "";
 
@@ -2547,7 +2535,7 @@ function openProductForm(product=null){
       true;
 
     saveProductButton.textContent =
-      "Salvar marreta";
+      "Salvar item MM2";
 
   }
 
@@ -2565,7 +2553,7 @@ function closeProductForm(){
   productForm.classList.add("hidden");
 
   editingProductId = null;
-  productGame.value = "ftf";
+  productGame.value = "mm2";
   if (productMm2ServerUrl) productMm2ServerUrl.value = "";
   syncProductGameFields();
 
@@ -2594,7 +2582,7 @@ function closeProductForm(){
     true;
 
   saveProductButton.textContent =
-    "Salvar marreta";
+    "Salvar item MM2";
 
 }
 
@@ -2661,7 +2649,7 @@ async function loadProducts(){
 
 
   const allProducts = data || [];
-  const products = allProducts.filter(product => adminProductGameFilter === "all" || String(product.game || "ftf").toLowerCase() === adminProductGameFilter);
+  const products = allProducts.filter(product => String(product.game || "").toLowerCase() === "mm2");
 
   productsCount.textContent =
     `${products.length} produto(s) neste filtro · ${allProducts.length} no total.`;
@@ -2720,7 +2708,7 @@ async function loadProducts(){
     const name =
       document.createElement("strong");
 
-    name.textContent = `${String(product.game || "ftf").toLowerCase() === "mm2" ? "🗡️ MM2 · " : "🔨 FTF · "}${product.name || "Sem nome"}`;
+    name.textContent = `🗡️ MM2 · ${product.name || "Sem nome"}`;
 
 
     const meta =
@@ -3019,8 +3007,8 @@ if (!Number.isInteger(stockValue) || stockValue < 0) {
         purchase_cost: purchaseCost,
 
         category: productGame.value === "mm2" ? (productCategory.value || "Godly") : category,
-        game: productGame.value === "mm2" ? "mm2" : "ftf",
-        event_name: productGame.value === "mm2" ? null : (document.getElementById("product-event")?.value || null),
+        game: "mm2",
+        event_name: null,
 
         image:
           image || null,
@@ -3099,7 +3087,7 @@ if (!Number.isInteger(stockValue) || stockValue < 0) {
       saveProductButton.textContent =
         editing
           ? "Salvar alterações"
-          : (productGame.value === "mm2" ? "Salvar item MM2" : "Salvar marreta");
+          : (productGame.value === "mm2" ? "Salvar item MM2" : "Salvar item MM2");
 
     }
 
@@ -4362,7 +4350,7 @@ async function loadPromotion(){
   }
 
 
-  const game = document.querySelector("#discount-game")?.value === "mm2" ? "mm2" : "ftf";
+  const game = "mm2";
   discountPercent.value = data?.[`discount_percent_${game}`] ?? 0;
   discountActive.checked = Boolean(data?.[`discount_active_${game}`]);
   const discountEventSelect = document.querySelector("#discount-event");
@@ -4377,7 +4365,7 @@ async function loadPromotion(){
 
 
 document.querySelector("#discount-game")?.addEventListener("change", () => {
-  const game = document.querySelector("#discount-game").value === "mm2" ? "mm2" : "ftf";
+  const game = "mm2";
   const eventField = document.querySelector("#discount-event")?.closest(".form-field");
   if (eventField) eventField.hidden = game === "mm2";
   loadPromotion();
@@ -4427,9 +4415,9 @@ document
         await supabaseClient
           .from("store_settings")
           .update({
-            [document.querySelector("#discount-game")?.value === "mm2" ? "discount_percent_mm2" : "discount_percent_ftf"]: percent,
-            [document.querySelector("#discount-game")?.value === "mm2" ? "discount_active_mm2" : "discount_active_ftf"]: active,
-            [document.querySelector("#discount-game")?.value === "mm2" ? "discount_event_mm2" : "discount_event_ftf"]: document.querySelector("#discount-game")?.value === "mm2" ? null : (document.querySelector("#discount-event")?.value || null),
+            discount_percent_mm2: percent,
+            discount_active_mm2: active,
+            discount_event_mm2: null,
             updated_at: new Date().toISOString()
           })
           .eq(

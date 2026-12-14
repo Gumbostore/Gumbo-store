@@ -11687,3 +11687,32 @@ body.theme-light .guest-review-form input#guest-review-tiktok::placeholder{color
 #stock-requests-section .stock-request-admin-actions{margin-top:2px;padding-top:4px}
 #stock-requests-section .stock-request-admin-actions .danger-button{min-height:40px;padding:9px 14px;border-radius:11px;font-size:12px}
 @media(max-width:560px){#stock-requests-section .section-header{align-items:stretch;gap:14px}#stock-requests-section #refresh-stock-requests-button{width:100%}#stock-requests-section .stock-request-admin-card{padding:16px;border-radius:18px}#stock-requests-section .stock-request-admin-date{flex-basis:100%;margin:0;text-align:left}#stock-requests-section .stock-request-admin-info h3{font-size:17px}}
+
+/* GUMBO STORE — catálogo exclusivo Murder Mystery 2 */
+.mm2-only{display:flex;justify-content:center;}
+.mm2-only .gumbo-game-tab{width:min(100%,520px);cursor:default;}
+#rarity-choice,.event-choice,.event-filter-option{display:none!important;}
+#admin-product-game-tabs button[data-admin-product-game="all"],
+#admin-product-game-tabs button[data-admin-product-game="ftf"],
+#toggle-catalog-ftf,#catalog-ftf-status{display:none!important;}
+
+
+/* Aviso destacado de prazo de entrega — GUMBO STORE */
+.gumbo-delivery-deadline{
+  display:flex;align-items:center;gap:14px;
+  width:min(100% - 28px,1080px);margin:18px auto 22px;
+  padding:17px 20px;border:2px solid #f0bd45;border-radius:16px;
+  background:linear-gradient(110deg,rgba(240,189,69,.19),rgba(11,38,75,.96));
+  box-shadow:0 0 0 3px rgba(240,189,69,.09),0 8px 24px rgba(0,0,0,.22);
+  color:#fff4d1;position:relative;z-index:1;
+}
+.gumbo-delivery-deadline-icon{font-size:30px;line-height:1;flex:0 0 auto}
+.gumbo-delivery-deadline strong{display:block;color:#ffd66f;font-size:14px;font-weight:900;letter-spacing:.055em;margin-bottom:5px}
+.gumbo-delivery-deadline p{margin:0;color:#f5f7ff;font-size:14px;line-height:1.5}
+.gumbo-delivery-deadline p b{color:#ffe08a;font-weight:900}
+@media(max-width:560px){
+  .gumbo-delivery-deadline{width:calc(100% - 24px);margin:14px auto 18px;padding:15px 14px;gap:11px;border-radius:14px}
+  .gumbo-delivery-deadline-icon{font-size:26px}
+  .gumbo-delivery-deadline strong{font-size:12px}
+  .gumbo-delivery-deadline p{font-size:13px}
+}

@@ -41,7 +41,7 @@ export function loadCart() {
         image: item.image
           ? String(item.image)
           : "",
-        game: String(item.game || "ftf").toLowerCase() === "mm2" ? "mm2" : "ftf",
+        game: "mm2",
         qty: Math.max(
           1,
           Math.floor(
@@ -124,7 +124,7 @@ export function addToCart(product) {
         product.image
           ? String(product.image)
           : "",
-      game: String(product.game || "ftf").toLowerCase() === "mm2" ? "mm2" : "ftf",
+      game: "mm2",
       qty: 1
     });
   }

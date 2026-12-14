@@ -60,7 +60,7 @@ let storeSettings = {
 };
 let currentEventFilter = "";
 let currentCategory = "Todas";
-let currentGame = "ftf";
+let currentGame = "mm2";
 let currentSearch = "";
 let currentSort = "popular";
 let currentReviewSort = "recent";
@@ -409,11 +409,11 @@ async function loadProducts() {
 }
 
 function getFilteredProducts() {
-  let result = [...products].filter(p => String(p.game || "ftf").toLowerCase() === currentGame);
+  let result = [...products].filter(p => String(p.game || "ftf").toLowerCase() === "mm2");
   if (currentCategory !== "Todas") {
     result = result.filter(p => String(p.category || "").toLowerCase() === currentCategory.toLowerCase());
   }
-  if (currentGame === "ftf" && currentEventFilter) result = result.filter(p => String(p.event_name || "") === currentEventFilter);
+
   if (currentSearch) {
     const q = currentSearch.toLowerCase();
     result = result.filter(p => String(p.name || "").toLowerCase().includes(q) || String(p.category || "").toLowerCase().includes(q));
@@ -430,7 +430,8 @@ function getFilteredProducts() {
 }
 
 function renderCatalog() {
-  const gameEnabled = storeSettings[`catalog_enabled_${currentGame}`] !== false;
+  currentGame = "mm2";
+  const gameEnabled = storeSettings.catalog_enabled_mm2 !== false;
   const notice = $("#catalog-blocked-notice");
   const blockedTitle = $("#catalog-blocked-title");
   const blockedDescription = $("#catalog-blocked-description");
@@ -456,7 +457,7 @@ function renderCatalog() {
   catalogVisibleLimit = Math.min(10, catalogDisplayProducts.length);
   renderProducts(catalogDisplayProducts.slice(0, catalogVisibleLimit));
   const grid = $("#product-grid");
-  // Carrega mais 10 marretas quando o cliente rola dentro do painel do catálogo.
+  // Carrega mais 10 itens quando o cliente rola dentro do painel do catálogo.
   if (grid && !catalogScrollBound) {
     grid.addEventListener("scroll", () => {
       if (catalogVisibleLimit >= catalogDisplayProducts.length) return;
@@ -519,7 +520,7 @@ function renderFavoritesPanel() {
   if (!container) return;
   const favorites = products.filter(p => isFavorite(p.id));
   if (!favorites.length) {
-    container.innerHTML = `<div class="empty-panel"><strong>Nenhum favorito ainda.</strong><p>Toque no coração de uma marreta para adicioná-la aos favoritos.</p></div>`;
+    container.innerHTML = `<div class="empty-panel"><strong>Nenhum favorito ainda.</strong><p>Toque no coração de um item para adicioná-lo aos favoritos.</p></div>`;
     return;
   }
   container.innerHTML = favorites.map(product => `
@@ -588,7 +589,7 @@ function renderCheckout() {
   const total = cart.reduce((sum,item) => sum + (Number(item.price)||0)*(Number(item.qty)||0), 0);
   if ($("#checkout-total")) $("#checkout-total").textContent = money(total);
   if ($("#checkout-pix-key")) $("#checkout-pix-key").textContent = storeSettings.pix_key || "Pix indisponível";
-  const checkoutGame = cart.some(item => item.game === "mm2") ? "mm2" : "ftf";
+  const checkoutGame = "mm2";
   const deliverySummary = $("#checkout-delivery-summary");
   const deliveryDescription = $("#checkout-delivery-description");
   const deliveryLink = $("#checkout-delivery-link");
@@ -597,7 +598,7 @@ function renderCheckout() {
     if (deliveryDescription) deliveryDescription.textContent = "Por segurança, o link do servidor privado será liberado somente depois que o pagamento for confirmado.";
     if (deliveryLink) { deliveryLink.href = "#"; deliveryLink.classList.add("hidden"); deliveryLink.textContent = "O link será liberado após a confirmação do pagamento"; }
   } else {
-    if (deliverySummary) deliverySummary.innerHTML = "🔨 Entrega Flee the Facility <span>Saiba mais</span>";
+    if (deliverySummary) deliverySummary.innerHTML = "🗡️ Entrega Murder Mystery 2 <span>Saiba mais</span>";
     if (deliveryDescription) deliveryDescription.textContent = "O perfil do bot de entrega será apresentado depois que o pagamento for confirmado.";
     if (deliveryLink) { deliveryLink.href = "#"; deliveryLink.classList.add("hidden"); deliveryLink.textContent = "O bot será liberado após a confirmação do pagamento"; }
   }
@@ -612,8 +613,7 @@ function renderCheckout() {
 async function openCheckout() {
   const cart = loadCart();
   if (!cart.length) return toast("Adicione pelo menos um produto ao carrinho.");
-  if (cart.some(item => storeSettings[`catalog_enabled_${String(item.game || "ftf").toLowerCase() === "mm2" ? "mm2" : "ftf"}`] === false)) return toast("Um dos catálogos do seu carrinho está temporariamente indisponível.", "error");
-  if (cart.some(item => (item.game || "ftf") !== (cart[0].game || "ftf"))) return toast("Separe os produtos por jogo: não é possível finalizar FTF e MM2 no mesmo pedido.", "error");
+  if (storeSettings.catalog_enabled_mm2 === false) return toast("O catálogo está temporariamente indisponível.", "error");
   if (!storeSettings.online) return toast("O atendimento está offline no momento.");
   // Uma nova sessão de checkout invalida respostas antigas de pedidos anteriores.
   guestOrderSessionToken += 1;
@@ -700,7 +700,7 @@ async function createGuestOrder() {
   if (!storeSettings.online) return setMessage($("#checkout-message"), "A loja está offline no momento.", "error");
   const cart = loadCart();
   if (!cart.length) return setMessage($("#checkout-message"), "Seu carrinho está vazio.", "error");
-  if (cart.some(item => storeSettings[`catalog_enabled_${String(item.game || "ftf").toLowerCase() === "mm2" ? "mm2" : "ftf"}`] === false)) return setMessage($("#checkout-message"), "Este catálogo está temporariamente indisponível. Remova os itens bloqueados do carrinho.", "error");
+  if (storeSettings.catalog_enabled_mm2 === false) return setMessage($("#checkout-message"), "O catálogo está temporariamente indisponível.", "error");
   const items = cart.map(item => ({ product_id: item.id, quantity: Math.max(1, Math.floor(Number(item.qty)||1)) }));
   const button = $("#confirm-order-button");
   if (button) { button.disabled = true; button.textContent = "Preparando Pix..."; }
@@ -721,7 +721,7 @@ async function createGuestOrder() {
     sessionStorage.setItem("gumbo-cancel-cart-snapshot", JSON.stringify({ orderId:String(orderId), items:cart, total:cartTotal }));
   } catch (_) {}
   try { sessionStorage.setItem("gumbo-order-actions", JSON.stringify({orderId:String(orderId),copied:false,paid:false})); } catch (_) {}
-  try { const mm2Item=cart.find(item=>item.game==="mm2"); sessionStorage.setItem("gumbo-order-delivery-meta",JSON.stringify({orderId:String(orderId),game:mm2Item?"mm2":"ftf"})); } catch (_) {}
+  try { sessionStorage.setItem("gumbo-order-delivery-meta",JSON.stringify({orderId:String(orderId),game:"mm2"})); } catch (_) {}
   clearCart(); syncCartUI(); renderCart([]); stopQueuePreviewPolling();
   renderGuestPixPanel(orderId, Number.isFinite(total)?total:0, null);
   toast(`Pedido #${String(orderId).slice(0,8).toUpperCase()} criado. Faça o Pix e copie os dados do pedido.`);
@@ -1158,7 +1158,7 @@ async function renderGuestDeliveryPanel(order) {
       else if (linkData?.success === true) { isMm2 = true; serverUrl = String(linkData.url || ""); }
     } catch (linkError) { console.warn("Falha ao carregar o link privado MM2:", linkError); }
   }
-  const deliveryTitle = isMm2 ? "🗡️ ENTREGA MURDER MYSTERY 2" : "🔨 ENTREGA FLEE THE FACILITY";
+  const deliveryTitle = "🗡️ ENTREGA MURDER MYSTERY 2";
   const deliveryInstructions = isMm2
     ? (serverUrl ? `<a class="checkout-server-link" href="${escapeHtml(serverUrl)}" target="_blank" rel="noopener noreferrer">Entrar no servidor privado MM2 ↗</a><p style="margin-top:10px;">Abra o Roblox pelo link acima e aguarde as instruções da loja para concluir a entrega.</p>` : `<p>O link do servidor não foi recuperado nesta sessão. Entre em contato com o suporte antes de realizar qualquer outra ação.</p>`)
     : `<p>Use o perfil do bot de entrega da Gumbo Store para continuar. ${storeSettings.delivery_bot_url ? `<a class="checkout-server-link" href="${escapeHtml(storeSettings.delivery_bot_url)}" target="_blank" rel="noopener noreferrer">Abrir bot de entrega ↗</a>` : "O link do bot não está configurado; fale com o suporte."}</p><div><strong>🤖 Bot de entrega:</strong> ${escapeHtml(order.delivery_bot_username || "Não configurado")}</div>`;
@@ -1694,7 +1694,7 @@ function setupEvents() {
   $("#sort-select")?.addEventListener("change", e => { currentSort=e.target.value; renderCatalog(); });
   $("#clear-search-button")?.addEventListener("click", resetCatalogFilters);
   $$("[data-game]").forEach(button => button.addEventListener("click", () => {
-    const nextGame = button.dataset.game === "mm2" ? "mm2" : "ftf";
+    const nextGame = "mm2";
     if (nextGame === currentGame) return;
     currentGame = nextGame;
     currentCategory = "Todas";
@@ -1709,12 +1709,12 @@ function setupEvents() {
     if (categoryRow) categoryRow.innerHTML = rarityNames.map((name,index) => `<button type="button" class="category ${index===0?"active":""}" data-category="${escapeHtml(name)}">${escapeHtml(name)}</button>`).join("");
     $$(".category").forEach(category => category.addEventListener("click", () => { currentCategory=category.dataset.category||"Todas"; $$(".category").forEach(b=>b.classList.toggle("active",b===category)); renderCatalog(); }));
     const isMm2 = currentGame === "mm2";
-    const search = $("#search-input"); if (search) search.placeholder = isMm2 ? "Buscar faca, arma ou raridade..." : "Buscar marreta...";
+    const search = $("#search-input"); if (search) search.placeholder = "Buscar faca, arma ou raridade...";
     const catalogTitle = $("#catalog-title"); if (catalogTitle) catalogTitle.textContent = "CATALOGO";
-    const catalogSubtitle = $("#catalog-subtitle"); if (catalogSubtitle) catalogSubtitle.textContent = isMm2 ? "Facas e armas de Murder Mystery 2." : "Marretas de Flee the Facility.";
+    const catalogSubtitle = $("#catalog-subtitle"); if (catalogSubtitle) catalogSubtitle.textContent = "Facas e armas de Murder Mystery 2.";
     const emptyTitle = $("#catalog-empty-title"); if (emptyTitle) emptyTitle.textContent = "Nenhum item encontrado";
-    const loadingText = $("#catalog-loading-text"); if (loadingText) loadingText.textContent = isMm2 ? "Carregando itens de Murder Mystery 2..." : "Carregando marretas...";
-    const welcomeSubtitle = $("#welcome-subtitle"); if (welcomeSubtitle) welcomeSubtitle.textContent = isMm2 ? "Facas e armas para Murder Mystery 2." : "Encontre a marreta que combina com você.";
+    const loadingText = $("#catalog-loading-text"); if (loadingText) loadingText.textContent = "Carregando itens de Murder Mystery 2...";
+    const welcomeSubtitle = $("#welcome-subtitle"); if (welcomeSubtitle) welcomeSubtitle.textContent = "Facas e armas para Murder Mystery 2.";
     renderCatalog();
   }));
   $$(".category").forEach(button => button.addEventListener("click", () => { currentCategory=button.dataset.category||"Todas"; $$(".category").forEach(b=>b.classList.toggle("active", b===button)); renderCatalog(); }));
@@ -1731,15 +1731,15 @@ function setupEvents() {
   }));
   setupSortControl();
   const initialEventSection = $("#event-sort-section");
-  if (initialEventSection) initialEventSection.hidden = currentGame !== "ftf";
-  $$(".event-filter-option").forEach(b => b.hidden = currentGame !== "ftf");
+  if (initialEventSection) initialEventSection.hidden = true;
+  $$(".event-filter-option").forEach(b => b.hidden = true);
 
   document.addEventListener("click", async event => {
     const add = event.target.closest("[data-product-add]");
     if (add) {
       const product = products.find(p => String(p.id) === String(add.dataset.productAdd));
       if (!product) return;
-      const productGameCheck = String(product.game || "ftf").toLowerCase() === "mm2" ? "mm2" : "ftf";
+      const productGameCheck = "mm2";
       if (storeSettings[`catalog_enabled_${productGameCheck}`] === false) { toast("Este catálogo está temporariamente indisponível.", "error"); return; }
       const availableStock = Math.max(0, Math.floor((Number(product.stock) || 0) - (Number(product.stock_reserved) || 0)));
       if (product.out_of_stock || availableStock <= 0) {
@@ -1747,8 +1747,8 @@ function setupEvents() {
         return;
       }
       const cart=loadCart();
-      const productGame = String(product.game || "ftf").toLowerCase() === "mm2" ? "mm2" : "ftf";
-      if (cart.length && cart.some(item => (item.game || "ftf") !== productGame)) {
+      const productGame = "mm2";
+      if (cart.length && cart.some(item => (item.game || "mm2") !== productGame)) {
         toast("Seu carrinho só pode ter itens de um jogo por vez. Finalize ou limpe o carrinho antes de trocar de jogo.", "error");
         return;
       }
@@ -1760,7 +1760,7 @@ function setupEvents() {
       if(found) found.qty+=1;
       else cart.push({id:product.id,name:product.name,price:getProductPrice(product),original_price:Number(product.price)||0,discount_percent:getDiscountPercent(product),image:product.image||"",game:productGame,qty:1});
       localStorage.setItem("thoune-cart-v2", JSON.stringify(cart));
-      syncCartUI(); toast(productGame === "mm2" ? "Item MM2 adicionado ao carrinho." : "Marreta adicionada ao carrinho.");
+      syncCartUI(); toast("Item MM2 adicionado ao carrinho.");
       if (add.closest("#product-modal")) closePanel($("#product-modal"));
       return;
     }

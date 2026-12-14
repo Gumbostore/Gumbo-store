@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta
     name="description"
-    content="Gumbo Store — itens digitais para Flee the Facility e Murder Mystery 2."
+    content="Gumbo Store — catálogo de itens para Murder Mystery 2."
   >
 
   <meta name="theme-color" content="#061a36">
   <meta name="thoune-version" content="gumbo-v26-checkout-lock">
 
-  <title>Gumbo Store — Flee the Facility</title>
+  <title>Gumbo Store — Murder Mystery 2</title>
 
   <!-- =====================================================
        FONTES
@@ -100,7 +100,7 @@
     <div class="welcome-bubbles welcome-stars" aria-hidden="true"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></div>
     <div class="welcome-content">
       <div class="welcome-mark welcome-logo-mark"><img src="gumbo-perfil.webp" alt="Foto de perfil da Gumbo Store com o mascote azul"></div>
-      <p class="welcome-kicker">FLEE THE FACILITY&nbsp; • &nbsp;MURDER MYSTERY 2</p>
+      <p class="welcome-kicker">MURDER MYSTERY 2</p>
       <h1>Gumbo <span>Store</span></h1>
       <p class="welcome-subtitle" id="welcome-subtitle" aria-live="polite">Itens digitais para seus jogos favoritos.</p>
       <div class="welcome-loading-status" aria-live="polite">
@@ -199,6 +199,14 @@
         <p id="catalog-subtitle">Explore os jogos, descubra os itens e encontre seu próximo favorito.</p>
       </div>
 
+      <aside class="gumbo-delivery-deadline" role="note" aria-label="Prazo de entrega">
+        <span class="gumbo-delivery-deadline-icon" aria-hidden="true">⏰</span>
+        <div>
+          <strong>ATENÇÃO: PRAZO DE ENTREGA</strong>
+          <p>O prazo para a entrega dos itens é de <b>até 48 horas após a confirmação do pagamento</b>. Agradecemos pela compreensão! 💙🐱</p>
+        </div>
+      </aside>
+
       <div
           class="catalog-count"
           id="catalog-count"
@@ -207,10 +215,9 @@
         </div>
 
 
-      <!-- JOGO: FTF / MM2 -->
-      <div class="gumbo-game-switch" id="gumbo-game-switch" role="group" aria-label="Escolher jogo">
-        <button type="button" class="gumbo-game-tab is-active" data-game="ftf" aria-pressed="true"><span aria-hidden="true">🔨</span><strong>Flee the Facility</strong><small>Marretas</small></button>
-        <button type="button" class="gumbo-game-tab" data-game="mm2" aria-pressed="false"><span aria-hidden="true">🗡️</span><strong>Murder Mystery 2</strong><small>Facas e armas</small></button>
+      <!-- Catálogo exclusivo Murder Mystery 2 -->
+      <div class="gumbo-game-switch mm2-only" id="gumbo-game-switch" aria-label="Catálogo Murder Mystery 2">
+        <div class="gumbo-game-tab is-active" aria-current="page"><span aria-hidden="true">🗡️</span><strong>Murder Mystery 2</strong><small>Facas e armas</small></div>
       </div>
 
       <!-- FERRAMENTAS -->
@@ -226,7 +233,7 @@
           <input
             id="search-input"
             type="search"
-            placeholder="Pesquisar marreta pelo nome"
+            placeholder="Buscar faca, arma ou raridade"
             autocomplete="off"
             aria-label="Pesquisar produto"
           >
@@ -549,7 +556,7 @@
         </details>
         <details>
           <summary>Como recebo meus itens?</summary>
-          <p>A entrega é combinada pelo TikTok após a confirmação do pagamento. Para Flee the Facility, você recebe as orientações do bot/perfil; para Murder Mystery 2, recebe o link do servidor privado.</p>
+          <p>A entrega é combinada pelo TikTok após a confirmação do pagamento. A entrega dos itens de Murder Mystery 2 é combinada pelo TikTok após a confirmação do pagamento.</p>
         </details>
         <details>
           <summary>Posso cancelar um pedido?</summary>
@@ -677,7 +684,7 @@
         </p>
 
         <small>
-          Escolha uma marreta para começar.
+          Escolha um item de Murder Mystery 2 para começar.
         </small>
 
       </div>
@@ -769,8 +776,8 @@
       <div class="checkout-content">
 
         <details class="checkout-collapsible checkout-delivery-info" id="checkout-delivery-info">
-          <summary id="checkout-delivery-summary">🚚 Entrega Flee the Facility <span>Saiba mais</span></summary>
-          <p id="checkout-delivery-description">A entrega de Flee the Facility é organizada pelo bot de entrega indicado pela Gumbo Store após a confirmação do pagamento.</p>
+          <summary id="checkout-delivery-summary">🗡️ Entrega Murder Mystery 2 <span>Saiba mais</span></summary>
+          <p id="checkout-delivery-description">A entrega dos itens de Murder Mystery 2 é combinada diretamente pelo TikTok após a confirmação do pagamento.</p>
           <a id="checkout-delivery-link" class="checkout-server-link hidden" href="#" target="_blank" rel="noopener noreferrer">Abrir link de entrega ↗</a>
         </details>
 
@@ -1009,7 +1016,7 @@
         </section>
         <section>
           <h3>Entrega</h3>
-          <p>A entrega das marretas ocorre após a confirmação do pagamento e segue as instruções apresentadas pela loja.</p>
+          <p>A entrega dos itens de Murder Mystery 2 ocorre após a confirmação do pagamento e é combinada pelo TikTok.</p>
         </section>
 <section><h3>Dados informados</h3><p>Informe corretamente seu usuário do TikTok, seu usuário do Roblox e o nome do remetente do Pix.</p></section>
         <section><h3>Entrega digital</h3><p>Todos os produtos são itens digitais. O método de entrega é informado no checkout de acordo com o jogo selecionado.</p></section>
@@ -1117,10 +1124,10 @@
     const subtitle = document.getElementById('welcome-subtitle');
     const phrases = [
       'Sua coleção se completa aqui.',
-      'Encontre a marreta que combina com você.',
+      'Encontre seu próximo item favorito de Murder Mystery 2.',
       'Sua próxima raridade pode estar aqui.',
       'Seu estilo. Sua coleção. Sua Gumbo Store.',
-      'Cada marreta conta uma história.'
+      'Cada item conta uma história.'
     ];
     if (subtitle) {
       let phraseIndex = 0;
@@ -1151,7 +1158,7 @@
     if (!subtitle) return;
     const messages = [
       'Sua coleção se completa aqui.',
-      'Encontre a marreta que combina com você.',
+      'Encontre seu próximo item favorito de Murder Mystery 2.',
       'Sua próxima raridade pode estar aqui.',
       'Seu inventário dos sonhos começa aqui.',
       'Sua nova loja favorita.'
