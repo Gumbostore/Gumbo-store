@@ -12290,3 +12290,17 @@ body.admin-page button:hover{transform:translateY(-2px)}
   .reviews-section::before,.support-section::before,.modal-card::before{animation:none!important}
   .reviews-grid .review-card::before,.support-card::before,.faq-list details::before{transition:none!important}
 }
+
+
+/* GUMBO V8.20 — catálogo: dropdown acima dos filtros/cards; movimento apenas nas imagens. */
+.catalog-section>.catalog-tools{position:relative!important;z-index:90!important;isolation:visible!important;}
+.catalog-section>.catalog-tools #sort-control{position:relative!important;z-index:95!important;isolation:visible!important;}
+.catalog-section>.catalog-tools #sort-control .sort-options{z-index:9999!important;}
+.catalog-section>.category-row{position:relative!important;z-index:2!important;}
+.catalog-section>#product-grid,.catalog-section>.product-grid{position:relative!important;z-index:1!important;}
+@keyframes gumboCatalogItemFloat{0%,100%{translate:0 0}50%{translate:0 -7px}}
+#product-grid .product-image img{animation:gumboCatalogItemFloat 5s ease-in-out infinite!important;transform-origin:center center!important;will-change:translate;}
+/* Os cartões permanecem parados; somente a arte do item flutua. */
+#product-grid .product-card{animation:none!important;}
+#product-grid .product-card:hover,#product-grid .product-card:focus-within{transform:none!important;}
+@media(prefers-reduced-motion:reduce){#product-grid .product-image img{animation:none!important;will-change:auto!important;translate:0 0!important;}}

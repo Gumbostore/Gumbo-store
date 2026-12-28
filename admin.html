@@ -946,7 +946,7 @@
             <input
               id="product-name"
               type="text"
-              placeholder="Ex.: Party Balloons"
+              placeholder="Ex.: Corrupt"
             >
 
           </div>
@@ -969,14 +969,7 @@
               <button type="button" class="mm2-rarity-btn" data-mm2-rarity="Uncommon" aria-pressed="false">U <span>Uncommon</span></button>
               <button type="button" class="mm2-rarity-btn" data-mm2-rarity="Common" aria-pressed="false">C <span>Common</span></button>
             </div>
-            <div class="rarity-choice" id="rarity-choice" role="group" aria-label="Escolher raridade FTF">
-              <button type="button" class="rarity-choice-btn" data-rarity="Lendária" aria-pressed="false">L <span>Lendária</span></button>
-              <button type="button" class="rarity-choice-btn" data-rarity="Épica" aria-pressed="false">E <span>Épica</span></button>
-              <button type="button" class="rarity-choice-btn" data-rarity="Rara" aria-pressed="false">R <span>Rara</span></button>
-              <button type="button" class="rarity-choice-btn is-selected" data-rarity="Comum" aria-pressed="true">C <span>Comum</span></button>
-              <button type="button" class="rarity-choice-btn" data-rarity="Exclusiva" aria-pressed="false">X <span>Exclusiva</span></button>
-              <button type="button" class="rarity-choice-btn" data-rarity="Atualização" aria-pressed="false">A <span>Atualização</span></button>
-            </div>
+
           </div>
 
           <div class="form-field" hidden>
@@ -1061,7 +1054,7 @@
             <label for="product-order">
               Ordem no catálogo (automática)
             </label>
-            <small>Deixe vazio para colocar no final automaticamente. Para colocar uma marreta no topo, informe 1; as posições menores aparecem primeiro.</small>
+            <small>Deixe vazio para colocar no final automaticamente. Para destacar um item no topo, informe 1; as posições menores aparecem primeiro.</small>
 
             <input
               id="product-order"
@@ -1169,7 +1162,7 @@
 
       <div class="admin-search-wrap">
         <label for="products-search">🔎 Buscar item por nome, jogo, raridade ou preço</label>
-        <input id="products-search" class="admin-search-input" type="search" autocomplete="off" placeholder="Ex.: Party Balloons, Lendária, 3,00...">
+        <input id="products-search" class="admin-search-input" type="search" autocomplete="off" placeholder="Ex.: Corrupt, Godly, 3,00...">
         <label style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer">
           <input id="show-inactive-products" type="checkbox" style="width:auto;min-height:auto">
           Mostrar também produtos desativados
@@ -1260,7 +1253,7 @@
       <div id="order-history-view" class="hidden">
         <p style="color:#49636b;margin:8px 0 12px">Os pedidos marcados como entregues ficam guardados aqui e deixam a lista principal mais organizada.</p>
         <div class="admin-search-wrap">
-          <label for="order-history-search">🔎 Buscar no histórico por código, cliente, usuário ou marreta</label>
+          <label for="order-history-search">🔎 Buscar no histórico por código, cliente, usuário ou item</label>
           <input id="order-history-search" class="admin-search-input" type="search" autocomplete="off" placeholder="Código do pedido, TikTok @ ou produto...">
         </div>
         <div id="order-history-list" class="products-list">
@@ -2255,47 +2248,22 @@ mm2RarityChoice?.addEventListener("click", event => {
   setMm2Rarity(button.dataset.mm2Rarity);
 });
 function syncProductGameFields() {
-  const isMm2 = productGame?.value === "mm2";
-  const rarity = document.querySelector("#rarity-choice");
-  if (rarity) rarity.hidden = isMm2;
-  if (mm2RarityChoice) mm2RarityChoice.hidden = !isMm2;
-  if (productMm2Category) { productMm2Category.hidden = true; if (isMm2 && !productMm2Category.value) setMm2Rarity("Godly"); if (isMm2) setMm2Rarity(productMm2Category.value); else if (MM2_RARITIES.includes(productCategory.value)) setProductRarity("Comum"); }
+  if (productGame) productGame.value = "mm2";
+  if (mm2RarityChoice) mm2RarityChoice.hidden = false;
+  if (productMm2Category) productMm2Category.hidden = true;
   const eventField = document.querySelector("#product-event-choice")?.closest(".form-field");
-  if (eventField) eventField.hidden = isMm2;
+  if (eventField) eventField.hidden = true;
   const categoryLabel = document.querySelector("#product-category")?.previousElementSibling;
-  if (categoryLabel) categoryLabel.textContent = isMm2 ? "Categoria MM2" : "Raridade FTF";
+  if (categoryLabel) categoryLabel.textContent = "Categoria MM2";
   const nameLabel = document.querySelector('label[for="product-name"]');
-  if (nameLabel) nameLabel.textContent = isMm2 ? "Nome da faca ou arma" : "Nome da marreta";
-  if (formTitle) formTitle.textContent = isMm2 ? (editingProductId ? "Editar item MM2" : "Adicionar item MM2") : (editingProductId ? "Editar marreta" : "Adicionar item MM2");
-  if (saveProductButton) saveProductButton.textContent = editingProductId ? "Salvar alterações" : (isMm2 ? "Salvar item MM2" : "Salvar item MM2");
+  if (nameLabel) nameLabel.textContent = "Nome da faca ou arma";
+  if (formTitle) formTitle.textContent = editingProductId ? "Editar item MM2" : "Adicionar item MM2";
+  if (saveProductButton) saveProductButton.textContent = editingProductId ? "Salvar alterações" : "Salvar item MM2";
+  if (productMm2Category && !productMm2Category.value) setMm2Rarity("Godly");
+  else if (productMm2Category) setMm2Rarity(productMm2Category.value);
 }
 productGame?.addEventListener("change", syncProductGameFields);
-
-const rarityChoiceButtons = [...document.querySelectorAll(".rarity-choice-btn")];
-function setProductRarity(value) {
-  const allowed = ["Lendária", "Épica", "Rara", "Comum", "Exclusiva", "Atualização"];
-  const normalized = allowed.includes(String(value || "").trim()) ? String(value).trim() : "Comum";
-  productCategory.value = normalized;
-  rarityChoiceButtons.forEach(button => {
-    const selected = button.dataset.rarity === normalized;
-    button.classList.toggle("is-selected", selected);
-    button.setAttribute("aria-pressed", selected ? "true" : "false");
-    // Preserve the custom pink and animated Chroma styles from CSS.
-    button.style.removeProperty("background");
-    button.style.removeProperty("background-color");
-    button.style.removeProperty("border-color");
-    button.style.removeProperty("box-shadow");
-  });
-}
-// Delegação em captura: mantém os botões funcionais mesmo se o formulário for reorganizado.
-document.addEventListener("click", event => {
-  const button = event.target.closest(".rarity-choice-btn");
-  if (!button) return;
-  event.preventDefault();
-  event.stopPropagation();
-  setProductRarity(button.dataset.rarity);
-}, true);
-setProductRarity(productCategory.value || "Comum");
+setMm2Rarity(productMm2Category?.value || "Godly");
 
 const productPrice =
   document.querySelector("#product-price");
@@ -2454,13 +2422,12 @@ function openProductForm(product=null){
     productGame.value = "mm2";
     syncProductGameFields();
 
-    formTitle.textContent = productGame.value === "mm2" ? "Editar item MM2" : "Editar marreta";
+    formTitle.textContent = "Editar item MM2";
 
     productName.value =
       product.name || "";
 
     if (productGame.value === "mm2") { setMm2Rarity(product.category || "Godly"); }
-    else setProductRarity(product.category || "Comum");
     window.__thouneSelectEvent?.(product.event_name || "");
 
     productPrice.value =
@@ -2508,7 +2475,6 @@ function openProductForm(product=null){
 
     productName.value = "";
 
-    setProductRarity("Comum");
     setMm2Rarity("Godly");
     window.__thouneSelectEvent?.("");
 
@@ -2561,7 +2527,6 @@ function closeProductForm(){
 
   productName.value = "";
 
-  setProductRarity("Comum");
   setMm2Rarity("Godly");
 
   productPrice.value = "";
@@ -2691,7 +2656,7 @@ async function loadProducts(){
       product.image || "";
 
     image.alt =
-      product.name || "Marreta";
+      product.name || "Item MM2";
 
     image.onerror = ()=>{
       image.style.opacity = ".35";
@@ -2924,7 +2889,7 @@ saveProductButton.addEventListener(
     if(!name){
 
       productFormMessage.textContent =
-        productGame.value === "mm2" ? "Informe o nome da faca ou arma." : "Informe o nome da marreta.";
+        productGame.value === "mm2" ? "Informe o nome da faca ou arma." : "Informe o nome da faca ou arma.";
 
       return;
     }
@@ -3006,7 +2971,7 @@ if (!Number.isInteger(stockValue) || stockValue < 0) {
         price,
         purchase_cost: purchaseCost,
 
-        category: productGame.value === "mm2" ? (productCategory.value || "Godly") : category,
+        category: (productCategory.value || "Godly"),
         game: "mm2",
         event_name: null,
 
@@ -3068,7 +3033,7 @@ if (!Number.isInteger(stockValue) || stockValue < 0) {
 
       productFormMessage.classList.remove("error-message");
       productFormMessage.textContent =
-        editing ? "Alterações salvas com sucesso." : (productGame.value === "mm2" ? "Item MM2 cadastrado com sucesso." : "Marreta cadastrada com sucesso.");
+        editing ? "Alterações salvas com sucesso." : "Item MM2 cadastrado com sucesso.";
       // Close immediately after Supabase confirms the save; refresh the list in the background.
       closeProductForm();
       void loadProducts();
@@ -3087,7 +3052,7 @@ if (!Number.isInteger(stockValue) || stockValue < 0) {
       saveProductButton.textContent =
         editing
           ? "Salvar alterações"
-          : (productGame.value === "mm2" ? "Salvar item MM2" : "Salvar item MM2");
+          : "Salvar item MM2";
 
     }
 
@@ -3102,7 +3067,7 @@ async function toggleProductOutOfStock(product, button) {
     return;
   }
   const action = nextValue ? "marcar como fora de estoque" : "marcar como disponível";
-  const itemType = String(product.game || "ftf").toLowerCase() === "mm2" ? "item MM2" : "marreta";
+  const itemType = "item MM2";
   if (!confirm(`Deseja ${action} o ${itemType} "${product.name}"?\n\nO item continuará cadastrado e ativo; apenas ficará indisponível para compra enquanto estiver fora de estoque.`)) return;
   if (button) { button.disabled = true; button.textContent = "Atualizando..."; }
   try {
@@ -3291,7 +3256,7 @@ async function loadOrders(focusOrderId = null){
   }
 
   const productInfoById = new Map(
-    (productImages || []).map(product => [String(product.id), { image: product.image || "", game: String(product.game || "ftf").toLowerCase() }])
+    (productImages || []).map(product => [String(product.id), { image: product.image || "", game: String(product.game || "mm2").toLowerCase() }])
   );
 
   for(const order of orders){
@@ -3397,14 +3362,14 @@ async function loadOrders(focusOrderId = null){
       const thumb = document.createElement("div");
       thumb.className = "order-item-thumb";
       const productInfo = productInfoById.get(String(item.product_id || ""));
-      const itemEmoji = productInfo?.game === "mm2" ? "🗡️" : "🔨";
+      const itemEmoji = "🗡️";
       thumb.textContent = itemEmoji;
 
       const imageUrl = productInfo?.image || "";
       if(imageUrl){
         const image = document.createElement("img");
         image.src = imageUrl;
-        image.alt = item.product_name || (itemEmoji === "🗡️" ? "Imagem de item MM2" : "Imagem da marreta");
+        image.alt = item.product_name || ("Imagem de item MM2");
         image.loading = "lazy";
         image.referrerPolicy = "no-referrer";
         image.addEventListener("error", () => {
@@ -3420,7 +3385,7 @@ async function loadOrders(focusOrderId = null){
 
       const name = document.createElement("span");
       name.className = "order-item-name";
-      name.textContent = `${itemEmoji === "🗡️" ? "MM2" : "FTF"} · ${item.product_name || "Produto sem nome"}`;
+      name.textContent = `MM2 · ${item.product_name || "Produto sem nome"}`;
 
       const price = document.createElement("span");
       price.className = "order-item-price";
@@ -4116,59 +4081,47 @@ function updateServiceUI(){
 
 
 
-let catalogEnabledFtf = true;
 let catalogEnabledMm2 = true;
 
 function updateCatalogAvailabilityUI() {
-  const entries = [
-    { game: "ftf", enabled: catalogEnabledFtf, button: "#toggle-catalog-ftf", status: "#catalog-ftf-status", name: "Flee the Facility" },
-    { game: "mm2", enabled: catalogEnabledMm2, button: "#toggle-catalog-mm2", status: "#catalog-mm2-status", name: "Murder Mystery 2" }
-  ];
-  entries.forEach(item => {
-    const button = document.querySelector(item.button);
-    const status = document.querySelector(item.status);
-    if (status) status.textContent = item.enabled ? "Catálogo liberado para os clientes." : "Catálogo bloqueado para os clientes.";
-    if (button) button.textContent = item.enabled ? "Bloquear catálogo" : "Liberar catálogo";
-  });
+  const button = document.querySelector("#toggle-catalog-mm2");
+  const status = document.querySelector("#catalog-mm2-status");
+  if (status) status.textContent = catalogEnabledMm2 ? "Catálogo liberado para os clientes." : "Catálogo bloqueado para os clientes.";
+  if (button) button.textContent = catalogEnabledMm2 ? "Bloquear catálogo" : "Liberar catálogo";
 }
 
 async function loadCatalogAvailability() {
   const { data, error } = await supabaseClient.from("store_settings")
-    .select("catalog_enabled_ftf, catalog_enabled_mm2").eq("id", 1).maybeSingle();
+    .select("catalog_enabled_mm2").eq("id", 1).maybeSingle();
   if (error || !data) {
     const message = document.querySelector("#catalog-availability-message");
-    if (message) message.textContent = "Não foi possível carregar a disponibilidade. Confira a migração SQL.";
-    console.error("Erro ao carregar disponibilidade dos catálogos:", error);
+    if (message) message.textContent = "Não foi possível carregar a disponibilidade. Confira a configuração do catálogo.";
+    console.error("Erro ao carregar disponibilidade do catálogo MM2:", error);
     return;
   }
-  catalogEnabledFtf = data.catalog_enabled_ftf !== false;
   catalogEnabledMm2 = data.catalog_enabled_mm2 !== false;
   updateCatalogAvailabilityUI();
 }
 
-async function toggleCatalogAvailability(game) {
-  const isFtf = game === "ftf";
-  const current = isFtf ? catalogEnabledFtf : catalogEnabledMm2;
-  const next = !current;
-  const button = document.querySelector(isFtf ? "#toggle-catalog-ftf" : "#toggle-catalog-mm2");
+async function toggleCatalogAvailability() {
+  const next = !catalogEnabledMm2;
+  const button = document.querySelector("#toggle-catalog-mm2");
   const message = document.querySelector("#catalog-availability-message");
   if (button) { button.disabled = true; button.textContent = "Salvando..."; }
   if (message) message.textContent = "Salvando disponibilidade...";
   try {
-    const column = isFtf ? "catalog_enabled_ftf" : "catalog_enabled_mm2";
     const { error } = await supabaseClient.from("store_settings")
-      .update({ [column]: next, updated_at: new Date().toISOString() }).eq("id", 1);
+      .update({ catalog_enabled_mm2: next, updated_at: new Date().toISOString() }).eq("id", 1);
     if (error) throw error;
     const { data, error: readError } = await supabaseClient.from("store_settings")
-      .select("catalog_enabled_ftf, catalog_enabled_mm2").eq("id", 1).maybeSingle();
+      .select("catalog_enabled_mm2").eq("id", 1).maybeSingle();
     if (readError) throw readError;
-    if (!data || Boolean(data[column]) !== next) throw new Error("O Supabase não confirmou a alteração.");
-    catalogEnabledFtf = data.catalog_enabled_ftf !== false;
+    if (!data || Boolean(data.catalog_enabled_mm2) !== next) throw new Error("O Supabase não confirmou a alteração.");
     catalogEnabledMm2 = data.catalog_enabled_mm2 !== false;
     updateCatalogAvailabilityUI();
-    if (message) message.textContent = `${isFtf ? "Flee the Facility" : "Murder Mystery 2"}: catálogo ${next ? "liberado" : "bloqueado"} com sucesso.`;
+    if (message) message.textContent = `Murder Mystery 2: catálogo ${next ? "liberado" : "bloqueado"} com sucesso.`;
   } catch (error) {
-    console.error("Erro ao alterar disponibilidade do catálogo:", error);
+    console.error("Erro ao alterar disponibilidade do catálogo MM2:", error);
     if (message) message.textContent = "Não foi possível salvar: " + (error?.message || "erro desconhecido");
     await loadCatalogAvailability();
   } finally {
@@ -4177,8 +4130,7 @@ async function toggleCatalogAvailability(game) {
   }
 }
 
-document.querySelector("#toggle-catalog-ftf")?.addEventListener("click", () => toggleCatalogAvailability("ftf"));
-document.querySelector("#toggle-catalog-mm2")?.addEventListener("click", () => toggleCatalogAvailability("mm2"));
+document.querySelector("#toggle-catalog-mm2")?.addEventListener("click", toggleCatalogAvailability);
 
 async function toggleService(){
   const button = document.querySelector("#toggle-service-button");
@@ -4328,7 +4280,7 @@ async function loadPromotion(){
     await supabaseClient
       .from("store_settings")
       .select(
-        "discount_percent_ftf, discount_active_ftf, discount_event_ftf, discount_percent_mm2, discount_active_mm2, discount_event_mm2"
+        "discount_percent_mm2, discount_active_mm2, discount_event_mm2"
       )
       .eq(
         "id",
