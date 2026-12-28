@@ -429,6 +429,48 @@ function getFilteredProducts() {
   return result;
 }
 
+let gumboShowcaseTimer = null;
+let gumboShowcaseIndex = 0;
+function renderGumboMotionShowcase(items = []) {
+  const section = $("#gumbo-motion-showcase");
+  const stage = $("#gumbo-showcase-products");
+  if (!section || !stage) return;
+  const featured = items.filter(item => item && item.name).slice(0, 12);
+  if (!featured.length) {
+    section.hidden = true;
+    if (gumboShowcaseTimer) window.clearInterval(gumboShowcaseTimer);
+    gumboShowcaseTimer = null;
+    return;
+  }
+  section.hidden = false;
+  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const draw = () => {
+    const count = Math.min(3, featured.length);
+    const cards = Array.from({ length: count }, (_, slot) => featured[(gumboShowcaseIndex + slot) % featured.length]);
+    stage.classList.add("is-changing");
+    window.setTimeout(() => {
+      stage.innerHTML = cards.map((item, slot) => {
+        const image = item.image
+          ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy">`
+          : `<span class="gumbo-showcase-placeholder">✦</span>`;
+        const price = money(getProductPrice(item));
+        const stock = Math.max(0, Math.floor((Number(item.stock) || 0) - (Number(item.stock_reserved) || 0)));
+        return `<article class="gumbo-showcase-item gumbo-showcase-item-${slot + 1}"><div class="gumbo-showcase-item-image">${image}</div><span class="gumbo-showcase-item-rarity">${escapeHtml(item.category || "MM2")}</span><strong>${escapeHtml(item.name)}</strong><b>${price}</b><small>${stock > 0 && !item.out_of_stock ? "Disponível sob encomenda" : "Consulte disponibilidade"}</small></article>`;
+      }).join("");
+      stage.classList.remove("is-changing");
+    }, reducedMotion ? 0 : 180);
+  };
+  if (gumboShowcaseTimer) window.clearInterval(gumboShowcaseTimer);
+  gumboShowcaseIndex = 0;
+  draw();
+  if (!reducedMotion && featured.length > 1) {
+    gumboShowcaseTimer = window.setInterval(() => {
+      gumboShowcaseIndex = (gumboShowcaseIndex + 1) % featured.length;
+      draw();
+    }, 3600);
+  }
+}
+
 function renderCatalog() {
   currentGame = "mm2";
   const gameEnabled = storeSettings.catalog_enabled_mm2 !== false;
@@ -443,6 +485,7 @@ function renderCatalog() {
     catalogDisplayProducts = [];
     catalogVisibleLimit = 0;
     renderProducts([]);
+    renderGumboMotionShowcase([]);
     setHidden($("#empty-state"), true);
     return;
   }
@@ -455,6 +498,7 @@ function renderCatalog() {
     discount_percent: getDiscountPercent(product)
   }));
   catalogVisibleLimit = Math.min(10, catalogDisplayProducts.length);
+  renderGumboMotionShowcase(products.filter(item => String(item.game || "ftf").toLowerCase() === "mm2").map(item => ({ ...item, price: getProductPrice(item) })));
   renderProducts(catalogDisplayProducts.slice(0, catalogVisibleLimit));
   const grid = $("#product-grid");
   // Carrega mais 10 itens quando o cliente rola dentro do painel do catálogo.
