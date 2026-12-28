@@ -12208,3 +12208,85 @@ body.admin-page button:hover{transform:translateY(-2px)}
   .product-card,.review-card,.support-card,.faq-list details,.gumbo-showcase-item,.site-header.gumbo-header-v4 #menu-toggle,.site-header.gumbo-header-v4 #open-cart{transition:none!important}
   .product-card:hover,.review-card:hover,.support-card:hover,.faq-list details:hover{transform:none!important}
 }
+
+/* ================================================================
+   GUMBO STORE V8.19 — AJUSTES FINAIS DE HIERARQUIA E LEGIBILIDADE
+   Refinos visuais pontuais solicitados antes da abertura da loja.
+================================================================ */
+/* Mais respiro entre a chamada principal e a vitrine flutuante. */
+.gumbo-motion-showcase{
+  column-gap:clamp(30px,5.2vw,62px)!important;
+  margin-bottom:clamp(30px,4vw,46px)!important;
+}
+.gumbo-showcase-copy{padding-block:8px!important}
+.gumbo-showcase-stage{
+  min-height:258px!important;
+  padding:20px 0 34px!important;
+}
+.gumbo-showcase-products{gap:clamp(12px,1.5vw,18px)!important}
+.gumbo-showcase-item{min-height:198px!important}
+@media(max-width:720px){
+  .gumbo-motion-showcase{row-gap:24px!important;margin-bottom:30px!important}
+  .gumbo-showcase-copy{padding:4px 3px 0!important}
+  .gumbo-showcase-cta{margin-bottom:8px!important}
+  .gumbo-showcase-stage{margin-top:8px!important;min-height:218px!important;padding:14px 0 28px!important}
+  .gumbo-showcase-products{gap:9px!important}
+  .gumbo-showcase-item{min-height:172px!important}
+}
+@media(max-width:380px){
+  .gumbo-motion-showcase{row-gap:21px!important}
+  .gumbo-showcase-stage{margin-top:10px!important;min-height:204px!important}
+}
+
+/* Fundo das áreas de avaliações e pedido de estoque: menos saturado,
+   menor e sempre atrás do conteúdo para preservar contraste e leitura. */
+.reviews-section::before,
+.support-section::before{
+  width:min(38vw,420px)!important;
+  height:min(38vw,420px)!important;
+  background:radial-gradient(circle,rgba(55,112,174,.075),rgba(42,91,145,.025) 42%,transparent 72%)!important;
+  filter:blur(22px)!important;
+  opacity:.42!important;
+  animation:g18-float 18s ease-in-out infinite!important;
+}
+.reviews-section::before{left:-13%!important;top:20%!important;right:auto!important}
+.support-section::before{right:-13%!important;top:18%!important;left:auto!important}
+#avaliacoes .reviews-toolbar,
+#avaliacoes .reviews-carousel-note,
+#avaliacoes .reviews-grid,
+#avaliacoes .review-placeholder,
+.stock-request-modal-card .modal-header,
+.stock-request-modal-card .guest-review-content{
+  position:relative!important;z-index:1!important;
+}
+
+/* O círculo decorativo dos modais deixa de competir com os títulos e campos. */
+.modal-card::before{
+  top:-76px!important;right:-62px!important;
+  width:178px!important;height:178px!important;
+  border-color:rgba(133,205,255,.065)!important;
+  box-shadow:0 0 0 18px rgba(83,164,255,.012),0 0 0 36px rgba(83,164,255,.009)!important;
+  opacity:.34!important;
+  animation:g18-orbit 64s linear infinite!important;
+}
+.stock-request-modal-card::before{opacity:.18!important}
+
+/* Acabamento premium discreto: reflexo apenas no hover, sem cobrir texto. */
+.reviews-grid .review-card::before,
+.support-card::before,
+.faq-list details::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(112deg,transparent 18%,rgba(155,211,255,.045) 48%,transparent 72%);
+  opacity:0;transform:translateX(-12%);
+  transition:opacity .35s ease,transform .55s ease;
+}
+.reviews-grid .review-card:hover::before,
+.support-card:hover::before,
+.faq-list details:hover::before{opacity:1;transform:translateX(8%)}
+.reviews-grid .review-card>* ,
+.support-card>* ,
+.faq-list details>*{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){
+  .reviews-section::before,.support-section::before,.modal-card::before{animation:none!important}
+  .reviews-grid .review-card::before,.support-card::before,.faq-list details::before{transition:none!important}
+}
