@@ -12298,9 +12298,58 @@ body.admin-page button:hover{transform:translateY(-2px)}
 .catalog-section>.catalog-tools #sort-control .sort-options{z-index:9999!important;}
 .catalog-section>.category-row{position:relative!important;z-index:2!important;}
 .catalog-section>#product-grid,.catalog-section>.product-grid{position:relative!important;z-index:1!important;}
-@keyframes gumboCatalogItemFloat{0%,100%{translate:0 0}50%{translate:0 -7px}}
-#product-grid .product-image img{animation:gumboCatalogItemFloat 5s ease-in-out infinite!important;transform-origin:center center!important;will-change:translate;}
+@keyframes gumboCatalogItemFloat{
+  0%,100%{transform:translate3d(0,0,0)}
+  50%{transform:translate3d(0,-7px,0)}
+}
+/* Compatibilidade ampliada com Samsung Internet/Android: anima somente a imagem. */
+#product-grid .product-card .product-image img{
+  animation:gumboCatalogItemFloat 5s ease-in-out infinite!important;
+  -webkit-animation:gumboCatalogItemFloat 5s ease-in-out infinite!important;
+  transform-origin:50% 50%!important;
+  -webkit-transform-origin:50% 50%!important;
+  will-change:transform;
+  -webkit-backface-visibility:hidden;
+  backface-visibility:hidden;
+}
+#product-grid .product-card:nth-child(3n + 2) .product-image img{animation-delay:-1.65s!important;-webkit-animation-delay:-1.65s!important;}
+#product-grid .product-card:nth-child(3n) .product-image img{animation-delay:-3.3s!important;-webkit-animation-delay:-3.3s!important;}
 /* Os cartões permanecem parados; somente a arte do item flutua. */
-#product-grid .product-card{animation:none!important;}
-#product-grid .product-card:hover,#product-grid .product-card:focus-within{transform:none!important;}
-@media(prefers-reduced-motion:reduce){#product-grid .product-image img{animation:none!important;will-change:auto!important;translate:0 0!important;}}
+#product-grid .product-card,
+#product-grid .product-card:hover,
+#product-grid .product-card:focus-within{animation:none!important;transform:none!important;}
+/* A animação dos itens do catálogo permanece ativa também em Android/Samsung,
+   mesmo quando o navegador informa preferência global por movimento reduzido.
+   Os cartões continuam estáticos; apenas as imagens recebem movimento. */
+
+
+/* GUMBO V8.22 — animação de imagens do catálogo em iOS, Android e Samsung Internet. */
+@keyframes gumboCatalogItemFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -7px, 0); }
+}
+#product-grid .product-card .product-image img {
+  animation: gumboCatalogItemFloat 5s ease-in-out infinite !important;
+  -webkit-animation: gumboCatalogItemFloat 5s ease-in-out infinite !important;
+  transform: translate3d(0, 0, 0);
+  -webkit-transform: translate3d(0, 0, 0);
+  transform-origin: 50% 50% !important;
+  -webkit-transform-origin: 50% 50% !important;
+  will-change: transform;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+#product-grid .product-card:nth-child(3n + 2) .product-image img {
+  animation-delay: -1.65s !important;
+  -webkit-animation-delay: -1.65s !important;
+}
+#product-grid .product-card:nth-child(3n) .product-image img {
+  animation-delay: -3.3s !important;
+  -webkit-animation-delay: -3.3s !important;
+}
+#product-grid .product-card,
+#product-grid .product-card:hover,
+#product-grid .product-card:focus-within {
+  animation: none !important;
+  transform: none !important;
+}
