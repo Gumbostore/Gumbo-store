@@ -12648,62 +12648,79 @@ body.admin-page button:hover{border-color:rgba(127,203,255,.52)!important;box-sh
 }
 @media(prefers-reduced-motion:reduce){#catalogo > .section-heading.catalog-intro > .catalog-main-title{animation:none!important}}
 
-/* V8.25 — correção de responsividade do destaque CATÁLOGO */
-#catalogo,
-#catalogo > .section-heading.catalog-intro{
-  box-sizing:border-box!important;
-  max-width:100%!important;
-  min-width:0!important;
+/* GUMBO V8.24.1 — correção definitiva de contraste das notificações.
+   Sobrescreve a regra genérica de cartões que estava apagando o amarelo dos toasts. */
+.toast-region .toast,
+#toast-region .toast,
+.toast-region .toast.toast-info,
+.toast-region .toast:not(.toast-error):not(.toast-success){
+  background:linear-gradient(135deg,#fff4ad 0%,#ffe36b 52%,#ffd12e 100%) !important;
+  color:#17233b !important;
+  -webkit-text-fill-color:#17233b !important;
+  border:1px solid #fff5b8 !important;
+  border-radius:16px !important;
+  font-weight:850 !important;
+  text-shadow:none !important;
+  box-shadow:0 0 0 1px rgba(255,222,75,.5),0 0 22px rgba(255,211,45,.58),0 12px 30px rgba(0,0,0,.38) !important;
 }
-#catalogo > .section-heading.catalog-intro{
-  width:min(980px,calc(100% - 32px))!important;
-  overflow:hidden!important;
-  padding-left:clamp(12px,3vw,24px)!important;
-  padding-right:clamp(12px,3vw,24px)!important;
+.toast-region .toast.toast-error{
+  background:linear-gradient(135deg,#ffe4e4 0%,#ffb2b2 100%) !important;
+  color:#651b1b !important;
+  -webkit-text-fill-color:#651b1b !important;
+  border:1px solid #fff0f0 !important;
 }
-#catalogo > .section-heading.catalog-intro > .catalog-main-title{
-  box-sizing:border-box!important;
-  max-width:100%!important;
-  min-width:0!important;
-  white-space:normal!important;
-  overflow-wrap:normal!important;
-  word-break:normal!important;
-  font-size:clamp(40px,8.5vw,88px)!important;
-  letter-spacing:clamp(0px,.025em,2px)!important;
-  line-height:1.08!important;
+.toast-region .toast.toast-success{
+  background:linear-gradient(135deg,#e1f8ff 0%,#a4e8ff 100%) !important;
+  color:#07324b !important;
+  -webkit-text-fill-color:#07324b !important;
+  border:1px solid #e8fbff !important;
 }
-#catalogo > .section-heading.catalog-intro > #catalog-subtitle{
-  box-sizing:border-box!important;
-  width:100%!important;
-  max-width:620px!important;
-  white-space:normal!important;
-  overflow-wrap:anywhere!important;
-  word-break:normal!important;
-  font-size:clamp(13px,2.2vw,16px)!important;
-  line-height:1.55!important;
-  padding:0 2px!important;
+/* Notificações persistentes: texto sempre legível sobre o painel azul. */
+.notifications-panel .notification-card,
+#notifications-global-panel .notification-card,
+#notifications-global-panel .notification-item,
+.notification-item{
+  color:#f2f8ff !important;
+  background:linear-gradient(145deg,rgba(12,43,86,.98),rgba(4,19,43,.99)) !important;
+  border:1px solid rgba(112,184,255,.32) !important;
 }
-@media(max-width:700px){
-  #catalogo > .section-heading.catalog-intro{
-    width:calc(100% - 24px)!important;
-    margin:22px auto 26px!important;
-    padding:28px 14px 24px!important;
-    border-radius:20px!important;
-    gap:12px!important;
-  }
-  #catalogo > .section-heading.catalog-intro > .catalog-main-title{
-    font-size:clamp(38px,10.5vw,58px)!important;
-    letter-spacing:0!important;
-    line-height:1.1!important;
-  }
-  #catalogo > .section-heading.catalog-intro > #catalog-subtitle{
-    font-size:14px!important;
-    line-height:1.5!important;
-  }
-  #catalogo > .section-heading.catalog-intro:after{
-    max-width:100%!important;
-    font-size:9px!important;
-    letter-spacing:.08em!important;
-    white-space:normal!important;
-  }
+.notifications-panel .notification-card strong,
+#notifications-global-panel .notification-card strong,
+.notification-item strong,
+.notification-item b{
+  color:#ffffff !important;
+  -webkit-text-fill-color:#ffffff !important;
+}
+.notifications-panel .notification-card p,
+#notifications-global-panel .notification-card p,
+.notification-item p{
+  color:#e0edff !important;
+  -webkit-text-fill-color:#e0edff !important;
+}
+.notifications-panel .notification-card small,
+#notifications-global-panel .notification-card small,
+.notification-item small{
+  color:#b9d3f2 !important;
+  -webkit-text-fill-color:#b9d3f2 !important;
+}
+/* Avisos realmente importantes recebem destaque amarelo sem apagar a leitura. */
+.notification-card.is-important,
+.notification-item.is-important,
+.notification-card[data-priority="important"],
+.notification-item[data-priority="important"]{
+  background:linear-gradient(135deg,#fff1a3,#ffdc4d) !important;
+  border:1px solid #fff6c4 !important;
+  color:#17233b !important;
+  box-shadow:0 0 18px rgba(255,211,45,.34) !important;
+}
+.notification-card.is-important strong,
+.notification-card.is-important p,
+.notification-card.is-important small,
+.notification-item.is-important strong,
+.notification-item.is-important p,
+.notification-item.is-important small,
+.notification-card[data-priority="important"] *,
+.notification-item[data-priority="important"] *{
+  color:#17233b !important;
+  -webkit-text-fill-color:#17233b !important;
 }
