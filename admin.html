@@ -7,7 +7,7 @@
 
   <title>Gumbo Store — Administração</title>
 
-  <link rel="stylesheet" href="styles.css?v=gumbo-v826-clube-gumbo">
+  <link rel="stylesheet" href="styles.css?v=gumbo-v817-unified-visual">
 
   <style>
     body {
@@ -867,11 +867,6 @@
           <p>Ver sugestões privadas de itens enviadas pelos clientes.</p>
         </button>
 
-        <button class="admin-option" id="gumbo-club-option">
-          <strong>🎁 Clube Gumbo</strong>
-          <p>Cadastrar brindes dos cinco níveis e acompanhar desbloqueios e resgates.</p>
-        </button>
-
       </div>
 
 
@@ -1498,57 +1493,6 @@
       <div id="stock-requests-list" class="products-list"><p>Carregando solicitações...</p></div>
     </div>
 
-
-    <!-- CLUBE GUMBO -->
-    <div id="gumbo-club-section" class="hidden">
-      <div class="section-header">
-        <div>
-          <button class="back-admin" id="back-gumbo-club-dashboard">← Voltar ao painel</button>
-          <p class="eyebrow" style="margin-top:18px">FIDELIDADE · RECOMPENSAS</p>
-          <h2>🎁 Clube Gumbo</h2>
-          <p>Cadastre armas e itens para cada marco. O sistema sorteia automaticamente uma opção disponível.</p>
-        </div>
-        <button class="small-button" id="refresh-gumbo-club">↻ Atualizar</button>
-      </div>
-      <div id="gumbo-club-notice" class="gumbo-club-notice" role="status" aria-live="polite" hidden></div>
-      <div class="gumbo-club-admin-grid">
-        <form id="gumbo-gift-form" class="product-form" style="display:grid;gap:12px;">
-          <h3 id="gumbo-gift-form-title">Cadastrar brinde</h3>
-          <input type="hidden" id="gumbo-gift-id">
-          <label>Nível da recompensa
-            <select id="gumbo-gift-tier" required>
-              <option value="10">Brinde 10 · Primeira recompensa</option>
-              <option value="20">Brinde 20 · Recompensa superior</option>
-              <option value="30">Brinde 30 · Recompensa especial</option>
-              <option value="40">Brinde 40 · Recompensa premium</option>
-              <option value="50">Brinde 50 · Melhor recompensa</option>
-            </select>
-          </label>
-          <label>Nome do item<input id="gumbo-gift-name" maxlength="100" required placeholder="Ex.: arma / faca MM2"></label>
-          <label>Descrição (opcional)<textarea id="gumbo-gift-description" rows="2" maxlength="300" placeholder="Descrição do brinde"></textarea></label>
-          <label>URL da imagem<input id="gumbo-gift-image" type="url" placeholder="https://..."></label>
-          <label>Valor de referência (R$)<input id="gumbo-gift-value" type="number" min="0" step="0.01" value="0"></label>
-          <label>Quantidade disponível<input id="gumbo-gift-quantity" type="number" min="0" step="1" value="1" required></label>
-          <label style="display:flex;align-items:center;gap:8px"><input id="gumbo-gift-active" type="checkbox" checked> Brinde ativo para sorteio</label>
-          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary-button" type="submit" id="gumbo-gift-save">Salvar brinde</button><button class="small-button" type="button" id="gumbo-gift-reset">Limpar</button></div>
-          <p id="gumbo-gift-form-message" role="status" aria-live="polite"></p>
-        </form>
-        <div class="product-form">
-          <h3>Brindes cadastrados</h3>
-          <div id="gumbo-gift-catalog-list" class="products-list"><p>Carregando brindes...</p></div>
-        </div>
-      </div>
-      <div class="product-form" style="margin-top:18px">
-        <h3>Progresso dos clientes</h3>
-        <div id="gumbo-loyalty-customers" class="products-list"><p>Carregando clientes...</p></div>
-      </div>
-      <div class="product-form" style="margin-top:18px">
-        <h3>Desbloqueios e resgates</h3>
-        <p class="checkout-help">Os resgates aparecem aqui automaticamente, com @ do TikTok e item sorteado.</p>
-        <div id="gumbo-loyalty-rewards" class="products-list"><p>Carregando histórico...</p></div>
-      </div>
-    </div>
-
     <!-- AVALIAÇÕES -->
     <div id="reviews-section" class="hidden">
 
@@ -1737,10 +1681,7 @@ const sections = {
     document.querySelector("#reviews-section"),
 
   stockRequests:
-    document.querySelector("#stock-requests-section"),
-
-  gumboClub:
-    document.querySelector("#gumbo-club-section")
+    document.querySelector("#stock-requests-section")
 };
 
 
@@ -2250,15 +2191,6 @@ document
     showSection("stockRequests");
     await loadStockRequests();
   });
-
-document.querySelector("#gumbo-club-option")?.addEventListener("click", async () => {
-  showSection("gumboClub");
-  await loadGumboClubAdmin();
-});
-document.querySelector("#back-gumbo-club-dashboard")?.addEventListener("click", showDashboard);
-document.querySelector("#refresh-gumbo-club")?.addEventListener("click", loadGumboClubAdmin);
-document.querySelector("#gumbo-gift-reset")?.addEventListener("click", resetGumboGiftForm);
-document.querySelector("#gumbo-gift-form")?.addEventListener("submit", saveGumboGiftForm);
 
 [
   "#back-products-dashboard",
@@ -3514,11 +3446,10 @@ async function loadOrders(focusOrderId = null){
 
 
     if (order.status === "awaiting_verification") {
-      const confirmBtn=document.createElement("button");
-      confirmBtn.className="primary-button";
-      confirmBtn.textContent="✓ Confirmar Pix e baixar estoque";
-      confirmBtn.onclick=()=>adminConfirmGuestPayment(order.id,confirmBtn);
-      actions.appendChild(confirmBtn);
+      const confirmWrap=document.createElement("div"); confirmWrap.className="order-admin-confirm"; confirmWrap.style.cssText="display:grid;gap:8px;width:100%;margin-top:10px;";
+      const handle=document.createElement("input"); handle.type="text"; handle.placeholder="TikTok @ do cliente"; handle.autocomplete="off"; handle.maxLength=80; handle.setAttribute("aria-label","TikTok do cliente para confirmar o pedido");
+      const confirmBtn=document.createElement("button"); confirmBtn.className="primary-button"; confirmBtn.textContent="✓ Confirmar Pix e baixar estoque"; confirmBtn.onclick=()=>adminConfirmGuestPayment(order.id,handle.value,confirmBtn);
+      confirmWrap.append(handle,confirmBtn); actions.appendChild(confirmWrap);
     }
 
     if (["awaiting_payment", "awaiting_verification", "payment_rejected"].includes(order.status)) {
@@ -3588,10 +3519,12 @@ async function loadOrders(focusOrderId = null){
 }
 
 
-async function adminConfirmGuestPayment(orderId,button){
-  if(!confirm("Confirma que o Pix deste pedido foi realmente recebido? O estoque será baixado agora. O TikTok @ já foi informado pelo cliente no checkout."))return;
+async function adminConfirmGuestPayment(orderId,tiktok,button){
+  const username=String(tiktok||"").trim().replace(/^@+/,"");
+  if(!username){alert("Informe o TikTok @ do cliente antes de confirmar.");return;}
+  if(!confirm(`Confirmar que o Pix do pedido foi recebido e baixar o estoque agora?\n\nTikTok: @${username}`))return;
   if(button){button.disabled=true;button.textContent="Confirmando...";}
-  const {data,error}=await supabaseClient.rpc("admin_confirm_guest_payment_auto",{p_order_id:orderId});
+  const {data,error}=await supabaseClient.rpc("admin_confirm_guest_payment",{p_order_id:orderId,p_tiktok_username:username});
   if(error||data?.success===false){alert("Não foi possível confirmar o pagamento: "+(error?.message||data?.message||"erro desconhecido"));if(button){button.disabled=false;button.textContent="✓ Confirmar Pix e baixar estoque";}return;}
   await loadOrders(orderId);
 }
@@ -5036,81 +4969,6 @@ checkAdminAccess().catch((err) => {
   accessDenied.classList.remove("hidden");
   if (adminLoginMessage) adminLoginMessage.textContent = "O painel não conseguiu carregar. Confira a conexão e tente entrar novamente.";
 });
-
-
-
-/* CLUBE GUMBO — cadastro de brindes e acompanhamento de recompensas */
-function resetGumboGiftForm(){
-  const form=document.querySelector("#gumbo-gift-form");
-  form?.reset();
-  document.querySelector("#gumbo-gift-id").value="";
-  document.querySelector("#gumbo-gift-active").checked=true;
-  document.querySelector("#gumbo-gift-form-title").textContent="Cadastrar brinde";
-  document.querySelector("#gumbo-gift-save").textContent="Salvar brinde";
-  document.querySelector("#gumbo-gift-form-message").textContent="";
-}
-function editGumboGift(item){
-  document.querySelector("#gumbo-gift-id").value=item.id;
-  document.querySelector("#gumbo-gift-tier").value=String(item.tier);
-  document.querySelector("#gumbo-gift-name").value=item.item_name||"";
-  document.querySelector("#gumbo-gift-description").value=item.description||"";
-  document.querySelector("#gumbo-gift-image").value=item.image_url||"";
-  document.querySelector("#gumbo-gift-value").value=Number(item.reference_value||0);
-  document.querySelector("#gumbo-gift-quantity").value=Number(item.quantity||0);
-  document.querySelector("#gumbo-gift-active").checked=Boolean(item.is_active);
-  document.querySelector("#gumbo-gift-form-title").textContent="Editar brinde";
-  document.querySelector("#gumbo-gift-save").textContent="Salvar alterações";
-  document.querySelector("#gumbo-gift-form").scrollIntoView({behavior:"smooth",block:"start"});
-}
-let gumboClubPollTimer=null;
-let gumboClubInitialized=false;
-let gumboClubSeenRewardIds=new Set();
-try { gumboClubSeenRewardIds=new Set(JSON.parse(localStorage.getItem("gumbo-club-seen-rewards")||"[]")); } catch(_) {}
-async function loadGumboClubAdmin(){
-  const catalogEl=document.querySelector("#gumbo-gift-catalog-list");
-  const customersEl=document.querySelector("#gumbo-loyalty-customers");
-  const rewardsEl=document.querySelector("#gumbo-loyalty-rewards");
-  [catalogEl,customersEl,rewardsEl].forEach(el=>{if(el)el.innerHTML="<p>Carregando...</p>";});
-  const [catalogResult,activityResult]=await Promise.all([
-    supabaseClient.rpc("admin_gumbo_gift_catalog"),
-    supabaseClient.rpc("admin_gumbo_gift_activity")
-  ]);
-  if(catalogResult.error||activityResult.error){
-    const msg=escapeHtml(catalogResult.error?.message||activityResult.error?.message||"Erro ao carregar Clube Gumbo.");
-    [catalogEl,customersEl,rewardsEl].forEach(el=>{if(el)el.innerHTML=`<p>${msg}. Confira se executou o SQL do Clube Gumbo.</p>`;});
-    return;
-  }
-  const catalog=Array.isArray(catalogResult.data)?catalogResult.data:[];
-  const activity=activityResult.data||{};
-  catalogEl.innerHTML=catalog.length?catalog.map(item=>`<article class="product-admin-item" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${item.image_url?`<img src="${escapeHtml(item.image_url)}" alt="" style="width:64px;height:64px;object-fit:contain;border-radius:12px">`:`<span style="font-size:30px">🎁</span>`}<div style="flex:1;min-width:140px"><strong>${escapeHtml(item.item_name)}</strong><p>Brinde ${item.tier} · Estoque: ${item.quantity} · ${item.is_active?"Ativo":"Inativo"}</p><small>Valor ref.: ${money(Number(item.reference_value||0))}</small></div><button type="button" class="small-button" data-edit-gumbo-gift="${item.id}">Editar</button></article>`).join(""):"<p>Nenhum brinde cadastrado. Cadastre opções para os cinco níveis.</p>";
-  catalogEl.querySelectorAll("[data-edit-gumbo-gift]").forEach(btn=>btn.addEventListener("click",()=>{const item=catalog.find(x=>x.id===btn.dataset.editGumboGift);if(item)editGumboGift(item);}));
-  const customers=Array.isArray(activity.customers)?activity.customers:[];
-  customersEl.innerHTML=customers.length?customers.map(c=>`<article class="order-card"><strong>@${escapeHtml(c.tiktok_username)}</strong><p>Progresso atual: <strong>${Number(c.current_count||0)}/50</strong> · Compras acumuladas: ${Number(c.lifetime_purchases||0)}</p><div style="height:8px;background:rgba(130,180,230,.16);border-radius:99px;overflow:hidden"><div style="height:100%;width:${Math.min(100,Number(c.current_count||0)/50*100)}%;background:linear-gradient(90deg,#1688ff,#74d7ff)"></div></div></article>`).join(""):"<p>Nenhum cliente registrado no Clube Gumbo ainda.</p>";
-  const rewards=Array.isArray(activity.rewards)?activity.rewards:[];
-  const newClaims=gumboClubInitialized?rewards.filter(r=>r.status==="claimed"&&!gumboClubSeenRewardIds.has(r.id)):[];
-  const notice=document.querySelector("#gumbo-club-notice");
-  gumboClubInitialized=true;
-  if(newClaims.length&&notice){
-    notice.hidden=false;
-    notice.innerHTML=newClaims.map(r=>`<strong>🎉 Novo resgate!</strong> @${escapeHtml(r.tiktok_username)} resgatou <strong>${escapeHtml(r.item_name)}</strong> (Brinde ${r.tier}).`).join("<br>");
-  }
-  rewards.forEach(r=>gumboClubSeenRewardIds.add(r.id));
-  try{localStorage.setItem("gumbo-club-seen-rewards",JSON.stringify([...gumboClubSeenRewardIds]));}catch(_){}
-  rewardsEl.innerHTML=rewards.length?rewards.map(r=>`<article class="order-card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${r.image_url?`<img src="${escapeHtml(r.image_url)}" alt="" style="width:60px;height:60px;object-fit:contain;border-radius:12px">`:`<span style="font-size:28px">🎁</span>`}<div style="flex:1;min-width:150px"><strong>@${escapeHtml(r.tiktok_username)} · Brinde ${r.tier}</strong><p>${escapeHtml(r.item_name)}</p><small>${r.status==="claimed"?"✓ Cliente resgatou":"Aguardando resgate"} · ${new Date(r.unlocked_at).toLocaleString("pt-BR")}</small></div><span class="status-badge">${r.status==="claimed"?"Resgatado":"Desbloqueado"}</span></article>`).join(""):"<p>Nenhum brinde desbloqueado ainda.</p>";
-  if(!gumboClubPollTimer) gumboClubPollTimer=setInterval(()=>{if(!document.querySelector("#gumbo-club-section")?.classList.contains("hidden"))loadGumboClubAdmin();},15000);
-}
-async function saveGumboGiftForm(event){
-  event.preventDefault();
-  const button=document.querySelector("#gumbo-gift-save");
-  const msg=document.querySelector("#gumbo-gift-form-message");
-  button.disabled=true;button.textContent="Salvando...";
-  const id=document.querySelector("#gumbo-gift-id").value||null;
-  const args={p_id:id,p_tier:Number(document.querySelector("#gumbo-gift-tier").value),p_item_name:document.querySelector("#gumbo-gift-name").value.trim(),p_description:document.querySelector("#gumbo-gift-description").value.trim(),p_image_url:document.querySelector("#gumbo-gift-image").value.trim(),p_reference_value:Number(document.querySelector("#gumbo-gift-value").value||0),p_quantity:Number(document.querySelector("#gumbo-gift-quantity").value),p_is_active:document.querySelector("#gumbo-gift-active").checked};
-  const {data,error}=await supabaseClient.rpc("admin_gumbo_gift_save",args);
-  button.disabled=false;button.textContent=id?"Salvar alterações":"Salvar brinde";
-  if(error||!data){msg.textContent=error?.message||"Não foi possível salvar o brinde.";return;}
-  msg.textContent="Brinde salvo com sucesso!";resetGumboGiftForm();await loadGumboClubAdmin();
-}
 
 </script>
 

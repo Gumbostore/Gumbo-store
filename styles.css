@@ -12707,28 +12707,3 @@ body.admin-page button:hover{border-color:rgba(127,203,255,.52)!important;box-sh
     white-space:normal!important;
   }
 }
-
-
-/* GUMBO V8.26 — remove os traços decorativos soltos do título, preservando o brilho */
-#catalogo > .section-heading.catalog-intro:after,
-#catalogo > .section-heading.catalog-intro > .catalog-main-title:after,
-.catalog-section>.catalog-intro>.catalog-main-title:after{content:none!important;display:none!important;}
-#catalogo > .section-heading.catalog-intro{padding-bottom:38px!important;}
-.gumbo-reward-celebration{position:relative;isolation:isolate;overflow:hidden;text-align:center;padding:30px 18px 24px;border:1px solid rgba(95,190,255,.42);border-radius:25px;background:radial-gradient(circle at 50% 0,rgba(34,145,255,.28),transparent 55%),linear-gradient(145deg,#0c2d5b,#04152f 72%);box-shadow:0 0 45px rgba(26,132,255,.2),inset 0 1px rgba(255,255,255,.08);animation:gumboRewardEnter .55s cubic-bezier(.2,.8,.2,1) both;}
-.gumbo-reward-celebration:before{content:"";position:absolute;inset:-40%;z-index:-1;background:conic-gradient(from 0deg,transparent,rgba(86,195,255,.13),transparent 28%);animation:gumboRewardSpin 12s linear infinite;}
-.gumbo-reward-sparkles{color:#8bdcff;font-size:23px;letter-spacing:.2em;text-shadow:0 0 16px #37aaff;animation:gumboRewardSparkle 1.8s ease-in-out infinite alternate;}
-.gumbo-reward-celebration h2{margin:10px 0;color:#f3fbff;font-size:clamp(30px,7vw,44px);text-shadow:0 0 22px rgba(68,171,255,.6)}
-.gumbo-reward-celebration h3{color:#8bdcff;font-size:clamp(18px,4vw,25px);margin:8px 0 14px}
-.gumbo-reward-art{display:grid;place-items:center;width:min(74vw,250px);height:min(74vw,250px);margin:12px auto;border-radius:28px;background:radial-gradient(circle,rgba(77,184,255,.26),rgba(4,24,52,.45) 68%);border:1px solid rgba(110,202,255,.38);box-shadow:0 0 30px rgba(35,149,255,.3),inset 0 0 28px rgba(35,149,255,.13);animation:gumboRewardFloat 3s ease-in-out infinite;}
-.gumbo-reward-image{width:84%;height:84%;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.42));}
-.gumbo-reward-placeholder{display:grid;place-items:center;font-size:90px;}
-.gumbo-reward-name{display:block;color:#fff;font-size:clamp(18px,4vw,24px);margin:10px 0 18px;text-shadow:0 0 14px rgba(77,176,255,.42)}
-.gumbo-reward-claim{min-height:52px;font-weight:900;letter-spacing:.02em;box-shadow:0 0 22px rgba(35,145,255,.38);}
-.gumbo-club-admin-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
-.gumbo-club-notice{margin:12px 0;padding:15px 18px;border:1px solid rgba(73,191,255,.55);border-radius:15px;background:linear-gradient(110deg,rgba(13,78,135,.8),rgba(7,35,71,.95));color:#e8f7ff;box-shadow:0 0 22px rgba(33,145,255,.2);line-height:1.6;animation:gumboRewardEnter .35s ease both}
-@keyframes gumboRewardEnter{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes gumboRewardFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-9px) rotate(1deg)}}
-@keyframes gumboRewardSparkle{from{opacity:.62;filter:brightness(.9)}to{opacity:1;filter:brightness(1.45)}}
-@keyframes gumboRewardSpin{to{transform:rotate(360deg)}}
-@media(max-width:760px){.gumbo-club-admin-grid{grid-template-columns:1fr}.gumbo-reward-celebration{padding:24px 13px 20px}}
-@media(prefers-reduced-motion:reduce){.gumbo-reward-celebration,.gumbo-reward-celebration:before,.gumbo-reward-sparkles,.gumbo-reward-art{animation:none!important}}

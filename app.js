@@ -745,17 +745,11 @@ async function createGuestOrder() {
   const cart = loadCart();
   if (!cart.length) return setMessage($("#checkout-message"), "Seu carrinho está vazio.", "error");
   if (storeSettings.catalog_enabled_mm2 === false) return setMessage($("#checkout-message"), "O catálogo está temporariamente indisponível.", "error");
-  const tiktokUsername = normalizeTikTokUsername($("#checkout-tiktok")?.value || "");
-  if (!/^[a-z0-9._]{2,40}$/i.test(tiktokUsername)) {
-    const field = $("#checkout-tiktok");
-    field?.focus();
-    return setMessage($("#checkout-message"), "Informe seu @ do TikTok para continuar (sem espaços).", "error");
-  }
   const items = cart.map(item => ({ product_id: item.id, quantity: Math.max(1, Math.floor(Number(item.qty)||1)) }));
   const button = $("#confirm-order-button");
   if (button) { button.disabled = true; button.textContent = "Preparando Pix..."; }
   setMessage($("#checkout-message"), "Preparando seu pedido...", "");
-  const { data, error } = await supabaseClient.rpc("create_guest_order_with_tiktok", { p_items: items, p_tiktok_username: tiktokUsername });
+  const { data, error } = await supabaseClient.rpc("create_guest_order", { p_items: items });
   if (button) { button.disabled = false; button.textContent = "Realizar compra"; }
   if (error) {
     console.error("create_guest_order:", error);
@@ -768,16 +762,16 @@ async function createGuestOrder() {
   setPendingGuestOrderId(orderId, accessToken);
   try {
     const cartTotal = cart.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 0), 0);
-    sessionStorage.setItem("gumbo-cancel-cart-snapshot", JSON.stringify({ orderId:String(orderId), items:cart, total:cartTotal, tiktokUsername }));
+    sessionStorage.setItem("gumbo-cancel-cart-snapshot", JSON.stringify({ orderId:String(orderId), items:cart, total:cartTotal }));
   } catch (_) {}
   try { sessionStorage.setItem("gumbo-order-actions", JSON.stringify({orderId:String(orderId),copied:false,paid:false})); } catch (_) {}
   try { sessionStorage.setItem("gumbo-order-delivery-meta",JSON.stringify({orderId:String(orderId),game:"mm2"})); } catch (_) {}
   clearCart(); syncCartUI(); renderCart([]); stopQueuePreviewPolling();
-  renderGuestPixPanel(orderId, Number.isFinite(total)?total:0, null, tiktokUsername);
+  renderGuestPixPanel(orderId, Number.isFinite(total)?total:0, null);
   toast(`Pedido #${String(orderId).slice(0,8).toUpperCase()} criado. Faça o Pix e copie os dados do pedido.`);
 }
 
-function renderGuestPixPanel(orderId, total, queuePosition = null, tiktokUsername = "") {
+function renderGuestPixPanel(orderId, total, queuePosition = null) {
   const content = $("#checkout-section .checkout-content");
   if (!content) return;
   const shortId = String(orderId).slice(0, 8).toUpperCase();
@@ -801,7 +795,7 @@ function renderGuestPixPanel(orderId, total, queuePosition = null, tiktokUsernam
   content.innerHTML = `
     <div class="checkout-success-card guest-status-panel" data-order-id="${escapeHtml(orderId)}" style="padding:24px;text-align:center;">
       <p class="eyebrow">PAGAMENTO VIA PIX</p><h2 style="margin:8px 0;">Realize seu pagamento</h2>
-      <p>Pedido <strong>#${escapeHtml(shortId)}</strong>. TikTok: <strong>@${escapeHtml(tiktokUsername || snapshot?.tiktokUsername || "")}</strong>. Confira os produtos e faça o Pix no valor exato.</p>
+      <p>Pedido <strong>#${escapeHtml(shortId)}</strong>. Confira os produtos e faça o Pix no valor exato.</p>
       <div class="guest-payment-items" aria-label="Produtos do pedido">${itemsMarkup}</div>
       <div class="checkout-total" style="margin:18px 0;"><span>Total do pedido</span><strong>${money(total)}</strong></div>
       <div class="pix-visual pix-gumbo-frame" aria-label="QR Code Pix"><div class="pix-qr-shell"><img src="pix-qr.png" alt="QR Code para pagamento via Pix" class="pix-qr" width="260" height="260"></div></div>
@@ -810,7 +804,7 @@ function renderGuestPixPanel(orderId, total, queuePosition = null, tiktokUsernam
       <button type="button" class="primary-button full" id="guest-payment-done" data-order-id="${escapeHtml(orderId)}" ${paymentEnabled ? "" : "disabled"} style="margin-top:10px;${paymentEnabled ? "" : "opacity:.55;cursor:not-allowed;"}">${paymentEnabled ? "Realizei o pagamento" : "Copie o pedido para liberar a confirmação"}</button>
       <button type="button" class="secondary-button full" id="guest-cancel-order" style="margin-top:10px;border-color:#d9534f;color:#ff8585;">← Voltar e cancelar o pedido</button>
       <p class="checkout-message" id="guest-order-message" aria-live="polite"></p>
-      <p class="checkout-help">Depois de copiar o pedido, clique em “Já realizei o pagamento”. O aviso será enviado à loja. A confirmação do Pix ainda será conferida pela equipe.</p>
+      <p class="checkout-help">Depois de copiar o pedido e informar que realizou o pagamento, esta tela será fechada automaticamente. Envie o pedido e o comprovante pelo TikTok.</p>
     </div>`;
   resetPanelScroll($("#checkout-section"));
   $("#copy-pix-key-success")?.addEventListener("click", copyPixKey);
@@ -826,7 +820,7 @@ async function copyGuestOrderMessage(orderId) {
   const itemLines = items.length
     ? items.map(item => `• ${String(item.name || "Produto")}${Number(item.qty) > 1 ? ` (x${Math.floor(Number(item.qty))})` : ""}`).join("\n")
     : "• Itens registrados no pedido.";
-  const message=`𝗚𝗨𝗠𝗕𝗢 𝗦𝗧𝗢𝗥𝗘 💙🐱\n\n𝙋𝙚𝙙𝙞𝙙𝙤 : ${shortId}\nTikTok: @${String(snap?.tiktokUsername || "").replace(/^@+/,"")}\n🫧 Itens escolhidos:\n${itemLines}\n\n💰 Valor total:\n${money(total)}`;
+  const message=`𝗚𝗨𝗠𝗕𝗢 𝗦𝗧𝗢𝗥𝗘 💙🐱\n\n𝙋𝙚𝙙𝙞𝙙𝙤 : ${shortId}\n🫧 Itens escolhidos:\n${itemLines}\n\n💰 Valor total:\n${money(total)}`;
   try {
     if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(message);
     else throw new Error("Área de transferência indisponível");
@@ -1030,49 +1024,15 @@ async function requestGuestPaymentVerification(orderId) {
     return setMessage(message,data?.message||error?.message||"Não foi possível avisar a loja. Tente novamente.","error");
   }
   updateGuestOrderAction(orderId,"paid");
-  if (button) { button.disabled = true; button.textContent = "Aviso enviado"; button.style.opacity = "1"; button.style.cursor = "default"; }
-  const reward = data?.reward;
-  if (reward?.id) {
-    renderGumboRewardCelebration(orderId, reward);
-    return;
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Aviso de pagamento enviado";
+    button.style.opacity = "1";
+    button.style.cursor = "default";
   }
-  const count = Number(data?.current_count || 0);
-  setMessage(message, `Aviso enviado! Sua compra entrou no Clube Gumbo. Progresso atual: ${count}/50. A loja ainda vai conferir o Pix.`, "success");
-  toast("Compra registrada no Clube Gumbo!");
+  setMessage(message, "Aviso enviado! A loja vai conferir o Pix. Copie o pedido para concluir e fechar esta tela.", "success");
+  toast("Aviso enviado! A loja vai conferir o Pix.");
   await closeGuestCheckoutWhenActionsComplete(orderId);
-}
-
-function renderGumboRewardCelebration(orderId, reward) {
-  const content = $("#checkout-section .checkout-content");
-  if (!content) return;
-  const labels = {10:"Primeira recompensa",20:"Recompensa superior",30:"Recompensa especial",40:"Recompensa premium",50:"Melhor recompensa"};
-  const tier = Number(reward.tier);
-  const image = reward.image_url ? `<img class="gumbo-reward-image" src="${escapeHtml(reward.image_url)}" alt="${escapeHtml(reward.item_name)}">` : `<div class="gumbo-reward-image gumbo-reward-placeholder">🎁</div>`;
-  content.innerHTML = `<section class="gumbo-reward-celebration" aria-live="polite">
-    <div class="gumbo-reward-sparkles" aria-hidden="true">✦　✧　✦　✧　✦</div>
-    <p class="eyebrow">CLUBE GUMBO · RECOMPENSA DESBLOQUEADA</p>
-    <h2>Parabéns! 💙</h2>
-    <p>Você completou <strong>${tier} compras</strong> e desbloqueou:</p>
-    <h3>${escapeHtml(labels[tier] || "Sua recompensa")}</h3>
-    <div class="gumbo-reward-art">${image}</div>
-    <strong class="gumbo-reward-name">${escapeHtml(reward.item_name)}</strong>
-    ${reward.description ? `<p>${escapeHtml(reward.description)}</p>` : ""}
-    <button type="button" class="primary-button full gumbo-reward-claim" id="gumbo-reward-claim" data-reward-id="${escapeHtml(reward.id)}" data-order-id="${escapeHtml(orderId)}">🎁 Resgatar meu brinde</button>
-    <p class="checkout-help" id="gumbo-reward-status">Sua recompensa já está reservada para você.</p>
-  </section>`;
-  $("#gumbo-reward-claim")?.addEventListener("click", async event => {
-    const btn = event.currentTarget;
-    btn.disabled = true; btn.textContent = "Registrando resgate...";
-    const token = getPendingGuestOrderAccessToken(orderId);
-    const {data,error} = await supabaseClient.rpc("redeem_gumbo_gift", {p_reward_id:reward.id,p_order_id:orderId,p_access_token:token});
-    if (error || data?.success === false) {
-      btn.disabled = false; btn.textContent = "🎁 Resgatar meu brinde";
-      setMessage($("#gumbo-reward-status"), error?.message || "Não foi possível registrar o resgate. Tente novamente.", "error");
-      return;
-    }
-    btn.textContent = "✓ Brinde resgatado!";
-    setMessage($("#gumbo-reward-status"), `Resgate registrado: ${data.item_name}. A Gumbo Store recebeu sua notificação!`, "success");
-  });
 }
 
 function renderGuestWaitingPanel(orderId, queuePosition = null) {
