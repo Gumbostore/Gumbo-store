@@ -31,7 +31,7 @@
 
   <link
     rel="stylesheet"
-    href="./styles.css?v=gumbo-v818-full-motion-experience"
+    href="./styles.css?v=gumbo-v826-clube-gumbo"
   >
 
   <style id="thoune-checkout-polish-v1143">
@@ -822,7 +822,7 @@
 
               <details class="checkout-help">
                 <summary>ⓘ Por que preciso informar esses dados?</summary>
-                <p>Informe seu TikTok e seu Roblox para o pedido. O nome do remetente do Pix será usado somente para conferir o pagamento.</p>
+                <p>Informe seu @ do TikTok. Ele é obrigatório para identificar suas compras e registrar suas recompensas do Clube Gumbo.</p>
               </details>
 
             </div>
@@ -839,54 +839,12 @@
               placeholder="@seuusuario"
               autocomplete="off"
               maxlength="40"
+              required
+              aria-required="true"
             >
-            <details class="checkout-field-help"><summary>ⓘ Nosso único canal de atendimento</summary><p>Nosso único canal de atendimento é o TikTok. Informe corretamente seu @ para conseguirmos falar com você se houver qualquer problema com o pedido.</p></details>
+            <small class="checkout-field-help">Obrigatório. Use apenas seu nome de usuário, com ou sem @. Ex.: @seuusuario.</small>
 
           </label>
-
-
-          <label>
-
-            <span class="field-label-icon"><span class="roblox-mini-logo" aria-hidden="true"><img src="roblox-logo.png" alt=""></span> Usuário do Roblox</span>
-
-            <input
-              id="checkout-roblox"
-              type="text"
-              placeholder="Seu usuário do Roblox"
-              autocomplete="off"
-            >
-            <details class="checkout-field-help"><summary>ⓘ Orientações de segurança</summary><p>Para a segurança de todos, siga as regras do jogo e confirme os detalhes da troca antes de concluir. Não há garantia de que qualquer item de troca evite penalidades.</p></details>
-
-          </label>
-
-
-          <label>
-
-            <span>
-              💳 Nome do remetente do Pix
-            </span>
-
-            <input
-              id="checkout-pix-name"
-              type="text"
-              placeholder="Nome que aparecerá no Pix"
-              autocomplete="name"
-              maxlength="120"
-            >
-
-          </label>
-
-
-          <details class="checkout-field-help">
-            <summary>ⓘ Por que preciso informar meu nome do Pix?</summary>
-            <p>Informe o nome que aparecerá para a loja no comprovante/recebimento do Pix. Usaremos esse dado somente para conferir o pagamento e relacioná-lo ao seu pedido.</p>
-          </details>
-
-
-          <details class="checkout-field-help">
-            <summary>ⓘ Sobre o usuário do Roblox</summary>
-            <p>Ele é usado somente para realizar a entrega deste pedido.</p>
-          </details>
 
           <div id="checkout-queue-preview" class="checkout-queue-preview" role="status" aria-live="polite">Consultando a fila...</div>
 
@@ -989,7 +947,7 @@
           <h3>Entrega</h3>
           <p>A entrega dos itens de Murder Mystery 2 ocorre após a confirmação do pagamento e é combinada pelo TikTok.</p>
         </section>
-<section><h3>Dados informados</h3><p>Informe corretamente seu usuário do TikTok, seu usuário do Roblox e o nome do remetente do Pix.</p></section>
+<section><h3>Dados informados</h3><p>O @ do TikTok é obrigatório no checkout e identifica o pedido e o progresso no Clube Gumbo. O usuário do Roblox será solicitado durante o atendimento pelo TikTok.</p></section>
         <section><h3>Entrega digital</h3><p>Todos os produtos são itens digitais. O método de entrega é informado no checkout de acordo com o jogo selecionado.</p></section>
         <section><h3>Disponibilidade da loja</h3><p>Quando o atendimento estiver offline, novas compras podem ficar temporariamente indisponíveis até a loja voltar a operar.</p></section>
         <section><h3>Preços e descontos</h3><p>O valor final mostrado no checkout é calculado com base no produto e nas configurações de desconto vigentes no momento do pedido.</p></section>

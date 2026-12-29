@@ -1,0 +1,29 @@
+GUMBO STORE — V8.26 · CLUBE GUMBO
+
+ARQUIVOS
+- index.html / admin.html / styles.css / app.js: site e painel atualizados.
+- supabase_clube_gumbo_v1.sql: migração do Clube Gumbo e vínculo do TikTok no pedido.
+- gumbo-documentacao-e-sql.zip: documentação anterior + a nova migração SQL.
+
+INSTALAÇÃO
+1. Faça backup do projeto atual e do Supabase.
+2. Substitua os arquivos do site pelos arquivos deste ZIP (mantenha os arquivos no diretório raiz do GitHub Pages).
+3. No Supabase, abra SQL Editor e execute o arquivo supabase_clube_gumbo_v1.sql inteiro, depois das migrações atuais da Gumbo Store.
+4. Publique o site e abra o painel administrativo > Clube Gumbo.
+5. Cadastre pelo menos um brinde ativo e com quantidade maior que zero em CADA nível (10, 20, 30, 40 e 50). Cadastre várias opções em cada nível se quiser aumentar a variedade do sorteio.
+6. Faça um pedido de teste com valor mínimo de R$ 5,00, informe o @ do TikTok, copie o pedido e clique em “Já realizei o pagamento”.
+
+FUNCIONAMENTO
+- O cliente precisa informar o @ do TikTok no checkout. O painel não pede mais esse dado manualmente.
+- O botão “Já realizei o pagamento” registra a intenção do cliente e soma uma compra elegível (pedido de R$ 5,00 ou mais).
+- Cada pedido é contado uma única vez. Os marcos são 10, 20, 30, 40 e 50.
+- Ao atingir um marco, o banco sorteia um brinde ativo com estoque na categoria correspondente, reserva uma unidade e o site mostra a tela animada de desbloqueio.
+- O cliente clica em “Resgatar meu brinde”. O painel administrativo mostra o resgate e avisa na área Clube Gumbo (atualização automática enquanto a seção estiver aberta).
+- Ao chegar a 50, o progresso atual reinicia em zero. O histórico vitalício permanece salvo.
+- A equipe ainda precisa confirmar o Pix no painel antes da baixa do estoque e da entrega.
+
+ATENÇÃO IMPORTANTE SOBRE O PIX
+O clique “Já realizei o pagamento” NÃO comprova que o Pix entrou. Conforme solicitado, ele inicia a contagem do Clube Gumbo. Isso permite que alguém informe falsamente que pagou e avance na fidelidade. A confirmação administrativa do Pix continua separada e protege a baixa de estoque, mas não desfaz automaticamente uma contagem já registrada.
+
+VALIDAÇÃO
+Os arquivos JavaScript foram verificados sintaticamente e o ZIP foi testado quanto à integridade. O SQL foi revisado estaticamente, mas ainda precisa ser executado no seu projeto Supabase para validar a compatibilidade com o estado real do banco.
