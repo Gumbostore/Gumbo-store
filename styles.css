@@ -12585,3 +12585,65 @@ body.admin-page button:hover{border-color:rgba(127,203,255,.52)!important;box-sh
 @media(prefers-reduced-motion:reduce){
   .category-row .category,.support-card,.faq-list details{transition:none!important}
 }
+
+/* ==========================================================
+   GUMBO STORE V8.24 — DESTAQUE PRINCIPAL DO CATÁLOGO
+   Camada final intencional para prevalecer sobre estilos antigos.
+   ========================================================== */
+#catalogo > .section-heading.catalog-intro{
+  position:relative!important; isolation:isolate!important; display:flex!important;
+  flex-direction:column!important; align-items:center!important; justify-content:center!important;
+  gap:15px!important; width:min(100% - 32px, 980px)!important;
+  margin:34px auto 34px!important; padding:42px 22px 35px!important; text-align:center!important;
+  border:1px solid rgba(87,178,255,.34)!important; border-radius:28px!important;
+  background:radial-gradient(ellipse at 50% 0%,rgba(28,142,255,.25),transparent 58%),linear-gradient(145deg,rgba(13,35,70,.96),rgba(5,13,31,.98) 68%)!important;
+  box-shadow:0 0 0 1px rgba(37,133,255,.10),0 18px 55px rgba(0,0,0,.38),0 0 48px rgba(0,117,255,.16),inset 0 1px 0 rgba(255,255,255,.08)!important;
+  overflow:visible!important;
+}
+#catalogo > .section-heading.catalog-intro:before{
+  content:""!important; position:absolute!important; z-index:-1!important; inset:-2px!important;
+  border-radius:30px!important; background:linear-gradient(115deg,transparent 8%,rgba(56,164,255,.42),rgba(112,221,255,.18),transparent 88%)!important;
+  filter:blur(18px)!important; opacity:.75!important; pointer-events:none!important;
+}
+#catalogo > .section-heading.catalog-intro:after{
+  content:"✦  ━━━━━━━━━━━━━━━━━  ✦"!important; display:block!important; order:4!important;
+  margin-top:1px!important; color:#65caff!important; font-size:11px!important; letter-spacing:.28em!important;
+  text-shadow:0 0 14px rgba(51,174,255,.95)!important; opacity:.95!important;
+}
+#catalogo > .section-heading.catalog-intro > .eyebrow{
+  order:1!important; margin:0!important; color:#8bdcff!important; font-size:clamp(10px,1.15vw,12px)!important;
+  line-height:1.4!important; font-weight:900!important; letter-spacing:.34em!important; text-transform:uppercase!important;
+  text-shadow:0 0 16px rgba(39,166,255,.62)!important;
+}
+#catalogo > .section-heading.catalog-intro > .catalog-main-title{
+  order:2!important; position:relative!important; display:block!important; width:100%!important;
+  margin:0!important; padding:0 0 7px!important; color:#f5fbff!important;
+  font-family:Impact,"Arial Black",system-ui,sans-serif!important; font-size:clamp(58px,9.2vw,100px)!important;
+  font-weight:1000!important; line-height:.98!important; letter-spacing:.035em!important; text-transform:uppercase!important;
+  -webkit-text-fill-color:transparent!important;
+  background:linear-gradient(180deg,#ffffff 0%,#d8f3ff 32%,#75caff 68%,#278bff 100%)!important;
+  -webkit-background-clip:text!important; background-clip:text!important;
+  filter:drop-shadow(0 3px 0 rgba(4,31,78,.9)) drop-shadow(0 0 10px rgba(42,160,255,.9)) drop-shadow(0 0 28px rgba(0,116,255,.68))!important;
+  text-shadow:none!important; animation:gumboCatalogTitlePulse 3.8s ease-in-out infinite alternate!important;
+}
+#catalogo > .section-heading.catalog-intro > .catalog-main-title:after{
+  content:""!important; position:absolute!important; left:50%!important; bottom:-8px!important;
+  width:min(270px,58%)!important; height:3px!important; transform:translateX(-50%)!important; border-radius:99px!important;
+  background:linear-gradient(90deg,transparent,#54c8ff 18%,#fff 50%,#54c8ff 82%,transparent)!important;
+  box-shadow:0 0 9px #39aaff,0 0 22px rgba(31,140,255,.9)!important;
+}
+#catalogo > .section-heading.catalog-intro > #catalog-subtitle{
+  order:3!important; max-width:620px!important; margin:9px auto 0!important; color:#d0e5ff!important;
+  font-size:clamp(13px,1.7vw,16px)!important; font-weight:550!important; line-height:1.65!important;
+  text-align:center!important; text-shadow:0 1px 12px rgba(0,0,0,.55)!important;
+}
+@keyframes gumboCatalogTitlePulse{
+  from{filter:drop-shadow(0 3px 0 rgba(4,31,78,.9)) drop-shadow(0 0 8px rgba(42,160,255,.72)) drop-shadow(0 0 20px rgba(0,116,255,.48))}
+  to{filter:drop-shadow(0 3px 0 rgba(4,31,78,.9)) drop-shadow(0 0 15px rgba(80,202,255,1)) drop-shadow(0 0 36px rgba(0,116,255,.82))}
+}
+@media(max-width:600px){
+  #catalogo > .section-heading.catalog-intro{width:calc(100% - 24px)!important;margin:22px auto 26px!important;padding:32px 14px 27px!important;gap:13px!important;border-radius:22px!important}
+  #catalogo > .section-heading.catalog-intro > .catalog-main-title{font-size:clamp(48px,13vw,68px)!important;letter-spacing:.015em!important}
+  #catalogo > .section-heading.catalog-intro:after{font-size:9px!important;letter-spacing:.12em!important}
+}
+@media(prefers-reduced-motion:reduce){#catalogo > .section-heading.catalog-intro > .catalog-main-title{animation:none!important}}
