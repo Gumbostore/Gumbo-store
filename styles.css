@@ -12724,3 +12724,67 @@ body.admin-page button:hover{border-color:rgba(127,203,255,.52)!important;box-sh
   color:#17233b !important;
   -webkit-text-fill-color:#17233b !important;
 }
+
+/* V8.24.2 — cards de produtos com destaque luminoso */
+#product-grid .product-card{
+  isolation:isolate!important;
+  border:1px solid rgba(89,190,255,.58)!important;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(41,155,255,.27),transparent 52%),
+    linear-gradient(155deg,rgba(12,43,83,.99),rgba(3,16,39,.99) 76%)!important;
+  box-shadow:
+    0 0 0 1px rgba(52,155,255,.12),
+    0 12px 34px rgba(0,0,0,.38),
+    0 0 22px rgba(27,135,255,.20),
+    inset 0 1px 0 rgba(226,247,255,.16)!important;
+  animation:gumboCardGlow 4.8s ease-in-out infinite alternate!important;
+}
+#product-grid .product-card::after{
+  content:""!important;position:absolute!important;inset:1px!important;z-index:0!important;
+  border-radius:inherit!important;pointer-events:none!important;
+  background:linear-gradient(135deg,rgba(123,220,255,.13),transparent 28%,transparent 72%,rgba(31,132,255,.12))!important;
+  opacity:.9!important;
+}
+#product-grid .product-card .product-image{
+  position:relative!important;overflow:hidden!important;
+  border:1px solid rgba(113,207,255,.34)!important;
+  background:
+    radial-gradient(ellipse at 50% 48%,rgba(54,163,255,.38),rgba(8,37,76,.58) 58%,rgba(2,14,34,.72) 100%)!important;
+  box-shadow:inset 0 0 25px rgba(50,157,255,.16),0 0 18px rgba(26,128,255,.14)!important;
+}
+#product-grid .product-card .product-image::after{
+  content:""!important;position:absolute!important;inset:0!important;pointer-events:none!important;
+  background:linear-gradient(120deg,transparent 22%,rgba(194,237,255,.16) 48%,transparent 68%)!important;
+  transform:translateX(-130%)!important;animation:gumboCardImageShine 6s ease-in-out infinite!important;
+}
+#product-grid .product-card .product-name,#product-grid .product-card h3{
+  color:#fff!important;text-shadow:0 0 14px rgba(93,190,255,.22)!important;
+}
+#product-grid .product-card .product-price{
+  color:#a9e5ff!important;text-shadow:0 0 8px rgba(66,179,255,.42),0 0 22px rgba(33,135,255,.3)!important;
+}
+#product-grid .product-card button{
+  border:1px solid rgba(145,220,255,.66)!important;
+  background:linear-gradient(135deg,#1689f5,#0860c5 58%,#124aa0)!important;
+  color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.2)!important;
+  box-shadow:0 7px 22px rgba(0,113,239,.34),inset 0 1px 0 rgba(255,255,255,.26)!important;
+}
+#product-grid .product-card button:active{transform:scale(.98)!important}
+@keyframes gumboCardGlow{
+  from{box-shadow:0 0 0 1px rgba(52,155,255,.10),0 12px 30px rgba(0,0,0,.34),0 0 15px rgba(27,135,255,.14),inset 0 1px 0 rgba(226,247,255,.12)}
+  to{box-shadow:0 0 0 1px rgba(93,194,255,.22),0 14px 36px rgba(0,0,0,.38),0 0 29px rgba(27,135,255,.28),inset 0 1px 0 rgba(226,247,255,.2)}
+}
+@keyframes gumboCardImageShine{
+  0%,62%{transform:translateX(-130%)}
+  82%,100%{transform:translateX(130%)}
+}
+@media(hover:hover){
+  #product-grid .product-card:hover{
+    transform:translateY(-6px)!important;border-color:rgba(150,226,255,.95)!important;
+    box-shadow:0 0 0 1px rgba(104,200,255,.24),0 20px 48px rgba(0,0,0,.4),0 0 38px rgba(22,139,255,.34),inset 0 1px 0 rgba(255,255,255,.2)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #product-grid .product-card{animation:none!important}
+  #product-grid .product-card .product-image::after{animation:none!important}
+}
