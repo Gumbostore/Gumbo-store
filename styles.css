@@ -12977,3 +12977,32 @@ body.admin-page button:hover{border-color:rgba(127,203,255,.52)!important;box-sh
   #product-grid .product-card .product-image img{animation:gumboItemHoverFloat 4.8s ease-in-out infinite!important;-webkit-animation:gumboItemHoverFloat 4.8s ease-in-out infinite!important}
   #product-grid .product-card .add-button{animation:gumboAddButtonGlow 3.8s ease-in-out infinite!important;-webkit-animation:gumboAddButtonGlow 3.8s ease-in-out infinite!important}
 }
+
+
+/* GUMBO STORE V8.24.5 — BASE INFERIOR REALMENTE COMPACTA */
+#product-grid .product-card{height:auto!important;min-height:0!important;align-self:start!important}
+#product-grid .product-card .product-info{display:flex!important;flex:0 0 auto!important;height:auto!important;min-height:0!important;padding:9px 10px 10px!important;gap:5px!important;justify-content:flex-start!important}
+#product-grid .product-card .rarity{align-self:flex-start!important;margin:0!important;font-size:9px!important;line-height:1.1!important;padding:3px 7px!important}
+#product-grid .product-card .product-name{margin:1px 0 0!important;font-size:13px!important;line-height:1.2!important;min-height:0!important}
+#product-grid .product-card .product-stock-label{margin:0!important;font-size:10px!important;line-height:1.15!important}
+#product-grid .product-card .product-bottom{display:flex!important;flex:0 0 auto!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:5px!important;padding:0!important;margin:2px 0 0!important;min-height:0!important;height:auto!important}
+#product-grid .product-card .price-block{display:flex!important;align-items:baseline!important;flex-wrap:wrap!important;gap:3px 6px!important;margin:0!important;padding:0!important;min-height:0!important}
+#product-grid .product-card .price{display:inline-block!important;margin:0!important;font-size:clamp(19px,2vw,23px)!important;line-height:1.12!important;font-weight:900!important;letter-spacing:-.025em!important;color:#eaf8ff!important;text-shadow:0 0 13px rgba(74,181,255,.28)!important}
+#product-grid .product-card .price-original{font-size:10px!important;line-height:1.1!important}
+#product-grid .product-card .price-discount-label{font-size:9px!important;padding:2px 5px!important}
+#product-grid .product-card .add-button{flex:0 0 auto!important;height:35px!important;min-height:35px!important;margin:0!important;padding:6px 8px!important;font-size:11px!important;border-radius:10px!important}
+@media(max-width:760px){
+#product-grid .product-card .product-info{padding:8px 9px 9px!important;gap:4px!important}
+#product-grid .product-card .rarity{font-size:9px!important;padding:3px 6px!important}
+#product-grid .product-card .product-name{font-size:13px!important;line-height:1.18!important}
+#product-grid .product-card .product-stock-label{font-size:10px!important}
+#product-grid .product-card .price{font-size:20px!important;line-height:1.1!important}
+#product-grid .product-card .product-bottom{gap:5px!important;margin-top:2px!important}
+#product-grid .product-card .add-button{height:35px!important;min-height:35px!important;font-size:11px!important}
+}
+@media(max-width:360px){
+#product-grid .product-card .product-info{padding:7px!important}
+#product-grid .product-card .product-name{font-size:12px!important}
+#product-grid .product-card .price{font-size:19px!important}
+}
+#product-grid .product-card .discount-badge,#product-grid .product-card .out-of-stock-badge,#product-grid .product-card .event-card-badge{z-index:5!important}

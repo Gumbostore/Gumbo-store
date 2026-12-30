@@ -2311,13 +2311,21 @@ productImageFile?.addEventListener("change", async () => {
       img.onerror = reject;
       img.src = source;
     });
-    const maxSide = 900;
-    const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
+    // Padroniza as fotos em uma tela quadrada, mantendo a proporção do item.
+    const canvasSize = 800;
+    const contentLimit = 700;
+    const scale = Math.min(contentLimit / image.width, contentLimit / image.height, 1);
+    const drawWidth = Math.max(1, Math.round(image.width * scale));
+    const drawHeight = Math.max(1, Math.round(image.height * scale));
     const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(image.width * scale));
-    canvas.height = Math.max(1, Math.round(image.height * scale));
-    canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
-    selectedProductImageData = canvas.toDataURL("image/webp", 0.78);
+    canvas.width = canvasSize;
+    canvas.height = canvasSize;
+    const context = canvas.getContext("2d", { alpha: true });
+    context.clearRect(0, 0, canvasSize, canvasSize);
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = "high";
+    context.drawImage(image, Math.round((canvasSize - drawWidth) / 2), Math.round((canvasSize - drawHeight) / 2), drawWidth, drawHeight);
+    selectedProductImageData = canvas.toDataURL("image/webp", 0.86);
     productImage.value = selectedProductImageData;
     const previewImg = productImagePreview?.querySelector("img");
     if (previewImg) previewImg.src = selectedProductImageData;
