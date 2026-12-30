@@ -13006,3 +13006,117 @@ body.admin-page button:hover{border-color:rgba(127,203,255,.52)!important;box-sh
 #product-grid .product-card .price{font-size:19px!important}
 }
 #product-grid .product-card .discount-badge,#product-grid .product-card .out-of-stock-badge,#product-grid .product-card .event-card-badge{z-index:5!important}
+
+
+/* GUMBO STORE V8.24.6 — tipografia maior + movimento inspirado na vitrine.
+   Mantém dimensões, proporções, padding e estrutura dos cards do catálogo. */
+#product-grid .product-card .product-name{
+  font-size:16px!important;
+  line-height:1.24!important;
+  font-weight:850!important;
+}
+#product-grid .product-card .product-stock-label{
+  font-size:11.5px!important;
+  line-height:1.25!important;
+}
+#product-grid .product-card .price{
+  font-size:23px!important;
+  line-height:1.12!important;
+  font-weight:950!important;
+}
+@media(max-width:760px){
+  #product-grid .product-card .product-name{font-size:15px!important;line-height:1.22!important}
+  #product-grid .product-card .product-stock-label{font-size:11px!important;line-height:1.2!important}
+  #product-grid .product-card .price{font-size:21px!important;line-height:1.1!important}
+}
+
+/* Mesmo movimento flutuante dos cards da vitrine, aplicado aos cards do catálogo. */
+#product-grid .product-card{
+  animation:gumboShowcaseFloatCompat 4s ease-in-out infinite!important;
+  -webkit-animation:gumboShowcaseFloatCompat 4s ease-in-out infinite!important;
+  will-change:transform;
+}
+#product-grid .product-card:nth-child(3n+2){
+  animation-delay:-1.3s!important;-webkit-animation-delay:-1.3s!important;
+}
+#product-grid .product-card:nth-child(3n){
+  animation-delay:-2.6s!important;-webkit-animation-delay:-2.6s!important;
+}
+@keyframes gumboShowcaseFloatCompat{
+  0%,100%{transform:translate3d(0,0,0)}
+  50%{transform:translate3d(0,-7px,0)}
+}
+@-webkit-keyframes gumboShowcaseFloatCompat{
+  0%,100%{-webkit-transform:translate3d(0,0,0)}
+  50%{-webkit-transform:translate3d(0,-7px,0)}
+}
+
+/* Luz ambiente animada atrás do item, sem cobrir a arma. */
+#product-grid .product-card .product-image{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+  background:
+    radial-gradient(ellipse at 50% 52%,rgba(43,151,255,.34),rgba(8,37,77,.68) 52%,rgba(3,15,35,.98) 100%)!important;
+}
+#product-grid .product-card .product-image::before{
+  content:""!important;
+  position:absolute!important;
+  z-index:0!important;
+  inset:-45%!important;
+  border-radius:50%!important;
+  background:conic-gradient(from 0deg,transparent 0 22%,rgba(69,174,255,.18) 32%,transparent 46% 68%,rgba(114,207,255,.14) 80%,transparent 92%)!important;
+  animation:gumboProductImageAura 12s linear infinite!important;
+  -webkit-animation:gumboProductImageAura 12s linear infinite!important;
+  pointer-events:none!important;
+}
+#product-grid .product-card .product-image::after{
+  content:""!important;
+  position:absolute!important;
+  z-index:1!important;
+  inset:0!important;
+  background:linear-gradient(118deg,transparent 25%,rgba(165,224,255,.10) 46%,transparent 65%)!important;
+  background-size:230% 100%!important;
+  animation:gumboProductImageSweep 6s ease-in-out infinite!important;
+  -webkit-animation:gumboProductImageSweep 6s ease-in-out infinite!important;
+  pointer-events:none!important;
+}
+#product-grid .product-card .product-image img{
+  z-index:2!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  image-rendering:auto!important;
+  backface-visibility:hidden!important;
+  -webkit-backface-visibility:hidden!important;
+  filter:drop-shadow(0 9px 13px rgba(0,0,0,.34)) drop-shadow(0 0 9px rgba(105,203,255,.20)) saturate(1.08) contrast(1.035)!important;
+  animation:gumboShowcaseFloatCompat 4s ease-in-out infinite!important;
+  -webkit-animation:gumboShowcaseFloatCompat 4s ease-in-out infinite!important;
+}
+#product-grid .product-card:nth-child(3n+2) .product-image img{
+  animation-delay:-1.3s!important;-webkit-animation-delay:-1.3s!important;
+}
+#product-grid .product-card:nth-child(3n) .product-image img{
+  animation-delay:-2.6s!important;-webkit-animation-delay:-2.6s!important;
+}
+@keyframes gumboProductImageAura{to{transform:rotate(360deg)}}
+@-webkit-keyframes gumboProductImageAura{to{-webkit-transform:rotate(360deg)}}
+@keyframes gumboProductImageSweep{
+  0%,55%{background-position:150% 0}
+  82%,100%{background-position:-50% 0}
+}
+@-webkit-keyframes gumboProductImageSweep{
+  0%,55%{background-position:150% 0}
+  82%,100%{background-position:-50% 0}
+}
+/* Mantém o estado visual e a interação sem hover em telas touch. */
+#product-grid .product-card:active{
+  filter:brightness(1.06)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #product-grid .product-card,
+  #product-grid .product-card .product-image::before,
+  #product-grid .product-card .product-image::after,
+  #product-grid .product-card .product-image img{
+    animation:none!important;-webkit-animation:none!important;
+  }
+}
