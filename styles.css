@@ -13142,3 +13142,137 @@ body::before{
   body::before{animation:none!important;-webkit-animation:none!important}
   #product-grid .product-card .product-image img{transition:none!important}
 }
+
+
+/* GUMBO STORE V8.24.8 — zoom normal; aura intensa e fundo vivo.
+   Cards continuam estáticos. Não ampliar nem deslocar a imagem ao toque. */
+
+/* Desfaz integralmente o zoom 3D da versão anterior. */
+#product-grid .product-card:active{
+  transform:none!important;
+  -webkit-transform:none!important;
+  box-shadow:0 0 0 1px rgba(104,208,255,.22),0 8px 22px rgba(0,0,0,.22)!important;
+}
+#product-grid .product-card:active .product-image{
+  z-index:1!important;
+  box-shadow:none!important;
+}
+#product-grid .product-card .product-image img,
+#product-grid .product-card:active .product-image img{
+  transform:none!important;
+  -webkit-transform:none!important;
+  scale:1!important;
+  rotate:none!important;
+  translate:none!important;
+  filter:
+    drop-shadow(0 9px 13px rgba(0,0,0,.42))
+    drop-shadow(0 0 13px rgba(77,190,255,.34))
+    saturate(1.13) contrast(1.07)!important;
+  transition:filter .22s ease!important;
+}
+#product-grid .product-card:active .product-image img{
+  filter:
+    drop-shadow(0 9px 13px rgba(0,0,0,.42))
+    drop-shadow(0 0 16px rgba(105,218,255,.52))
+    saturate(1.16) contrast(1.08)!important;
+}
+
+/* Aura mais forte atrás da arma, sem invadir o espaço do conteúdo. */
+#product-grid .product-card .product-image{
+  overflow:hidden!important;
+  background:
+    radial-gradient(ellipse at 50% 50%,
+      rgba(55,181,255,.66) 0%,
+      rgba(22,111,205,.55) 38%,
+      rgba(7,43,91,.92) 72%,
+      rgba(4,22,49,.98) 100%)!important;
+}
+#product-grid .product-card .product-image::before{
+  content:""!important;
+  display:block!important;
+  position:absolute!important;
+  z-index:0!important;
+  inset:-35%!important;
+  opacity:1!important;
+  filter:blur(10px)!important;
+  background:conic-gradient(from 0deg,
+    transparent 0 8%,
+    rgba(70,190,255,.62) 19%,
+    rgba(35,125,255,.18) 30%,
+    transparent 42% 54%,
+    rgba(92,214,255,.56) 67%,
+    rgba(45,132,255,.14) 79%,
+    transparent 91% 100%)!important;
+  animation:gumboV8248Aura 8s linear infinite!important;
+  -webkit-animation:gumboV8248Aura 8s linear infinite!important;
+  pointer-events:none!important;
+}
+#product-grid .product-card .product-image::after{
+  z-index:1!important;
+  opacity:.9!important;
+  background:linear-gradient(115deg,
+    transparent 12%,
+    rgba(205,241,255,.05) 34%,
+    rgba(155,224,255,.27) 48%,
+    rgba(205,241,255,.05) 59%,
+    transparent 82%)!important;
+  background-size:240% 100%!important;
+  animation:gumboV8248Sweep 5.5s ease-in-out infinite!important;
+  -webkit-animation:gumboV8248Sweep 5.5s ease-in-out infinite!important;
+}
+#product-grid .product-card .product-image img{
+  position:relative!important;
+  z-index:2!important;
+}
+@keyframes gumboV8248Aura{to{transform:rotate(360deg)}}
+@-webkit-keyframes gumboV8248Aura{to{-webkit-transform:rotate(360deg)}}
+@keyframes gumboV8248Sweep{
+  0%,48%{background-position:150% 0}
+  84%,100%{background-position:-55% 0}
+}
+@-webkit-keyframes gumboV8248Sweep{
+  0%,48%{background-position:150% 0}
+  84%,100%{background-position:-55% 0}
+}
+
+/* Fundo geral mais vivo: auroras azuis animadas na página toda.
+   Usa background-position no próprio body para melhor compatibilidade mobile. */
+html,body{
+  background-color:#031127!important;
+}
+body{
+  background-image:
+    radial-gradient(ellipse at 12% 18%,rgba(18,126,232,.43) 0%,transparent 38%),
+    radial-gradient(ellipse at 86% 28%,rgba(0,183,255,.28) 0%,transparent 36%),
+    radial-gradient(ellipse at 54% 78%,rgba(43,87,207,.34) 0%,transparent 42%),
+    radial-gradient(ellipse at 8% 92%,rgba(0,119,212,.22) 0%,transparent 35%),
+    linear-gradient(135deg,#061b3b 0%,#04142d 36%,#082451 68%,#031127 100%)!important;
+  background-size:190% 190%,190% 190%,190% 190%,190% 190%,100% 100%!important;
+  background-position:0% 0%,100% 20%,50% 100%,0% 90%,center!important;
+  background-attachment:scroll!important;
+  animation:gumboV8248PageFlow 22s ease-in-out infinite alternate!important;
+  -webkit-animation:gumboV8248PageFlow 22s ease-in-out infinite alternate!important;
+}
+@keyframes gumboV8248PageFlow{
+  0%{background-position:0% 0%,100% 20%,50% 100%,0% 90%,center}
+  50%{background-position:35% 25%,65% 55%,25% 65%,45% 55%,center}
+  100%{background-position:70% 45%,20% 80%,85% 20%,80% 15%,center}
+}
+@-webkit-keyframes gumboV8248PageFlow{
+  0%{background-position:0% 0%,100% 20%,50% 100%,0% 90%,center}
+  50%{background-position:35% 25%,65% 55%,25% 65%,45% 55%,center}
+  100%{background-position:70% 45%,20% 80%,85% 20%,80% 15%,center}
+}
+/* Evita que uma camada anterior escura esconda as novas auroras. */
+body::before{
+  display:none!important;
+  animation:none!important;
+  -webkit-animation:none!important;
+}
+@media(prefers-reduced-motion:reduce){
+  body{animation:none!important;-webkit-animation:none!important}
+  #product-grid .product-card .product-image::before,
+  #product-grid .product-card .product-image::after{
+    animation:none!important;-webkit-animation:none!important;
+  }
+}
