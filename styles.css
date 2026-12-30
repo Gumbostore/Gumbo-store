@@ -13008,115 +13008,137 @@ body.admin-page button:hover{border-color:rgba(127,203,255,.52)!important;box-sh
 #product-grid .product-card .discount-badge,#product-grid .product-card .out-of-stock-badge,#product-grid .product-card .event-card-badge{z-index:5!important}
 
 
-/* GUMBO STORE V8.24.6 — tipografia maior + movimento inspirado na vitrine.
-   Mantém dimensões, proporções, padding e estrutura dos cards do catálogo. */
-#product-grid .product-card .product-name{
-  font-size:16px!important;
-  line-height:1.24!important;
-  font-weight:850!important;
+/* GUMBO STORE V8.24.7 — retorno ao card estático + destaque 3D somente no toque.
+   Base V8.24.5: não há animação aplicada ao card inteiro. */
+
+/* Fundo da loja: azul profundo com auroras lentas em toda a página. */
+html, body{
+  background-color:#041329!important;
 }
-#product-grid .product-card .product-stock-label{
-  font-size:11.5px!important;
-  line-height:1.25!important;
+body{
+  background-image:
+    radial-gradient(ellipse at 14% 12%,rgba(13,103,190,.34) 0%,transparent 36%),
+    radial-gradient(ellipse at 88% 34%,rgba(0,169,255,.19) 0%,transparent 34%),
+    radial-gradient(ellipse at 48% 88%,rgba(24,75,168,.25) 0%,transparent 42%),
+    linear-gradient(145deg,#061a38 0%,#041329 42%,#071d3d 72%,#031027 100%)!important;
+  background-attachment:fixed!important;
+  position:relative!important;
+  isolation:isolate!important;
 }
-#product-grid .product-card .price{
-  font-size:23px!important;
-  line-height:1.12!important;
-  font-weight:950!important;
+body::before{
+  content:""!important;
+  position:fixed!important;
+  inset:-30%!important;
+  z-index:-1!important;
+  pointer-events:none!important;
+  background:
+    radial-gradient(ellipse at 22% 35%,rgba(20,132,255,.19),transparent 35%),
+    radial-gradient(ellipse at 76% 62%,rgba(0,191,255,.13),transparent 34%),
+    radial-gradient(ellipse at 52% 8%,rgba(75,112,255,.12),transparent 31%)!important;
+  filter:blur(34px)!important;
+  opacity:.9!important;
+  transform:translate3d(0,0,0)!important;
+  animation:gumboPageAurora 18s ease-in-out infinite alternate!important;
+  -webkit-animation:gumboPageAurora 18s ease-in-out infinite alternate!important;
 }
-@media(max-width:760px){
-  #product-grid .product-card .product-name{font-size:15px!important;line-height:1.22!important}
-  #product-grid .product-card .product-stock-label{font-size:11px!important;line-height:1.2!important}
-  #product-grid .product-card .price{font-size:21px!important;line-height:1.1!important}
+@keyframes gumboPageAurora{
+  0%{transform:translate3d(-2%,0,0) scale(1)}
+  50%{transform:translate3d(2%,-1%,0) scale(1.04)}
+  100%{transform:translate3d(-1%,2%,0) scale(1.02)}
+}
+@-webkit-keyframes gumboPageAurora{
+  0%{-webkit-transform:translate3d(-2%,0,0) scale(1)}
+  50%{-webkit-transform:translate3d(2%,-1%,0) scale(1.04)}
+  100%{-webkit-transform:translate3d(-1%,2%,0) scale(1.02)}
 }
 
-/* Mesmo movimento flutuante dos cards da vitrine, aplicado aos cards do catálogo. */
+/* Mantém os cards imóveis: nenhum keyframe/transform contínuo no card. */
 #product-grid .product-card{
-  animation:gumboShowcaseFloatCompat 4s ease-in-out infinite!important;
-  -webkit-animation:gumboShowcaseFloatCompat 4s ease-in-out infinite!important;
-  will-change:transform;
-}
-#product-grid .product-card:nth-child(3n+2){
-  animation-delay:-1.3s!important;-webkit-animation-delay:-1.3s!important;
-}
-#product-grid .product-card:nth-child(3n){
-  animation-delay:-2.6s!important;-webkit-animation-delay:-2.6s!important;
-}
-@keyframes gumboShowcaseFloatCompat{
-  0%,100%{transform:translate3d(0,0,0)}
-  50%{transform:translate3d(0,-7px,0)}
-}
-@-webkit-keyframes gumboShowcaseFloatCompat{
-  0%,100%{-webkit-transform:translate3d(0,0,0)}
-  50%{-webkit-transform:translate3d(0,-7px,0)}
+  animation:none!important;
+  -webkit-animation:none!important;
+  transform:none!important;
+  -webkit-transform:none!important;
+  transition:box-shadow .22s ease,border-color .22s ease!important;
 }
 
-/* Luz ambiente animada atrás do item, sem cobrir a arma. */
+/* Aura de fundo mais intensa, preservando o enquadramento e tamanho da imagem. */
 #product-grid .product-card .product-image{
   position:relative!important;
   isolation:isolate!important;
-  overflow:hidden!important;
+  overflow:visible!important;
   background:
-    radial-gradient(ellipse at 50% 52%,rgba(43,151,255,.34),rgba(8,37,77,.68) 52%,rgba(3,15,35,.98) 100%)!important;
+    radial-gradient(ellipse at 50% 52%,rgba(40,165,255,.52) 0%,rgba(13,79,151,.48) 42%,rgba(4,22,49,.98) 100%)!important;
+  transition:background .22s ease,box-shadow .22s ease!important;
 }
 #product-grid .product-card .product-image::before{
-  content:""!important;
-  position:absolute!important;
-  z-index:0!important;
-  inset:-45%!important;
-  border-radius:50%!important;
-  background:conic-gradient(from 0deg,transparent 0 22%,rgba(69,174,255,.18) 32%,transparent 46% 68%,rgba(114,207,255,.14) 80%,transparent 92%)!important;
-  animation:gumboProductImageAura 12s linear infinite!important;
-  -webkit-animation:gumboProductImageAura 12s linear infinite!important;
-  pointer-events:none!important;
+  opacity:1!important;
+  inset:-48%!important;
+  filter:blur(12px)!important;
+  background:conic-gradient(from 0deg,
+    transparent 0 12%,
+    rgba(69,184,255,.44) 24%,
+    rgba(40,122,255,.10) 34%,
+    transparent 46% 58%,
+    rgba(67,199,255,.38) 72%,
+    transparent 86% 100%)!important;
 }
 #product-grid .product-card .product-image::after{
-  content:""!important;
-  position:absolute!important;
-  z-index:1!important;
-  inset:0!important;
-  background:linear-gradient(118deg,transparent 25%,rgba(165,224,255,.10) 46%,transparent 65%)!important;
-  background-size:230% 100%!important;
-  animation:gumboProductImageSweep 6s ease-in-out infinite!important;
-  -webkit-animation:gumboProductImageSweep 6s ease-in-out infinite!important;
-  pointer-events:none!important;
+  background:linear-gradient(115deg,transparent 18%,rgba(210,241,255,.22) 47%,transparent 72%)!important;
 }
 #product-grid .product-card .product-image img{
+  position:relative!important;
   z-index:2!important;
-  object-fit:contain!important;
-  object-position:center!important;
-  image-rendering:auto!important;
+  transform:translate3d(0,0,0) scale(1)!important;
+  -webkit-transform:translate3d(0,0,0) scale(1)!important;
+  transform-origin:center center!important;
+  -webkit-transform-origin:center center!important;
+  transition:
+    transform .28s cubic-bezier(.2,.85,.25,1),
+    -webkit-transform .28s cubic-bezier(.2,.85,.25,1),
+    filter .28s ease!important;
+  filter:
+    drop-shadow(0 9px 13px rgba(0,0,0,.42))
+    drop-shadow(0 0 12px rgba(77,190,255,.28))
+    saturate(1.13) contrast(1.07)!important;
   backface-visibility:hidden!important;
   -webkit-backface-visibility:hidden!important;
-  filter:drop-shadow(0 9px 13px rgba(0,0,0,.34)) drop-shadow(0 0 9px rgba(105,203,255,.20)) saturate(1.08) contrast(1.035)!important;
-  animation:gumboShowcaseFloatCompat 4s ease-in-out infinite!important;
-  -webkit-animation:gumboShowcaseFloatCompat 4s ease-in-out infinite!important;
 }
-#product-grid .product-card:nth-child(3n+2) .product-image img{
-  animation-delay:-1.3s!important;-webkit-animation-delay:-1.3s!important;
-}
-#product-grid .product-card:nth-child(3n) .product-image img{
-  animation-delay:-2.6s!important;-webkit-animation-delay:-2.6s!important;
-}
-@keyframes gumboProductImageAura{to{transform:rotate(360deg)}}
-@-webkit-keyframes gumboProductImageAura{to{-webkit-transform:rotate(360deg)}}
-@keyframes gumboProductImageSweep{
-  0%,55%{background-position:150% 0}
-  82%,100%{background-position:-50% 0}
-}
-@-webkit-keyframes gumboProductImageSweep{
-  0%,55%{background-position:150% 0}
-  82%,100%{background-position:-50% 0}
-}
-/* Mantém o estado visual e a interação sem hover em telas touch. */
+
+/* O toque destaca só a imagem: zoom, perspectiva e luz intensa, sem mover o card. */
 #product-grid .product-card:active{
-  filter:brightness(1.06)!important;
+  z-index:30!important;
+  transform:none!important;
+  -webkit-transform:none!important;
+  box-shadow:0 0 0 1px rgba(104,208,255,.42),0 14px 38px rgba(0,0,0,.34)!important;
+}
+#product-grid .product-card:active .product-image{
+  z-index:20!important;
+  background:
+    radial-gradient(ellipse at 50% 48%,rgba(91,204,255,.82) 0%,rgba(25,125,230,.62) 43%,rgba(5,30,67,.98) 100%)!important;
+  box-shadow:0 0 28px 10px rgba(30,156,255,.34),inset 0 0 34px rgba(100,208,255,.20)!important;
+}
+#product-grid .product-card:active .product-image::before{
+  opacity:1!important;
+  filter:blur(8px)!important;
+  background:conic-gradient(from 0deg,
+    rgba(95,207,255,.22),rgba(83,154,255,.70),rgba(183,238,255,.30),
+    rgba(25,126,255,.64),rgba(95,207,255,.22))!important;
+}
+#product-grid .product-card:active .product-image img{
+  z-index:25!important;
+  transform:perspective(650px) translate3d(0,-8px,54px) scale(1.22) rotateX(-5deg)!important;
+  -webkit-transform:perspective(650px) translate3d(0,-8px,54px) scale(1.22) rotateX(-5deg)!important;
+  filter:
+    drop-shadow(0 18px 18px rgba(0,0,0,.52))
+    drop-shadow(0 0 22px rgba(105,218,255,.75))
+    saturate(1.22) contrast(1.10)!important;
+}
+@media(hover:hover) and (pointer:fine){
+  #product-grid .product-card:hover .product-image img{
+    filter:drop-shadow(0 12px 15px rgba(0,0,0,.46)) drop-shadow(0 0 15px rgba(105,218,255,.34)) saturate(1.15) contrast(1.07)!important;
+  }
 }
 @media(prefers-reduced-motion:reduce){
-  #product-grid .product-card,
-  #product-grid .product-card .product-image::before,
-  #product-grid .product-card .product-image::after,
-  #product-grid .product-card .product-image img{
-    animation:none!important;-webkit-animation:none!important;
-  }
+  body::before{animation:none!important;-webkit-animation:none!important}
+  #product-grid .product-card .product-image img{transition:none!important}
 }
