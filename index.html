@@ -9,7 +9,7 @@
   >
 
   <meta name="theme-color" content="#061a36">
-  <meta name="thoune-version" content="gumbo-v2-nightshift">
+  <meta name="thoune-version" content="gumbo-v26-checkout-lock">
 
   <title>Gumbo Store — Murder Mystery 2</title>
 
@@ -31,7 +31,7 @@
 
   <link
     rel="stylesheet"
-    href="./styles.css?v=gumbo-v8249-local-touch-glow"
+    href="./styles.css?v=gumbo-v8248-normal-zoom-aurora"
   >
 
   <style id="thoune-checkout-polish-v1143">
@@ -91,7 +91,6 @@
 
     
 
-  <link rel="stylesheet" href="./gumbo-v2-nightshift.css?v=2.0.0">
 </head>
 
 <body>
@@ -1146,30 +1145,6 @@
     }, 7000);
   })();
   </script>
-
-
-<script>
-(() => {
-  const grid = document.getElementById('product-grid');
-  if (!grid || grid.dataset.gumboTouchGlowBound === '1') return;
-  grid.dataset.gumboTouchGlowBound = '1';
-  grid.addEventListener('click', (event) => {
-    if (event.target.closest('button, a, input, select, textarea')) return;
-    const imageArea = event.target.closest('.product-image');
-    if (!imageArea || !grid.contains(imageArea)) {
-      if (!event.target.closest('.product-card')) {
-        grid.querySelectorAll('.product-card.gumbo-item-selected').forEach(card => card.classList.remove('gumbo-item-selected'));
-      }
-      return;
-    }
-    const card = imageArea.closest('.product-card');
-    if (!card) return;
-    const wasSelected = card.classList.contains('gumbo-item-selected');
-    grid.querySelectorAll('.product-card.gumbo-item-selected').forEach(item => item.classList.remove('gumbo-item-selected'));
-    if (!wasSelected) card.classList.add('gumbo-item-selected');
-  });
-})();
-</script>
 
 </body>
         </html>
