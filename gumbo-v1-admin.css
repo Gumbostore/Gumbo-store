@@ -1,0 +1,60 @@
+/* GUMBO STORE V1 — admin visual refresh */
+.admin, #admin-panel, .admin-panel { color:#eaf0fb; }
+body:has(#admin-panel), body:has(#admin-login-form) {
+  color:#eaf0fb !important;
+  background:
+    radial-gradient(ellipse at 85% 0%,rgba(102,112,193,.17),transparent 35%),
+    radial-gradient(ellipse at 0% 40%,rgba(64,171,153,.08),transparent 30%),
+    #080d18 !important;
+}
+.admin { max-width:1440px !important;padding:30px clamp(14px,3vw,42px) !important; }
+.admin-card,.admin-section,.admin-panel-card {
+  background:linear-gradient(150deg,#142137,#101a2b) !important;
+  color:#eaf0fb !important;border:1px solid rgba(166,188,218,.14) !important;
+  border-radius:22px !important;box-shadow:0 20px 55px rgba(0,0,0,.2) !important;
+}
+.admin h1,.admin h2,.admin h3,.admin h4,#admin-panel h1,#admin-panel h2 { color:#f2f6fd !important;font-family:"Space Grotesk","Manrope",sans-serif !important;letter-spacing:-.035em; }
+.admin p,.admin small,.admin label { color:#a7b5c8; }
+.admin-option,.product-form,.settings-box,.review-card,.order-card,.payment-card,
+.product-admin-item,.admin-stat,.metric-card,.dashboard-card {
+  background:#111d30 !important;color:#eaf0fb !important;
+  border:1px solid rgba(166,188,218,.14) !important;border-radius:16px !important;
+}
+.admin-option:hover,.product-admin-item:hover { border-color:rgba(165,240,220,.34) !important;box-shadow:0 12px 30px rgba(0,0,0,.18) !important; }
+.admin-option p,.product-admin-meta,.admin p { color:#9cabc0 !important; }
+.form-field label,.back-admin { color:#a5f0dc !important; }
+.form-field input,.form-field select,.form-field textarea,
+.admin input:not([type=checkbox]):not([type=radio]),.admin select,.admin textarea {
+  background:#0b1423 !important;color:#edf3fc !important;
+  border:1px solid rgba(166,188,218,.2) !important;border-radius:11px !important;
+}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus,
+.admin input:focus,.admin select:focus,.admin textarea:focus {
+  border-color:rgba(165,240,220,.55) !important;box-shadow:0 0 0 3px rgba(165,240,220,.08) !important;outline:0;
+}
+.admin button:not(.back-admin),.small-button {
+  border-radius:11px !important;transition:transform .18s ease,filter .18s ease,border-color .18s ease !important;
+}
+.admin button:not(.back-admin):active { transform:scale(.975); }
+.admin button.primary,.admin .primary-button,.admin button[type=submit] {
+  background:linear-gradient(110deg,#a5f0dc,#7bd8f0) !important;color:#071720 !important;border:0 !important;font-weight:800 !important;
+}
+.small-button { background:#192940 !important;color:#e6effb !important;border-color:rgba(166,188,218,.2) !important; }
+.small-button:hover { background:#20334e !important; }
+.small-button.danger { color:#ffb0b0 !important;border-color:rgba(239,100,100,.28) !important; }
+.small-button.success { color:#a5f0c3 !important;border-color:rgba(93,210,146,.28) !important; }
+.admin-status { background:rgba(42,150,105,.12) !important;color:#a5efc2 !important; }
+.status-badge { background:rgba(165,240,220,.09) !important;color:#a5f0dc !important; }
+.payment-status { background:rgba(232,200,141,.12) !important;color:#f0d7a9 !important; }
+.admin table { color:#dce7f5; }
+.admin th { color:#a5f0dc; }
+.admin td,.admin th { border-color:rgba(166,188,218,.13) !important; }
+.admin .message { color:#b8c6d8; }
+@media(max-width:700px) {
+  .admin { padding:18px 12px !important; }
+  .admin-card { padding:18px !important; }
+  .admin-grid,.form-grid { grid-template-columns:1fr !important; }
+  .product-admin-item { grid-template-columns:56px minmax(0,1fr) !important; }
+  .product-admin-image { width:56px !important;height:56px !important; }
+  .product-admin-actions { grid-column:1/-1;justify-content:flex-start !important; }
+}

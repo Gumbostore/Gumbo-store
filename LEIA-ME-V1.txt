@@ -1,0 +1,26 @@
+# GUMBO STORE — V1 Visual Refresh
+
+## O que mudou
+- Nova identidade visual premium com paleta Midnight / Mint.
+- Nova apresentação principal (hero) com identidade Gumbo.
+- Cabeçalho reorganizado com marca e alternância de tema.
+- Tema escuro padrão e tema claro opcional, com preferência salva no navegador.
+- Reformulação visual de catálogo, cartões, filtros, avaliações, FAQ, suporte, carrinho e checkout.
+- Refinamento visual do painel administrativo.
+- Ajustes responsivos para telas pequenas e grandes.
+- Estados de foco e interação mais consistentes, com respeito à preferência de movimento reduzido.
+
+## O que foi preservado
+- Arquivos e estrutura funcional preexistentes.
+- Integração Supabase e configuração pública atual.
+- Fluxos existentes de catálogo, carrinho, checkout, pedidos, avaliações, suporte e administração.
+- Documentação e scripts SQL que já estavam no pacote original.
+
+## Banco de dados
+Esta versão é uma reformulação de interface e não adiciona tabelas, colunas, políticas ou funções SQL. **Não é necessário executar SQL para instalar a V1.**
+
+## Publicação
+Envie o conteúdo completo deste ZIP para o mesmo local de publicação do site, substituindo os arquivos anteriores. Não remova os arquivos já existentes da pasta do projeto. Mantenha `config.js` com a configuração pública atual do Supabase.
+
+## Observação importante
+O ZIP de origem está configurado visualmente e no código para Murder Mystery 2 (MM2). Nesta V1, o fluxo funcional do jogo foi preservado intencionalmente para não alterar o comportamento do catálogo ou dos pedidos durante a reformulação visual. Se a versão oficial que deve ficar em destaque agora for Flee the Facility (FTF), essa mudança deve ser tratada separadamente com validação dos dados e do fluxo de entrega.
