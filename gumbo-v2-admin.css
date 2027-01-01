@@ -1,0 +1,18 @@
+
+/* GUMBO STORE V2 — NIGHTSHIFT / ADMIN */
+body{background:radial-gradient(ellipse at 85% 0%,rgba(157,211,69,.09),transparent 30rem),#090d12!important;color:#edf3f5!important}
+.admin{max-width:1240px!important;padding:clamp(22px,4vw,52px) 18px!important}
+.admin-card{background:linear-gradient(150deg,#151f28,#10171e)!important;border:1px solid rgba(190,211,224,.14)!important;border-radius:25px!important;box-shadow:0 25px 80px rgba(0,0,0,.3)!important;color:#edf3f5!important}
+.admin h1,.admin h2,.admin h3,.admin strong{color:#f3f7f8}
+.admin p,.admin small{color:#9baab2}
+.admin-option,.product-form,.settings-box,.review-card,.order-card,.payment-card,.product-admin-item{
+ background:#17212a!important;border:1px solid rgba(190,211,224,.14)!important;border-radius:17px!important;color:#edf3f5!important;
+}
+.admin-option:hover{border-color:rgba(197,244,103,.5)!important;box-shadow:0 12px 32px rgba(0,0,0,.25)!important;transform:translateY(-3px)!important}
+.admin-option p,.product-admin-meta,.admin-status{color:#aab7bd!important}
+.admin-status{background:rgba(197,244,103,.12)!important;color:#d5ff83!important;border:1px solid rgba(197,244,103,.2)!important}
+.admin input,.admin select,.admin textarea{background:#0e151b!important;color:#f0f4f5!important;border:1px solid rgba(190,211,224,.2)!important;border-radius:11px!important}
+.admin button:not(.back-admin){border-radius:11px!important;transition:transform .18s ease,border-color .18s ease,filter .18s ease}
+.admin button:active{transform:scale(.975)}
+.admin .back-admin{color:#c5f467!important}
+@media(max-width:680px){.admin-grid,.form-grid{grid-template-columns:1fr!important}.admin-card{padding:20px!important}.product-admin-item{grid-template-columns:54px minmax(0,1fr)!important}.product-admin-image{width:54px!important;height:54px!important}}
